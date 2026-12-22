@@ -92,3 +92,28 @@ test('an empty month says so instead of drawing an empty ring', async ({ page })
   await expect(page.getByRole('heading', { name: '这个月还没有支出' })).toBeVisible();
   await expect(page.locator('figure.ring')).toHaveCount(0);
 });
+
+test('the year adds up its months; tapping one opens it, and last year is an arrow away', async ({ page }) => {
+  const year = Number(today.slice(0, 4));
+  await seed(page, {
+    entries: [
+      { amountMinor: 12640, categoryId: SEED.groceries, occurredAt: at(today, '16:05'), note: "Lotus's" },
+      { amountMinor: 950, categoryId: SEED.dining, occurredAt: at(`${String(year)}-01-01`, '12:15'), note: '元旦早餐' },
+      { amountMinor: 30000, categoryId: SEED.dining, occurredAt: at(`${String(year - 1)}-03-05`, '12:15'), note: '去年的饭' },
+    ],
+  });
+  await gotoStats(page);
+  await page.getByRole('radio', { name: '年', exact: true }).click();
+  await expect(page.getByTestId('year-totals')).toContainText('135.90');
+  await expect(page.getByTestId('year-rank-row')).toHaveCount(2);
+  await expect(page.getByTestId('year-facts')).toContainText("Lotus's");
+
+  await page.getByRole('button', { name: '上一年' }).click();
+  await expect(page.getByTestId('stats-year')).toHaveText(`${String(year - 1)}年`);
+  await expect(page.getByTestId('year-totals')).toContainText('300.00');
+  await expect(page.getByRole('button', { name: '上一年' })).toBeDisabled();
+
+  await page.getByRole('button', { name: /^3月 支出/ }).click();
+  await expect(page.getByTestId('stats-month')).toHaveText(`${String(year - 1)}年3月`);
+  await expect(page.getByTestId('ranking-row')).toHaveCount(1);
+});

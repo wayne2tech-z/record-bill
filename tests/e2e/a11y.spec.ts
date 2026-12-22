@@ -66,6 +66,10 @@ async function auditEverything(page: Page): Promise<string[]> {
 
   await page.getByRole('tab', { name: '统计' }).click();
   await check('统计');
+  await page.getByRole('radio', { name: '年', exact: true }).click();
+  await expect(page.getByTestId('year-facts')).toBeVisible();
+  await check('统计·年');
+  await page.getByRole('radio', { name: '月', exact: true }).click();
   await page.getByTestId('ranking-row').first().click();
   await check('统计·下钻');
   await page.getByRole('tab', { name: '账户' }).click();

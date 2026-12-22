@@ -6,14 +6,17 @@ import { formatMinor } from '../../domain/money';
 import { indexById } from '../../domain/names';
 import { categoryRanking, entriesInMonth, monthlyTrend, monthTotals } from '../../domain/stats';
 import { APP_TIME_ZONE, localDateKey, shiftMonth, type MonthKey } from '../../domain/time';
-import { useCategories, useLedgerEntries } from '../../shared/data';
+import { firstYear, yearReview } from '../../domain/year';
+import { useCategories, useLedgerEntries, useRecurring } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
 import { monthLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
 import { categoryIcon } from '../../shared/icons';
 import { ringSlices } from './chartMath';
 import { Ring, sliceColor } from './Ring';
+import { useWide } from '../../shared/useWide';
 import { TrendBars } from './TrendBars';
+import { YearView } from './YearView';
 import './stats.css';
 
 export function StatsPage() {
@@ -23,6 +26,11 @@ export function StatsPage() {
   const today = localDateKey(ctx.now(), APP_TIME_ZONE);
   const currentMonth = today.slice(0, 7);
   const [month, setMonth] = useState<MonthKey>(currentMonth);
+  const recurring = useRecurring(ctx, ledger.id);
+  const wide = useWide();
+  const [byYear, setByYear] = useState(false);
+  const currentYear = Number(today.slice(0, 4));
+  const [year, setYear] = useState(currentYear);
 
   const currency = ledger.baseCurrency;
   const all = entries ?? [];
@@ -38,42 +46,123 @@ export function StatsPage() {
   const m = Number(month.slice(5, 7));
   const range = month === currentMonth ? t.stats.rangeSoFar(m, Number(today.slice(8, 10))) : t.stats.rangeFull(m);
 
-  // Shade of each ranked category: the ring's colour for the top five, neutral for the grouped rest.
+  const seg = (
+    <div className="st-seg" role="radiogroup" aria-label={t.stats.period}>
+      {[false, true].map((value) => (
+        <button
+          key={String(value)}
+          type="button"
+          role="radio"
+          aria-checked={byYear === value}
+          onClick={() => {
+            // The year view opens on the year of the month being looked at.
+            if (value && !byYear) setYear(Number(month.slice(0, 4)));
+            setByYear(value);
+          }}
+        >
+          <span>{value ? t.stats.byYear : t.stats.byMonth}</span>
+        </button>
+      ))}
+    </div>
+  );
+
+  if (byYear) {
+    return (
+      <IonPage>
+        {/* desk-content: two columns, so not held to the reading width of the other pages. */}
+        <IonContent fullscreen className={wide ? 'desk-content' : ''}>
+          <div className="st-wide">
+            <header className="st-top">
+              <div className="st-topbar with-seg">
+                {seg}
+                <div className="st-nav">
+                    <button
+                      type="button"
+                      className="st-iconbtn"
+                      aria-label={t.stats.year.prev}
+                      disabled={year <= (firstYear(all, APP_TIME_ZONE) ?? currentYear)}
+                      onClick={() => {
+                        setYear((x) => x - 1);
+                      }}
+                    >
+                      <IonIcon icon={chevronBack} aria-hidden="true" />
+                    </button>
+                    <h1 className="st-month" data-testid="stats-year">
+                      {t.stats.year.label(year)}
+                    </h1>
+                    <button
+                      type="button"
+                      className="st-iconbtn"
+                      aria-label={t.stats.year.next}
+                      disabled={year >= currentYear}
+                      onClick={() => {
+                        setYear((x) => x + 1);
+                      }}
+                    >
+                      <IonIcon icon={chevronForward} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </header>
+              {entries && categories && recurring && (
+                <YearView
+                  review={yearReview(all, recurring, year, today, APP_TIME_ZONE)}
+                  year={year}
+                  today={today}
+                  currency={currency}
+                  categories={categoryById}
+                  hasRecurring={recurring.length > 0}
+                  onOpenMonth={(m) => {
+                    setMonth(m);
+                    setByYear(false);
+                  }}
+                />
+              )}
+            </div>
+          </IonContent>
+        </IonPage>
+      );
+    }
+
+    // Shade of each ranked category: the ring's colour for the top five, neutral for the grouped rest.
   // Rows grouped into the ring's 「其余」 get a mid grey: the ring's neutral is too close to the track.
   const rankColor = (rank: number) => {
-    const slice = slices[Math.min(rank, slices.length - 1)];
-    return slice && slice.categoryId !== null ? sliceColor(slice, slices.length) : 'var(--app-muted)';
-  };
+      const slice = slices[Math.min(rank, slices.length - 1)];
+      return slice && slice.categoryId !== null ? sliceColor(slice, slices.length) : 'var(--app-muted)';
+    };
 
-  return (
-    <IonPage>
-      <IonContent fullscreen>
-        <header className="st-top">
-          <div className="st-topbar">
-            <button
-              type="button"
-              className="st-iconbtn"
-              aria-label={t.entries.prevMonth}
-              onClick={() => {
-                setMonth((x) => shiftMonth(x, -1));
-              }}
-            >
-              <IonIcon icon={chevronBack} aria-hidden="true" />
-            </button>
-            <h1 className="st-month" data-testid="stats-month">
-              {monthLabel(month)}
-            </h1>
-            <button
-              type="button"
-              className="st-iconbtn"
-              aria-label={t.entries.nextMonth}
-              disabled={month >= currentMonth}
-              onClick={() => {
-                setMonth((x) => shiftMonth(x, 1));
-              }}
-            >
-              <IonIcon icon={chevronForward} aria-hidden="true" />
-            </button>
+    return (
+      <IonPage>
+        <IonContent fullscreen>
+          <header className="st-top">
+            <div className="st-topbar with-seg">
+              {seg}
+              <div className="st-nav">
+              <button
+                type="button"
+                className="st-iconbtn"
+                aria-label={t.entries.prevMonth}
+                onClick={() => {
+                  setMonth((x) => shiftMonth(x, -1));
+                }}
+              >
+                <IonIcon icon={chevronBack} aria-hidden="true" />
+              </button>
+              <h1 className="st-month" data-testid="stats-month">
+                {monthLabel(month)}
+              </h1>
+              <button
+                type="button"
+                className="st-iconbtn"
+                aria-label={t.entries.nextMonth}
+                disabled={month >= currentMonth}
+                onClick={() => {
+                  setMonth((x) => shiftMonth(x, 1));
+                }}
+              >
+                <IonIcon icon={chevronForward} aria-hidden="true" />
+              </button>
+            </div>
           </div>
           <p className="st-range">{range}</p>
         </header>
@@ -120,7 +209,7 @@ export function StatsPage() {
               {t.stats.legendIncome}
             </span>
           </div>
-          <TrendBars months={trend} selected={month} currency={currency} onSelect={setMonth} />
+          <TrendBars months={trend} selected={month} currency={currency} label={t.stats.trendLabel} onSelect={setMonth} />
           <p className="st-hint">{t.stats.trendHint}</p>
         </section>
 

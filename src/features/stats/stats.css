@@ -201,6 +201,7 @@
   background: var(--app-mint);
 }
 .trend-month {
+  white-space: nowrap;
   font-size: calc(13 * var(--u));
 }
 .trend-col.on .trend-month {
@@ -327,4 +328,236 @@
   padding-bottom: 0.4em;
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
+}
+
+/* ---- 月 / 年 switch ---- */
+.st-topbar.with-seg {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 -10px 0 0;
+}
+.st-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.st-seg {
+  display: flex;
+  border-radius: 12px;
+  background: var(--app-surface2);
+}
+.st-seg button {
+  min-width: 52px;
+  min-height: var(--app-min-target);
+  padding: 4px;
+  background: none;
+  color: var(--app-muted);
+  font-family: inherit;
+  font-size: calc(15 * var(--u));
+}
+.st-seg span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 9px;
+}
+.st-seg [aria-checked='true'] {
+  color: var(--app-text);
+  font-weight: 600;
+}
+.st-seg [aria-checked='true'] span {
+  background: var(--app-seg-on);
+  box-shadow: 0 1px 2px rgba(15, 26, 44, 0.12);
+}
+
+/* ---- year in review ---- */
+.yr,
+.yr-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.yr {
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+  color: var(--app-text);
+}
+.yr-col {
+  min-width: 0;
+}
+.yr-card {
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  background: var(--app-surface);
+}
+.yr-lab,
+.yr dt {
+  font-size: calc(13 * var(--u));
+  color: var(--app-muted);
+}
+.yr-bigline {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+.yr-rm {
+  padding-bottom: 0.3em;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  font-stretch: 85%;
+}
+.yr-big {
+  line-height: 1.05;
+  font-weight: 700;
+  font-stretch: 78%;
+}
+.yr-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-hair);
+}
+.yr-split dd {
+  margin: 1px 0 0;
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.yr-split dd.mint {
+  color: var(--app-mint-text);
+}
+.yr-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-bottom: 8px;
+}
+.yr-h h2 {
+  margin: 0;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+}
+.yr-h span {
+  font-size: calc(12 * var(--u));
+  color: var(--app-muted);
+}
+.trend-col:disabled {
+  opacity: 0.45;
+}
+.yr-rank {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yr-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 5px;
+  align-items: center;
+  padding: 8px 0;
+}
+.yr-ic {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  font-size: 16px;
+}
+.yr-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: calc(15 * var(--u));
+}
+.yr-line b {
+  font-weight: 500;
+}
+.yr-pct {
+  font-size: calc(12 * var(--u));
+  color: var(--app-muted);
+}
+.yr-amt {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.yr-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--app-track);
+  overflow: hidden;
+}
+.yr-bar span {
+  display: block;
+  min-width: 4px;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--app-orange);
+}
+.yr-facts {
+  display: grid;
+  /* Two to a row; one once large text needs the width. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(140 * var(--u))), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.yr-fact {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--app-bg);
+}
+.yr-fact dd {
+  margin: 2px 0 0;
+}
+.yr-factv {
+  line-height: 1.4;
+  font-size: calc(17 * var(--u));
+  font-weight: 700;
+}
+.yr-factn {
+  font-size: calc(12 * var(--u));
+  line-height: 1.4;
+  color: var(--app-muted);
+  overflow-wrap: anywhere;
+}
+.yr-nowrap {
+  white-space: nowrap;
+}
+
+/* Wide screens: totals and months on the left, categories and facts on the right. */
+@media (min-width: 1024px) {
+  .st-wide {
+    max-width: 1144px;
+    margin: 0 auto;
+    padding: 0 12px;
+  }
+  .yr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    padding: 16px 20px 32px;
+  }
+  .yr-col {
+    gap: 16px;
+  }
+  .yr-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yr .trend-cols {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 0;
+  }
 }
