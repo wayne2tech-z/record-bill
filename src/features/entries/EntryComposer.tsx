@@ -9,10 +9,11 @@ import {
   IonToast,
 } from '@ionic/react';
 import { backspaceOutline, chevronDown, chevronForward, timeOutline } from 'ionicons/icons';
-import { useMemo, useReducer, useState } from 'react';
+import { useMemo, useReducer, useRef, useState } from 'react';
 import { useServices } from '../../app/services';
 import type { KeypadKey } from '../../domain/amountInput';
 import { currencyDigits, formatMinor } from '../../domain/money';
+import { suggestNotes } from '../../domain/notes';
 import { categoriesByRecentUse } from '../../domain/stats';
 import { APP_TIME_ZONE, localDateKey } from '../../domain/time';
 import type { Account, Entry, EntryType } from '../../domain/types';
@@ -117,6 +118,15 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
     () => categoriesByRecentUse(categories ?? [], allEntries ?? [], kind),
     [categories, allEntries, kind],
   );
+  // Notes typed before, offered as one-tap fill-ins (narrowed by the category and by what is typed).
+  const [openedAt] = useState(() => ctx.now());
+  const pickedCategory = selectedCategory(effective);
+  const noteSuggestions = useMemo(
+    () =>
+      suggestNotes(allEntries ?? [], { type: effective.type, categoryId: pickedCategory, query: effective.note, now: openedAt }),
+    [allEntries, effective.type, pickedCategory, effective.note, openedAt],
+  );
+  const noteInput = useRef<HTMLInputElement>(null);
 
   const amount = draftAmount(effective, digits);
   const blocker = saveBlocker(effective, digits);
@@ -240,6 +250,31 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
               })}
             </div>
           )}
+          {/* In the scrolling middle with the categories: at large text it scrolls with them
+              instead of squeezing them. */}
+          {noteSuggestions.length > 0 && (
+            <div className="cmp-sugg" role="group" aria-label={t.composer.noteSuggestions}>
+              {noteSuggestions.map((suggestion) => (
+                <button
+                  key={suggestion.note}
+                  type="button"
+                  className="cmp-sugg-chip"
+                  onClick={() => {
+                    dispatch({ kind: 'note', text: suggestion.note });
+                    // Picked before a category: file it where this note usually goes.
+                    const usual = suggestion.categoryId;
+                    if (pickedCategory === null && usual !== null && orderedCategories.some((c) => c.id === usual)) {
+                      dispatch({ kind: 'category', id: usual });
+                    }
+                    // Back to the keypad for the amount.
+                    noteInput.current?.blur();
+                  }}
+                >
+                  {suggestion.note}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="cmp-meta">
@@ -267,6 +302,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
             <span className="num">{whenLabel(effective.date, effective.time, today)}</span>
           </button>
           <input
+            ref={noteInput}
             className="cmp-note"
             placeholder={t.composer.notePlaceholder}
             value={effective.note}

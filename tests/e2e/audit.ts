@@ -66,8 +66,18 @@ export async function auditScreen(page: Page): Promise<Violation[]> {
     }
 
     const viewport = document.documentElement.clientWidth;
+    // A row that scrolls sideways (overflow-x: auto with overflow-y: hidden; a vertical scroller
+    // also computes overflow-x to auto, and must not be exempt) holds more than fits on purpose:
+    // what lies past the edge is reached by scrolling, so it is fine if the row itself fits.
+    const inFittingScroller = (el: Element) => {
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        const style = getComputedStyle(a);
+        if (['auto', 'scroll'].includes(style.overflowX) && style.overflowY === 'hidden') return a.getBoundingClientRect().right <= viewport + 1;
+      }
+      return false;
+    };
     for (const el of document.querySelectorAll('body *')) {
-      if (!visible(el) || el.closest('svg') || el.closest('.sr-only')) continue;
+      if (!visible(el) || el.closest('svg') || el.closest('.sr-only') || inFittingScroller(el)) continue;
       const r = el.getBoundingClientRect();
       if (r.right > viewport + 1 && r.left < viewport) {
         out.push({ kind: 'overflow', what: `${describe(el)} right=${String(Math.round(r.right))} > ${String(viewport)}` });
@@ -79,7 +89,7 @@ export async function auditScreen(page: Page): Promise<Violation[]> {
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement;
-      if (!parent || !node.textContent?.trim() || !visible(parent) || parent.closest('svg, .sr-only, style, script')) continue;
+      if (!parent || !node.textContent?.trim() || !visible(parent) || parent.closest('svg, .sr-only, style, script') || inFittingScroller(parent)) continue;
       let ellipsis = false;
       for (let el: Element | null = parent; el; el = el.parentElement) {
         if (getComputedStyle(el).textOverflow === 'ellipsis') {

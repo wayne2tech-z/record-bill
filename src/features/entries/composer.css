@@ -214,6 +214,40 @@
   /* Whatever height the keypad does not take sits above this row, never below the keys. */
   margin-top: auto;
 }
+
+/* ---- notes typed before: one line under the categories that scrolls sideways ---- */
+.cmp-sugg {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  margin-top: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  /* Fade the last few pixels: a chip cut by the edge reads as "more this way", not as clipped. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.cmp-sugg::-webkit-scrollbar {
+  display: none;
+}
+.cmp-sugg-chip {
+  flex: none;
+  max-width: 70%;
+  min-height: var(--app-min-target);
+  padding: 0 14px;
+  border: 1px solid var(--app-hair);
+  border-radius: 22px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(15 * var(--u));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmp-sugg-chip:active {
+  background: var(--app-surface2);
+}
 .cmp-chip {
   min-height: var(--app-min-target);
   max-width: 40%;

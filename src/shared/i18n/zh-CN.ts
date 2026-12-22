@@ -86,6 +86,7 @@ export const zhCN = {
     addAccountFirst: '先加账户',
     notePlaceholder: '备注，可不填',
     pickAccount: '用哪个账户',
+    noteSuggestions: '以前写过的备注',
     pickTime: '什么时候',
     keyDelete: '删除',
     keyDot: '小数点',
