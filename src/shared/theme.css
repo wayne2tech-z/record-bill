@@ -34,6 +34,8 @@
   --app-orange-text: #b0510a;
   --app-mint: #2fb487;
   --app-mint-text: #0c7a52;
+  /* Only for 「超出预算」: spending past a budget. */
+  --app-red: #c8413a;
   --app-track: #e1e6ee;
   --app-key: #edf0f5;
   --app-inv-bg: #0f1a2c;
@@ -60,6 +62,7 @@
     --app-orange-text: #ffb066;
     --app-mint: #5ed6a6;
     --app-mint-text: #6fe0b2;
+    --app-red: #ff8a80;
     --app-track: #22314a;
     --app-key: #22324c;
     --app-inv-bg: #eceff5;

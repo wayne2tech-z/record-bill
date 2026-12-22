@@ -17,6 +17,56 @@
   font-size: calc(17 * var(--u));
   font-weight: 600;
 }
+/* 本月已花 and the 「预算 ›」 link on one line. */
+.bill-labelrow {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bill-budgetlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  /* A full 44pt target without pushing the label row apart. */
+  min-height: var(--app-min-target);
+  margin: -10px 0;
+  padding: 0 0 0 12px;
+  background: none;
+  color: var(--app-muted);
+  font-family: inherit;
+  font-size: calc(14 * var(--u));
+}
+.bill-budgetlink ion-icon {
+  font-size: 15px;
+}
+.bill-labelrow .bill-biglabel {
+  margin-top: 0;
+}
+.desk-card .bill-labelrow {
+  margin-top: 0;
+}
+.desk-card .bill-budgetlink {
+  min-height: 0;
+  margin: 0;
+  font-size: 13px;
+}
+.bill-budgetline {
+  margin-top: 8px;
+  font-size: calc(14 * var(--u));
+  color: var(--app-muted);
+}
+.desk-card .bill-budgetline {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.desk-of {
+  margin-left: 6px;
+  padding-bottom: 4px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
 .bill-biglabel {
   margin-top: 6px;
   font-size: calc(14 * var(--u));
@@ -539,7 +589,8 @@ ion-content.desk-content {
   border-radius: 14px;
   background: var(--app-surface);
 }
-.desk-card .bill-prog {
+.desk-card .bill-prog,
+.desk-card .bud-bar {
   height: 8px;
   margin-top: 10px;
 }

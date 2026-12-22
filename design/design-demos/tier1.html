@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>第一梯队：预算、固定账单、年度回顾（样式图）</title>
+<style>
+@font-face { font-family: 'Archivo'; font-weight: 100 900; font-stretch: 62% 125%;
+  src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+.i-receipt { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M160%20336V48l32%2016%2032-16%2031.94%2016%2032.37-16L320%2064l31.79-16%2031.93%2016L416%2048l32.01%2016L480%2048v224%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M480%20272v112a80%2080%200%200%201-80%2080%2080%2080%200%200%201-80-80v-48H48a15.86%2015.86%200%200%200-16%2016c0%2064%206.74%20112%2080%20112h288%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M224%20144h192M288%20224h128%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-pie { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M256.05%2080.65Q263.94%2080%20272%2080c106%200%20192%2086%20192%20192s-86%20192-192%20192A192.09%20192.09%200%200%201%2089.12%20330.65%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M256%2048C141.12%2048%2048%20141.12%2048%20256a207.3%20207.3%200%200%200%2018.09%2085L256%20256Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-wallet { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Crect%20width%3D%22416%22%20height%3D%22288%22%20x%3D%2248%22%20y%3D%22144%22%20rx%3D%2248%22%20ry%3D%2248%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M411.36%20144v-30A50%2050%200%200%200%20352%2064.9L88.64%20109.85A50%2050%200%200%200%2048%20159v49%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M368%20320a32%2032%200%201%201%2032-32%2032%2032%200%200%201-32%2032%22%2F%3E%3C%2Fsvg%3E"); }
+.i-settings { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M262.29%20192.31a64%2064%200%201%200%2057.4%2057.4%2064.13%2064.13%200%200%200-57.4-57.4M416.39%20256a154%20154%200%200%201-1.53%2020.79l45.21%2035.46a10.81%2010.81%200%200%201%202.45%2013.75l-42.77%2074a10.81%2010.81%200%200%201-13.14%204.59l-44.9-18.08a16.11%2016.11%200%200%200-15.17%201.75A164.5%20164.5%200%200%201%20325%20400.8a15.94%2015.94%200%200%200-8.82%2012.14l-6.73%2047.89a11.08%2011.08%200%200%201-10.68%209.17h-85.54a11.11%2011.11%200%200%201-10.69-8.87l-6.72-47.82a16.07%2016.07%200%200%200-9-12.22%20155%20155%200%200%201-21.46-12.57%2016%2016%200%200%200-15.11-1.71l-44.89%2018.07a10.81%2010.81%200%200%201-13.14-4.58l-42.77-74a10.8%2010.8%200%200%201%202.45-13.75l38.21-30a16.05%2016.05%200%200%200%206-14.08c-.36-4.17-.58-8.33-.58-12.5s.21-8.27.58-12.35a16%2016%200%200%200-6.07-13.94l-38.19-30A10.81%2010.81%200%200%201%2049.48%20186l42.77-74a10.81%2010.81%200%200%201%2013.14-4.59l44.9%2018.08a16.11%2016.11%200%200%200%2015.17-1.75A164.5%20164.5%200%200%201%20187%20111.2a15.94%2015.94%200%200%200%208.82-12.14l6.73-47.89A11.08%2011.08%200%200%201%20213.23%2042h85.54a11.11%2011.11%200%200%201%2010.69%208.87l6.72%2047.82a16.07%2016.07%200%200%200%209%2012.22%20155%20155%200%200%201%2021.46%2012.57%2016%2016%200%200%200%2015.11%201.71l44.89-18.07a10.81%2010.81%200%200%201%2013.14%204.58l42.77%2074a10.8%2010.8%200%200%201-2.45%2013.75l-38.21%2030a16.05%2016.05%200%200%200-6.05%2014.08c.33%204.14.55%208.3.55%2012.47%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-add { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M256%20112v288M400%20256H112%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-back { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M328%20112%20184%20256l144%20144%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2248px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-fwd { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22m184%20112%20144%20144-144%20144%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2248px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-search { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M221.09%2064a157.09%20157.09%200%201%200%20157.09%20157.09A157.1%20157.1%200%200%200%20221.09%2064Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M338.29%20338.29%20448%20448%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-filter { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22m35.4%2087.12%20168.65%20196.44A16.07%2016.07%200%200%201%20208%20294v119.32a7.93%207.93%200%200%200%205.39%207.59l80.15%2026.67A7.94%207.94%200%200%200%20304%20440V294a16.07%2016.07%200%200%201%204-10.44L476.6%2087.12A14%2014%200%200%200%20466%2064H46.05A14%2014%200%200%200%2035.4%2087.12%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-dining { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22m57.49%2047.74%20368.43%20368.43a37.28%2037.28%200%200%201%200%2052.72%2037.29%2037.29%200%200%201-52.72%200l-90-91.55a32%2032%200%200%201-9.2-22.43v-5.53a32%2032%200%200%200-9.52-22.78l-11.62-10.73a32%2032%200%200%200-29.8-7.44%2048.53%2048.53%200%200%201-46.56-12.63l-85.43-85.44C40.39%20159.68%2021.74%2083.15%2057.49%2047.74Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22m400%2032-77.25%2077.25A64%2064%200%200%200%20304%20154.51v14.86a16%2016%200%200%201-4.69%2011.32L288%20192M320%20224l11.31-11.31a16%2016%200%200%201%2011.32-4.69h14.86a64%2064%200%200%200%2045.26-18.75L480%20112M440%2072l-80%2080M200%20368l-99.72%20100.28a40%2040%200%200%201-56.56%200h0a40%2040%200%200%201%200-56.56L128%20328%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-car { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22m80%20224%2037.78-88.15C123.93%20121.5%20139.6%20112%20157.11%20112h197.78c17.51%200%2033.18%209.5%2039.33%2023.85L432%20224M80%20224h352v144H80zM112%20368v32H80v-32M432%20368v32h-32v-32%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Ccircle%20cx%3D%22144%22%20cy%3D%22288%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Ccircle%20cx%3D%22368%22%20cy%3D%22288%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-film { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Crect%20width%3D%22416%22%20height%3D%22320%22%20x%3D%2248%22%20y%3D%2296%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20x%3D%22384%22%20y%3D%22336%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20x%3D%22384%22%20y%3D%22256%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20x%3D%22384%22%20y%3D%22176%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20x%3D%22384%22%20y%3D%2296%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20x%3D%2248%22%20y%3D%22336%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20x%3D%2248%22%20y%3D%22256%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20x%3D%2248%22%20y%3D%22176%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20x%3D%2248%22%20y%3D%2296%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%22256%22%20height%3D%22160%22%20x%3D%22128%22%20y%3D%2296%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Crect%20width%3D%22256%22%20height%3D%22160%22%20x%3D%22128%22%20y%3D%22256%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-basket { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M68.4%20192A20.38%2020.38%200%200%200%2048%20212.2a17.9%2017.9%200%200%200%20.8%205.5L100.5%20400a40.46%2040.46%200%200%200%2039.1%2029.5h232.8a40.88%2040.88%200%200%200%2039.3-29.5l51.7-182.3.6-5.5a20.38%2020.38%200%200%200-20.4-20.2zm193.32%20160.07A42.07%2042.07%200%201%201%20304%20310a42.27%2042.27%200%200%201-42.28%2042.07Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22m160%20192%2096-128%2096%20128%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-bag { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232%22%20d%3D%22M80%20176a16%2016%200%200%200-16%2016v216c0%2030.24%2025.76%2056%2056%2056h272c30.24%200%2056-24.51%2056-54.75V192a16%2016%200%200%200-16-16ZM160%20176v-32a96%2096%200%200%201%2096-96h0a96%2096%200%200%201%2096%2096v32%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232%22%20d%3D%22M160%20224v16a96%2096%200%200%200%2096%2096h0a96%2096%200%200%200%2096-96v-16%22%2F%3E%3C%2Fsvg%3E"); }
+.i-wifi { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232%22%20d%3D%22M318.586%20363.5%20256%20424l-62.586-60.5S212%20336%20256%20336s62.586%2027.5%2062.586%2027.5M407.31%20278%20372%20312s-41-46-116-46-116%2046-116%2046l-35.31-34S142.5%20214%20256%20214s151.31%2064%20151.31%2064%22%2F%3E%3Cpath%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232%22%20d%3D%22m496%20192-36.69%2035.5S386.5%20141%20256%20141%2052.69%20227.5%2052.69%20227.5L16%20192S88%2088%20256%2088s240%20104%20240%20104%22%2F%3E%3C%2Fsvg%3E"); }
+.i-flash { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M315.27%2033%2096%20304h128l-31.51%20173.23a2.36%202.36%200%200%200%202.33%202.77h0a2.36%202.36%200%200%200%201.89-.95L416%20208H288l31.66-173.25a2.45%202.45%200%200%200-2.44-2.75h0a2.42%202.42%200%200%200-1.95%201%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-home { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M80%20212v236a16%2016%200%200%200%2016%2016h96V328a24%2024%200%200%201%2024-24h80a24%2024%200%200%201%2024%2024v136h96a16%2016%200%200%200%2016-16V212%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M480%20256%20266.89%2052c-5-5.28-16.69-5.34-21.78%200L32%20256M400%20179V64h-48v69%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-cash { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Crect%20width%3D%22448%22%20height%3D%22256%22%20x%3D%2232%22%20y%3D%2280%22%20rx%3D%2216%22%20ry%3D%2216%22%20transform%3D%22matrix(-1%200%200%20-1%20512%20416)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M64%20384h384M96%20432h320%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22208%22%20r%3D%2280%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M480%20160a80%2080%200%200%201-80-80M32%20160a80%2080%200%200%200%2080-80M480%20256a80%2080%200%200%200-80%2080M32%20256a80%2080%200%200%201%2080%2080%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-time { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M256%2064C150%2064%2064%20150%2064%20256s86%20192%20192%20192%20192-86%20192-192S362%2064%20256%2064Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M256%20128v144h96%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-close { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M368%20368%20144%20144M368%20144%20144%20368%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-repeat { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22m320%20120%2048%2048-48%2048%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M352%20168H144a80.24%2080.24%200%200%200-80%2080v16M192%20392l-48-48%2048-48%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M160%20344h208a80.24%2080.24%200%200%200%2080-80v-16%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-calendar { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Crect%20width%3D%22416%22%20height%3D%22384%22%20x%3D%2248%22%20y%3D%2280%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232%22%20rx%3D%2248%22%2F%3E%3Ccircle%20cx%3D%22296%22%20cy%3D%22232%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22376%22%20cy%3D%22232%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22296%22%20cy%3D%22312%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22376%22%20cy%3D%22312%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%22312%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%22312%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%22392%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%22392%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22296%22%20cy%3D%22392%22%20r%3D%2224%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232%22%20d%3D%22M128%2048v32M384%2048v32%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232%22%20d%3D%22M464%20160H48%22%2F%3E%3C%2Fsvg%3E"); }
+.i-check { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M416%20128%20192%20384l-96-96%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-phone { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Crect%20width%3D%22256%22%20height%3D%22480%22%20x%3D%22128%22%20y%3D%2216%22%20rx%3D%2248%22%20ry%3D%2248%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M176%2016h24a8%208%200%200%201%208%208h0a16%2016%200%200%200%2016%2016h64a16%2016%200%200%200%2016-16h0a8%208%200%200%201%208-8h24%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-card { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Crect%20width%3D%22416%22%20height%3D%22320%22%20x%3D%2248%22%20y%3D%2296%22%20rx%3D%2256%22%20ry%3D%2256%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M48%20192h416M128%20300h48v20h-48z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2260px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-plane { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M407.72%20224c-3.4%200-14.79.1-18%20.3l-64.9%201.7a1.83%201.83%200%200%201-1.69-.9L193.55%2067.56a9%209%200%200%200-6.66-3.56H160l73%20161a2.35%202.35%200%200%201-2.26%203.35l-121.69%201.8a8.06%208.06%200%200%201-6.6-3.1l-37-45c-3-3.9-8.62-6-13.51-6H33.08c-1.29%200-1.1%201.21-.75%202.43l19.84%2071.42a16.3%2016.3%200%200%201%200%2011.9L32.31%20333c-.59%201.95-.52%203%201.77%203H52c8.14%200%209.25-1.06%2013.41-6.3l37.7-45.7a8.19%208.19%200%200%201%206.6-3.1l120.68%202.7a2.7%202.7%200%200%201%202.43%203.74L160%20448h26.64a9%209%200%200%200%206.65-3.55L323.14%20287c.39-.6%202-.9%202.69-.9l63.9%201.7c3.3.2%2014.59.3%2018%20.3C452%20288.1%20480%20275.93%20480%20256s-27.88-32-72.28-32%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-trophy { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M176%20464h160M256%20464V336M384%20224c0-50.64-.08-134.63-.12-160a16%2016%200%200%200-16-16l-223.79.26a16%2016%200%200%200-16%2015.95c0%2030.58-.13%20129.17-.13%20159.79%200%2064.28%2083%20112%20128%20112S384%20288.28%20384%20224%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3Cpath%20d%3D%22M128%2096H48v16c0%2055.22%2033.55%20112%2080%20112M384%2096h80v16c0%2055.22-33.55%20112-80%20112%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-flag { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22M80%20464V68.14a8%208%200%200%201%204-6.9C91.81%2056.66%20112.92%2048%20160%2048c64%200%20145%2048%20192%2048a199.5%20199.5%200%200%200%2077.23-15.77%202%202%200%200%201%202.77%201.85v219.36a4%204%200%200%201-2.39%203.65C421.37%20308.7%20392.33%20320%20352%20320c-48%200-128-32-192-32s-80%2016-80%2016%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2232px%22%2F%3E%3C%2Fsvg%3E"); }
+.i-down { --i: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20class%3D%22ionicon%22%3E%3Cpath%20d%3D%22m112%20184%20144%20144%20144-144%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%2248px%22%2F%3E%3C%2Fsvg%3E"); }
+/* Styles for the first-tier mockup board (make-tier1.mjs). Layout C tokens, light mode. */
+:root {
+  --bg: #f2f4f7; --surface: #fff; --surface2: #e9edf3; --band: #f5f7fa; --rail: #c3ccd9; --hair: rgba(15, 26, 44, 0.1);
+  --text: #0f1a2c; --muted: #566377; --orange: #e0640a; --orange-text: #b0510a; --mint: #2fb487; --mint-text: #0c7a52;
+  --track: #e1e6ee; --inv: #0f1a2c; --red: #c8413a;
+  --font: 'Archivo', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9dee6; font-family: var(--font); color: var(--text); -webkit-font-smoothing: antialiased; }
+.ic { display: inline-block; width: 1em; height: 1em; flex: none; background: currentColor;
+  -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.num { font-stretch: 92%; font-variant-numeric: tabular-nums; }
+.mint { color: var(--mint-text); }
+.over { color: var(--red) !important; }
+
+.board-h { width: 1440px; margin: 0 auto; padding: 36px 0 8px; }
+.board-h h1 { margin: 0 0 6px; font-size: 26px; }
+.board-h p { margin: 0; color: var(--muted); font-size: 15px; }
+.sect { width: 1460px; margin: 28px auto 0; padding: 0 10px 24px 14px; }
+.sect h2 { margin: 0 0 16px; font-size: 22px; }
+.sect h2 span { margin-left: 12px; font-size: 15px; font-weight: 400; color: var(--muted); }
+.rowf { display: flex; gap: 36px; align-items: flex-start; }
+figure { margin: 0; }
+figure.grow { flex: 1; }
+figcaption { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+.notes { width: 440px; font-size: 15px; line-height: 1.75; color: var(--muted); }
+.notes.wide { width: auto; margin-top: 22px; }
+.notes h3 { margin: 0 0 4px; font-size: 16px; color: var(--text); }
+.notes ul { margin: 0 0 18px; padding-left: 20px; }
+.notes b { color: var(--text); }
+
+/* phone */
+.phone { position: relative; width: 393px; height: 852px; border-radius: 48px; background: var(--bg); overflow: hidden;
+  box-shadow: 0 0 0 10px #10151f, 0 20px 50px rgba(8, 14, 26, 0.25); display: flex; flex-direction: column; }
+.status { height: 54px; flex: none; }
+.ptop { padding: 0 20px 12px; flex: none; }
+.pbar { display: flex; justify-content: space-between; align-items: center; height: 40px; }
+.month { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 700; }
+.month .ic { font-size: 18px; color: var(--muted); }
+.month .dim .ic { color: var(--rail); }
+.ics { display: flex; gap: 18px; font-size: 21px; }
+.lab { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.bigline { display: flex; align-items: flex-end; gap: 6px; margin-top: 2px; }
+.bigrm { font-size: 18px; font-weight: 600; font-stretch: 85%; padding-bottom: 6px; }
+.big { font-size: 44px; line-height: 1; font-weight: 700; font-stretch: 78%; letter-spacing: -0.01em; }
+.bigline.sm .big { font-size: 34px; }
+.bigline.sm .bigrm { font-size: 15px; padding-bottom: 4px; }
+.ref { display: flex; flex-direction: column; margin-left: 8px; padding-bottom: 4px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.prog { position: relative; height: 12px; margin-top: 12px; border-radius: 6px; background: var(--track); }
+.prog i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--orange); }
+.prog i.over { background: var(--red); }
+.prog b { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text); }
+.proglab { display: flex; justify-content: space-between; margin-top: 7px; font-size: 13px; color: var(--muted); }
+.tg { display: inline-block; width: 2px; height: 0.85em; margin-right: 6px; background: var(--text); vertical-align: -0.1em; }
+.left { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.left strong { color: var(--text); font-size: 15px; }
+.left.over strong { color: var(--red); }
+.inout { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--muted); }
+.inout strong { margin-left: 4px; font-size: 15px; color: var(--text); }
+.inout strong.mint { color: var(--mint-text); }
+.plist { flex: 1; overflow: hidden; margin-top: 4px; background: var(--surface); border-radius: 16px 16px 0 0; }
+.plist.pad2 { padding: 4px 20px 0; }
+.gh { display: flex; align-items: baseline; gap: 8px; padding: 9px 20px 7px; background: var(--band); border-bottom: 1px solid var(--hair); font-size: 13px; color: var(--muted); }
+.gh:first-child { border-radius: 16px 16px 0 0; }
+.gh b { font-size: 14px; color: var(--text); }
+.gh .sum { margin-left: auto; }
+.gh .sum strong { margin-left: 4px; color: var(--text); }
+.r2 { position: relative; display: grid; grid-template-columns: 40px 1fr auto; column-gap: 12px; align-items: center; padding: 10px 20px; }
+.r2 + .r2::before { content: ''; position: absolute; left: 72px; right: 20px; top: 0; height: 1px; background: var(--hair); }
+.rm { min-width: 0; }
+.t { font-size: 16px; font-weight: 500; line-height: 1.3; }
+.s { margin-top: 2px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a { font-size: 16px; font-weight: 600; text-align: right; white-space: nowrap; }
+.a.in { color: var(--mint-text); }
+.ci { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; background: var(--tb); color: var(--tf); }
+.ci.sm { width: 34px; height: 34px; font-size: 17px; }
+.ci.xs { width: 26px; height: 26px; font-size: 14px; }
+.t-orange { --tb: #fff0e3; --tf: #c95a0c; } .t-green { --tb: #e5f6ee; --tf: #1f8a58; } .t-blue { --tb: #e7f0ff; --tf: #2f6fd6; }
+.t-pink { --tb: #ffecf2; --tf: #c93a67; } .t-slate { --tb: #edf0f5; --tf: #46577a; } .t-amber { --tb: #fff4d6; --tf: #9a6e00; }
+.t-purple { --tb: #f2ebff; --tf: #7348d1; } .t-teal { --tb: #e1f4f6; --tf: #127a88; } .t-mint { --tb: #e2f6ee; --tf: #0c7a52; }
+.ptab { flex: none; height: 82px; display: flex; justify-content: space-around; padding-top: 8px; background: var(--bg); border-top: 1px solid var(--hair); }
+.ptab a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--muted); }
+.ptab a .ic { font-size: 24px; }
+.ptab a.on { color: var(--text); font-weight: 600; }
+.fab { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 22px;
+  border-radius: 24px; background: var(--inv); color: #fff; font-size: 16px; font-weight: 600; box-shadow: 0 8px 20px rgba(8, 14, 26, 0.25); }
+
+/* sub pages */
+.nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px; padding: 0 16px; flex: none; font-size: 17px; }
+.navb { display: flex; align-items: center; gap: 2px; color: var(--text); }
+.navb .ic { font-size: 22px; }
+.navr { justify-self: end; color: var(--text); font-size: 16px; }
+.navr .ic { font-size: 24px; }
+.pad { flex: 1; overflow: hidden; padding: 8px 16px 0; }
+.card { padding: 14px 16px 16px; border-radius: 14px; background: var(--surface); }
+.card.flush { padding: 0; }
+.sec { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 4px 8px; font-size: 15px; font-weight: 700; }
+.sec span { font-size: 12px; font-weight: 400; color: var(--muted); }
+.plist .sec, .dcard .sec { margin: 14px 0 8px; }
+.foot { margin: 12px 4px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.brow { position: relative; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; padding: 10px 16px; }
+.brow + .brow::before { content: ''; position: absolute; left: 62px; right: 16px; top: 0; height: 1px; background: var(--hair); }
+.bline { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
+.bline span { font-weight: 600; font-size: 14px; }
+.bline em { font-style: normal; font-weight: 400; color: var(--muted); }
+.btrack { position: relative; height: 6px; margin-top: 7px; border-radius: 3px; background: var(--track); }
+.btrack i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: #f0a671; }
+.btrack i.near { background: var(--orange); }
+.btrack i.over { background: var(--red); }
+.btrack b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); opacity: 0.55; }
+.bsub { margin-top: 5px; font-size: 12px; color: var(--muted); }
+.addrow { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-top: 1px solid var(--hair); font-size: 15px; color: var(--text); }
+.mini { width: 330px; padding: 14px 18px 16px; border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--hair); color: var(--text); line-height: 1.3; }
+.mini-h { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* recurring */
+.due { margin: 4px 12px 8px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px var(--text); overflow: hidden; flex: none; }
+.due-h { display: flex; align-items: center; gap: 8px; padding: 11px 14px 6px; font-size: 15px; }
+.due-h .ic { font-size: 18px; }
+.due-h span { margin-left: auto; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.due-r { display: grid; grid-template-columns: 34px 1fr auto; column-gap: 10px; align-items: center; padding: 8px 14px; }
+.due-r .t { font-size: 15px; }
+.due-r .s { font-size: 12px; }
+.due-r .a { font-size: 15px; }
+.a.ask { color: var(--muted); font-weight: 500; }
+.okb { padding: 6px 12px; border-radius: 14px; background: var(--inv); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.okb.ghost { background: var(--surface2); color: var(--text); }
+.due-f { padding: 4px 14px 10px; font-size: 12px; color: var(--muted); }
+.sumline { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0; font-size: 14px; color: var(--muted); }
+.sumline b { font-size: 22px; color: var(--text); font-stretch: 85%; }
+.ra { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ra .a { font-size: 15px; }
+.mode { padding: 1px 7px; border-radius: 6px; border: 1px solid var(--rail); font-size: 11px; color: var(--muted); }
+.mode.auto { border-color: transparent; background: var(--surface2); color: var(--text); }
+.dim-bg { background: #0d1320; }
+.behind { position: absolute; left: 0; right: 0; top: 54px; height: 60px; margin: 0 16px; border-radius: 12px 12px 0 0; background: #6b7280; opacity: 0.5; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 70px; padding: 0 18px; border-radius: 14px 14px 0 0; background: var(--surface); }
+.sh-h { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; font-size: 16px; color: var(--muted); }
+.sh-h b { color: var(--text); font-size: 17px; }
+.sh-h .ok { justify-self: end; color: var(--text); font-weight: 600; }
+.seg { display: flex; padding: 3px; margin: 0 auto 10px; width: 200px; border-radius: 10px; background: var(--surface2); font-size: 14px; }
+.seg span { flex: 1; padding: 7px 0; text-align: center; border-radius: 8px; color: var(--muted); }
+.seg span.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 26, 44, 0.12); }
+.field { display: flex; justify-content: space-between; align-items: center; min-height: 46px; border-bottom: 1px solid var(--hair); font-size: 16px; }
+.field.big2 { min-height: 62px; }
+.field.big2 .num { font-size: 30px; font-weight: 700; font-stretch: 80%; }
+.field.big2 small { font-size: 15px; font-weight: 600; }
+.fl { color: var(--muted); font-size: 15px; }
+.fv { display: flex; align-items: center; gap: 8px; }
+.fv > .ic { font-size: 16px; color: var(--rail); }
+.opts { display: flex; gap: 8px; padding: 10px 0 4px; }
+.opts span { flex: 1; padding: 8px 0; text-align: center; border-radius: 10px; background: var(--surface2); font-size: 14px; color: var(--muted); }
+.opts span.on { background: var(--inv); color: #fff; font-weight: 600; }
+.sec2 { margin: 14px 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.choice { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
+.choice .c { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--hair); font-size: 15px; }
+.choice .c span { font-size: 12px; color: var(--muted); }
+.choice .c.on { border-color: var(--text); }
+
+/* year */
+.segs { display: flex; padding: 2px; border-radius: 9px; background: var(--surface2); font-size: 13px; }
+.segs span { padding: 5px 14px; border-radius: 7px; color: var(--muted); }
+.segs span.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 26, 44, 0.12); }
+.ysum .lab { margin-top: 10px; }
+.ybars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; }
+.yb { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; font-size: 11px; color: var(--muted); border-radius: 8px; padding-bottom: 2px; }
+.yb i { width: 12px; border-radius: 6px; background: #f0a671; }
+.yb.hi i { background: var(--orange); }
+.yb.cur { background: var(--surface2); color: var(--text); font-weight: 600; }
+.yv { font-size: 10px; }
+.yr { display: grid; grid-template-columns: 26px auto 1fr auto; column-gap: 10px; row-gap: 5px; align-items: center; padding: 7px 0; }
+.yr b { font-size: 15px; font-weight: 500; }
+.yp { font-size: 12px; color: var(--muted); }
+.yv2 { font-size: 14px; font-weight: 600; }
+.ytr { grid-column: 2 / 5; position: relative; height: 6px; border-radius: 3px; background: var(--track); }
+.ytr i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--orange); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 20px; }
+.fact { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--bg); }
+.fk { font-size: 12px; color: var(--muted); }
+.fact b { font-size: 17px; font-stretch: 85%; }
+.fs { font-size: 11px; line-height: 1.4; color: var(--muted); }
+
+/* desktop frame */
+.desk { position: relative; width: 980px; height: 852px; border-radius: 14px; background: var(--bg); overflow: hidden; box-shadow: 0 0 0 1px var(--hair), 0 20px 50px rgba(8, 14, 26, 0.18); }
+.dtop { display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 28px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: 10px; font-size: 17px; font-weight: 700; }
+.mark { position: relative; width: 30px; height: 30px; border-radius: 8px; background: #0f1a2c; overflow: hidden; }
+.mark::before { content: ''; position: absolute; left: 13px; top: -2px; bottom: -2px; width: 3px; background: #33476a; }
+.mark::after { content: ''; position: absolute; left: 11px; top: 9px; width: 7px; height: 12px; border-radius: 4px; background: #ff9f45; }
+.desk .month { font-size: 20px; }
+.dgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 28px; }
+.dcol { display: flex; flex-direction: column; gap: 16px; }
+.dcard { padding: 14px 18px 16px; border-radius: 16px; background: var(--surface); }
+.dcard .ysum .lab { margin-top: 0; }
+.dcard .facts { padding-bottom: 0; }
+.dtab { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; justify-content: center; align-items: center; gap: 8px; background: var(--surface); border-top: 1px solid var(--hair); }
+.dtab a { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 96px; font-size: 12px; color: var(--muted); }
+.dtab a .ic { font-size: 22px; }
+.dtab a.on { color: var(--text); font-weight: 600; }
+.dtab .foot { position: absolute; left: 28px; margin: 0; }
+
+</style></head><body>
+<header class="board-h"><h1>第一梯队三个功能（样式图，还没改代码）</h1>
+<p>都按现在的版式 C 画：圆形分类图标、灰底日期组头、标签栏在底部。数字是示意。</p></header>
+
+<section class="sect"><h2>一、预算<span>设一个月总共能花多少，分类可设可不设</span></h2>
+<div class="rowf">
+  <figure><figcaption>① 账单页：设了预算以后，进度条对着预算</figcaption><div class="phone" id="t-budget-bills"><div class="status"></div><div class="ptop"><div class="pbar"><div class="month"><span class="ic i-back"></span>2026年12月<span class="dim"><span class="ic i-fwd"></span></span></div><div class="ics"><span class="ic i-search"></span><span class="ic i-filter"></span></div></div>
+  <div class="lab">本月已花</div>
+  <div class="bigline"><span class="bigrm">RM</span><span class="big num">3,412.65</span><span class="ref"><span>/ 预算</span><span class="num">RM 4,000.00</span></span></div>
+  <div class="prog"><i style="width:85.3%"></i><b style="left:71%"></b></div>
+  <div class="proglab num"><span>用了预算的 85%</span><span><i class="tg"></i>本月过了 22 / 31 天</span></div>
+  <div class="left num">还能花 <strong>RM 587.35</strong>，剩 10 天，每天约 RM 58</div>
+  <div class="inout num"><span>收入 <strong class="mint">+RM 6,800.00</strong></span><span>结余 <strong>RM 3,387.35</strong></span></div></div>
+  <div class="plist"><div class="gh"><b>12月21日</b><span>周一</span><span>昨天</span><span class="sum num">支出<strong>RM 27.50</strong></span></div>
+  <div class="r2"><span class="ci t-orange"><span class="ic i-dining"></span></span><div class="rm"><div class="t">午餐 椰浆饭</div><div class="s num">12:15 · 餐饮 · 现金</div></div><span class="a num ">−RM 9.50</span></div>
+  <div class="r2"><span class="ci t-blue"><span class="ic i-car"></span></span><div class="rm"><div class="t">Grab 上班</div><div class="s num">08:40 · 交通 · Touch 'n Go</div></div><span class="a num ">−RM 18.00</span></div>
+  <div class="gh"><b>12月20日</b><span>周日</span><span class="sum num">支出<strong>RM 168.90</strong></span></div>
+  <div class="r2"><span class="ci t-purple"><span class="ic i-film"></span></span><div class="rm"><div class="t">电影《长夜》</div><div class="s num">19:30 · 娱乐 · Maybank 信用卡</div></div><span class="a num ">−RM 36.00</span></div>
+  <div class="r2"><span class="ci t-green"><span class="ic i-basket"></span></span><div class="rm"><div class="t">Lotus's 买菜</div><div class="s num">16:05 · 买菜 · Maybank 借记卡</div></div><span class="a num ">−RM 126.40</span></div>
+  <div class="r2"><span class="ci t-orange"><span class="ic i-dining"></span></span><div class="rm"><div class="t">早餐 Roti canai</div><div class="s num">09:10 · 餐饮 · 现金</div></div><span class="a num ">−RM 6.50</span></div></div><div class="fab"><span class="ic i-add"></span>记一笔</div><nav class="ptab"><a class="on"><span class="ic i-receipt"></span>账单</a><a class=""><span class="ic i-pie"></span>统计</a><a class=""><span class="ic i-wallet"></span>账户</a><a class=""><span class="ic i-settings"></span>设置</a></nav></div></figure>
+  <figure><figcaption>② 点「本月已花」进入预算页</figcaption><div class="phone" id="t-budget-page"><div class="status"></div>
+  <div class="nav"><span class="navb"><span class="ic i-back"></span>账单</span><b>预算</b><span class="navr">编辑</span></div>
+  <div class="pad">
+    <div class="card">
+      <div class="lab">12月 总预算</div>
+      <div class="bigline sm"><span class="bigrm">RM</span><span class="big num">4,000.00</span></div>
+      <div class="prog"><i style="width:85.3%"></i><b style="left:71%"></b></div>
+      <div class="proglab num"><span>已花 RM 3,412.65（85%）</span><span>还能花 RM 587.35</span></div>
+    </div>
+    <div class="sec">分类预算<span>可以不设，只管总数也行</span></div>
+    <div class="card flush">
+      <div class="brow"><span class="ci sm t-orange"><span class="ic i-dining"></span></span><div class="bmain"><div class="bline"><b>餐饮</b><span class="num">RM 742.30 <em>/ RM 800</em></span></div>
+   <div class="btrack"><i class="near" style="width:92.8%"></i><b style="left:71%"></b></div>
+   <div class="bsub num">还能花 RM 57.70</div></div></div>
+      <div class="brow"><span class="ci sm t-pink"><span class="ic i-bag"></span></span><div class="bmain"><div class="bline"><b>购物</b><span class="num over">RM 215.00 <em>/ RM 200</em></span></div>
+   <div class="btrack"><i class="over" style="width:100%"></i><b style="left:71%"></b></div>
+   <div class="bsub num over">超出 RM 15.00</div></div></div>
+      <div class="brow"><span class="ci sm t-green"><span class="ic i-basket"></span></span><div class="bmain"><div class="bline"><b>买菜</b><span class="num">RM 486.20 <em>/ RM 600</em></span></div>
+   <div class="btrack"><i class="" style="width:81%"></i><b style="left:71%"></b></div>
+   <div class="bsub num">还能花 RM 113.80</div></div></div>
+      <div class="brow"><span class="ci sm t-blue"><span class="ic i-car"></span></span><div class="bmain"><div class="bline"><b>交通</b><span class="num">RM 168.00 <em>/ RM 300</em></span></div>
+   <div class="btrack"><i class="" style="width:56%"></i><b style="left:71%"></b></div>
+   <div class="bsub num">还能花 RM 132.00</div></div></div>
+      <div class="brow"><span class="ci sm t-purple"><span class="ic i-film"></span></span><div class="bmain"><div class="bline"><b>娱乐</b><span class="num">RM 36.00 <em>/ RM 200</em></span></div>
+   <div class="btrack"><i class="" style="width:18%"></i><b style="left:71%"></b></div>
+   <div class="bsub num">还能花 RM 164.00</div></div></div>
+      <div class="addrow"><span class="ic i-add"></span>给一个分类设预算</div>
+    </div>
+    <p class="foot">竖线是今天在这个月的位置。条比竖线长，说明花得比日子快。预算每月自动沿用，想改哪个月就改哪个月。</p>
+  </div><nav class="ptab"><a class="on"><span class="ic i-receipt"></span>账单</a><a class=""><span class="ic i-pie"></span>统计</a><a class=""><span class="ic i-wallet"></span>账户</a><a class=""><span class="ic i-settings"></span>设置</a></nav></div></figure>
+  <div class="notes"><h3>怎么用</h3>
+  <ul><li>没设预算时，账单页和现在一样，跟上个月比。</li>
+  <li>设了以后，「/ 11 月全月」换成「/ 预算」，下面多一行「还能花多少，每天约多少」。</li>
+  <li>竖线是今天在这个月的位置：橙条超过竖线，说明花得比日子快。</li>
+  <li>分类预算快用完（90% 以上）条变深，超了变红并写超出多少。</li>
+  <li>电脑上，第一张卡「本月已花」一样换成对着预算。</li></ul>
+  <div class="mini"><div class="mini-h">超支时</div>
+  <div class="lab">本月已花</div>
+  <div class="bigline sm"><span class="bigrm">RM</span><span class="big num">4,212.40</span><span class="ref"><span>/ 预算</span><span class="num">RM 4,000.00</span></span></div>
+  <div class="prog"><i class="over" style="width:100%"></i><b style="left:71%"></b></div>
+  <div class="left num over">超出预算 <strong>RM 212.40</strong></div></div></div>
+</div></section>
+
+<section class="sect"><h2>二、固定账单<span>房租、宽带、订阅、工资，设一次每月自动出现</span></h2>
+<div class="rowf">
+  <figure><figcaption>③ 到期的显示在账单页顶上，点「记下」</figcaption><div class="phone" id="t-rec-bills"><div class="status"></div><div class="ptop"><div class="pbar"><div class="month"><span class="ic i-back"></span>2026年12月<span class="dim"><span class="ic i-fwd"></span></span></div><div class="ics"><span class="ic i-search"></span><span class="ic i-filter"></span></div></div>
+  <div class="lab">本月已花</div>
+  <div class="bigline"><span class="bigrm">RM</span><span class="big num">3,283.65</span><span class="ref"><span>/ 预算</span><span class="num">RM 4,000.00</span></span></div>
+  <div class="prog"><i style="width:82.1%"></i><b style="left:71%"></b></div>
+  <div class="proglab num"><span>用了预算的 82%</span><span><i class="tg"></i>本月过了 22 / 31 天</span></div></div>
+  <div class="due"><div class="due-h"><span class="ic i-repeat"></span><b>2 笔固定账单到期了</b><span>全部记下</span></div>
+  <div class="due-r"><span class="ci sm t-amber"><span class="ic i-flash"></span></span><div class="rm"><div class="t">TNB 电费</div><div class="s num">12月10日到期 · 上次 RM 148.60</div></div><span class="okb">记下</span></div>
+  <div class="due-r"><span class="ci sm t-teal"><span class="ic i-wifi"></span></span><div class="rm"><div class="t">Unifi 宽带</div><div class="s num">12月18日到期 · RM 129.00</div></div><span class="okb">记下</span></div>
+  <div class="due-f">点「记下」打开记一笔，金额已填好，可以改；这个月不用记的，左滑跳过</div></div>
+  <div class="plist"><div class="gh"><b>12月21日</b><span>周一</span><span>昨天</span><span class="sum num">支出<strong>RM 27.50</strong></span></div>
+  <div class="r2"><span class="ci t-orange"><span class="ic i-dining"></span></span><div class="rm"><div class="t">午餐 椰浆饭</div><div class="s num">12:15 · 餐饮 · 现金</div></div><span class="a num ">−RM 9.50</span></div>
+  <div class="r2"><span class="ci t-blue"><span class="ic i-car"></span></span><div class="rm"><div class="t">Grab 上班</div><div class="s num">08:40 · 交通 · Touch 'n Go</div></div><span class="a num ">−RM 18.00</span></div>
+  <div class="gh"><b>12月20日</b><span>周日</span><span class="sum num">支出<strong>RM 168.90</strong></span></div>
+  <div class="r2"><span class="ci t-purple"><span class="ic i-film"></span></span><div class="rm"><div class="t">电影《长夜》</div><div class="s num">19:30 · 娱乐 · Maybank 信用卡</div></div><span class="a num ">−RM 36.00</span></div>
+  <div class="r2"><span class="ci t-green"><span class="ic i-basket"></span></span><div class="rm"><div class="t">Lotus's 买菜</div><div class="s num">16:05 · 买菜 · Maybank 借记卡</div></div><span class="a num ">−RM 126.40</span></div>
+  <div class="r2"><span class="ci t-orange"><span class="ic i-dining"></span></span><div class="rm"><div class="t">早餐 Roti canai</div><div class="s num">09:10 · 餐饮 · 现金</div></div><span class="a num ">−RM 6.50</span></div></div><div class="fab"><span class="ic i-add"></span>记一笔</div><nav class="ptab"><a class="on"><span class="ic i-receipt"></span>账单</a><a class=""><span class="ic i-pie"></span>统计</a><a class=""><span class="ic i-wallet"></span>账户</a><a class=""><span class="ic i-settings"></span>设置</a></nav></div></figure>
+  <figure><figcaption>④ 设置 › 固定账单</figcaption><div class="phone" id="t-rec-list"><div class="status"></div>
+  <div class="nav"><span class="navb"><span class="ic i-back"></span>设置</span><b>固定账单</b><span class="navr"><span class="ic i-add"></span></span></div>
+  <div class="pad">
+    <div class="sumline num"><span>每月固定支出</span><b>RM 1,889.90</b></div>
+    <div class="sec">支出</div>
+    <div class="card flush">
+      <div class="r2"><span class="ci t-slate"><span class="ic i-home"></span></span><div class="rm"><div class="t">房租</div><div class="s num">每月 1 号 · Maybank 借记卡</div></div>
+   <div class="ra"><span class="a num ">−RM 1,500.00</span><span class="mode auto">自动记</span></div></div>
+      <div class="r2"><span class="ci t-amber"><span class="ic i-flash"></span></span><div class="rm"><div class="t">TNB 电费</div><div class="s num">每月 10 号 · 金额每次不同</div></div>
+   <div class="ra"><span class="a num ">约 RM 150</span><span class="mode">提醒我</span></div></div>
+      <div class="r2"><span class="ci t-teal"><span class="ic i-wifi"></span></span><div class="rm"><div class="t">Unifi 宽带</div><div class="s num">每月 18 号 · Maybank 借记卡</div></div>
+   <div class="ra"><span class="a num ">−RM 129.00</span><span class="mode">提醒我</span></div></div>
+      <div class="r2"><span class="ci t-teal"><span class="ic i-phone"></span></span><div class="rm"><div class="t">手机月费</div><div class="s num">每月 25 号 · Touch 'n Go</div></div>
+   <div class="ra"><span class="a num ">−RM 58.00</span><span class="mode auto">自动记</span></div></div>
+      <div class="r2"><span class="ci t-purple"><span class="ic i-film"></span></span><div class="rm"><div class="t">Netflix</div><div class="s num">每月 28 号 · Maybank 信用卡</div></div>
+   <div class="ra"><span class="a num ">−RM 52.90</span><span class="mode auto">自动记</span></div></div>
+    </div>
+    <div class="sec">收入</div>
+    <div class="card flush">
+      <div class="r2"><span class="ci t-mint"><span class="ic i-cash"></span></span><div class="rm"><div class="t">工资</div><div class="s num">每月 25 号 · Maybank 借记卡</div></div>
+   <div class="ra"><span class="a num in">+RM 6,500.00</span><span class="mode auto">自动记</span></div></div>
+    </div>
+    <p class="foot">「自动记」到日子就记上；「提醒我」到日子先放在账单页顶上，你点一下才记，适合水电费这类金额会变的。</p>
+  </div><nav class="ptab"><a class=""><span class="ic i-receipt"></span>账单</a><a class=""><span class="ic i-pie"></span>统计</a><a class=""><span class="ic i-wallet"></span>账户</a><a class="on"><span class="ic i-settings"></span>设置</a></nav></div></figure>
+  <figure><figcaption>⑤ 新建或编辑一笔</figcaption><div class="phone dim-bg" id="t-rec-edit"><div class="status"></div><div class="behind"></div>
+  <div class="sheet">
+    <div class="sh-h"><span>取消</span><b>固定账单</b><span class="ok">保存</span></div>
+    <div class="seg"><span class="on">支出</span><span>收入</span></div>
+    <div class="field big2"><span class="fl">金额</span><span class="num"><small>RM</small> 129.00</span></div>
+    <div class="field"><span class="fl">名称</span><span>Unifi 宽带</span></div>
+    <div class="field"><span class="fl">分类</span><span class="fv"><span class="ci xs t-teal"><span class="ic i-wifi"></span></span>通讯<span class="ic i-fwd"></span></span></div>
+    <div class="field"><span class="fl">账户</span><span class="fv">Maybank 借记卡<span class="ic i-fwd"></span></span></div>
+    <div class="field"><span class="fl">重复</span><span class="fv">每月 18 号<span class="ic i-fwd"></span></span></div>
+    <div class="opts"><span>每周</span><span class="on">每月</span><span>每年</span></div>
+    <div class="sec2">到日子时</div>
+    <div class="choice"><div class="c on"><b>提醒我确认</b><span>先放在账单页顶上，可以改金额再记</span></div><div class="c"><b>自动记下</b><span>金额固定的，比如房租、订阅</span></div></div>
+    <div class="field"><span class="fl">从</span><span class="fv num">2026年12月<span class="ic i-fwd"></span></span></div>
+    <div class="field"><span class="fl">到</span><span class="fv">一直重复<span class="ic i-fwd"></span></span></div>
+  </div></div></figure>
+</div>
+<div class="notes wide"><h3>要说明的两点</h3><ul>
+  <li>网页 App 没有服务器，不能到点推送通知。所以是<b>打开 App 时</b>检查：错过的日子会一起补出来，不会漏。</li>
+  <li>记一笔里也可以加一个「设为每月固定」，记完房租顺手设上。</li></ul></div>
+</section>
+
+<section class="sect"><h2>三、年度回顾<span>统计页顶上切「月 / 年」</span></h2>
+<div class="rowf">
+  <figure><figcaption>⑥ 手机：统计 › 年</figcaption><div class="phone" id="t-year-phone"><div class="status"></div>
+  <div class="ptop"><div class="pbar"><div class="segs"><span>月</span><span class="on">年</span></div><div class="month"><span class="ic i-back"></span>2026年<span class="dim"><span class="ic i-fwd"></span></span></div></div><div class="ysum"><div class="lab">2026年 一共花了</div>
+  <div class="bigline sm"><span class="bigrm">RM</span><span class="big num">43,347.85</span></div>
+  <div class="inout num"><span>收入 <strong class="mint">+RM 84,560.00</strong></span><span>结余 <strong>RM 41,212.15</strong></span><span>月均支出 <strong>RM 3,612</strong></span></div></div></div>
+  <div class="plist pad2"><div class="sec">每个月花了多少<span>点一个月份，看那个月</span></div><div class="ybars" style="height:170px"><div class="yb"><span class="yv num">3.6k</span><i style="height:93px"></i><span>1月</span></div><div class="yb hi"><span class="yv num">4.9k</span><i style="height:126px"></i><span>2月</span></div><div class="yb"><span class="yv num">3.2k</span><i style="height:82px"></i><span>3月</span></div><div class="yb"><span class="yv num">3.4k</span><i style="height:86px"></i><span>4月</span></div><div class="yb"><span class="yv num">3.9k</span><i style="height:102px"></i><span>5月</span></div><div class="yb"><span class="yv num">3.2k</span><i style="height:83px"></i><span>6月</span></div><div class="yb"><span class="yv num">3.6k</span><i style="height:92px"></i><span>7月</span></div><div class="yb"><span class="yv num">3.5k</span><i style="height:89px"></i><span>8月</span></div><div class="yb"><span class="yv num">3.1k</span><i style="height:80px"></i><span>9月</span></div><div class="yb"><span class="yv num">3.7k</span><i style="height:96px"></i><span>10月</span></div><div class="yb"><span class="yv num">3.9k</span><i style="height:100px"></i><span>11月</span></div><div class="yb cur"><span class="yv num">3.4k</span><i style="height:88px"></i><span>12月</span></div></div>
+  <div class="sec">花在哪</div><div class="yr"><span class="ci xs t-slate"><span class="ic i-home"></span></span><b>住房</b><span class="yp num">41.5%</span><span class="num yv2">RM 18,000.00</span><div class="ytr"><i style="width:100%"></i></div></div><div class="yr"><span class="ci xs t-orange"><span class="ic i-dining"></span></span><b>餐饮</b><span class="yp num">19.9%</span><span class="num yv2">RM 8,640.40</span><div class="ytr"><i style="width:47.95180722891566%"></i></div></div><div class="yr"><span class="ci xs t-green"><span class="ic i-basket"></span></span><b>买菜</b><span class="yp num">13.6%</span><span class="num yv2">RM 5,880.20</span><div class="ytr"><i style="width:32.7710843373494%"></i></div></div><div class="yr"><span class="ci xs t-blue"><span class="ic i-car"></span></span><b>交通</b><span class="yp num">7.2%</span><span class="num yv2">RM 3,120.00</span><div class="ytr"><i style="width:17.349397590361445%"></i></div></div><div class="yr"><span class="ci xs t-pink"><span class="ic i-bag"></span></span><b>购物</b><span class="yp num">5.6%</span><span class="num yv2">RM 2,410.60</span><div class="ytr"><i style="width:13.493975903614459%"></i></div></div><div class="sec">这一年</div><div class="facts">
+  <div class="fact"><span class="fk">花得最多的月</span><b class="num">2月 RM 4,890</b><span class="fs">春节回国那个月</span></div>
+  <div class="fact"><span class="fk">花得最少的月</span><b class="num">9月 RM 3,090</b><span class="fs">比月均少 RM 522</span></div>
+  <div class="fact"><span class="fk">最大的一笔</span><b class="num">RM 1,280.00</b><span class="fs">2月3日 机票（不算房租这类固定账单）</span></div>
+  <div class="fact"><span class="fk">记了账的天数</span><b class="num">312 天</b><span class="fs">一年 356 天里（到今天）</span></div></div></div><nav class="ptab"><a class=""><span class="ic i-receipt"></span>账单</a><a class="on"><span class="ic i-pie"></span>统计</a><a class=""><span class="ic i-wallet"></span>账户</a><a class=""><span class="ic i-settings"></span>设置</a></nav></div></figure>
+  <figure class="grow"><figcaption>⑦ 电脑：左边总数和 12 个月，右边分类和这一年的几个数</figcaption><div class="desk" id="t-year-desk"><div class="dtop"><div class="brand"><span class="mark"></span>记一笔</div>
+  <div class="segs"><span>月</span><span class="on">年</span></div><div class="month"><span class="ic i-back"></span>2026年<span class="dim"><span class="ic i-fwd"></span></span></div></div>
+  <div class="dgrid">
+    <div class="dcol"><div class="dcard"><div class="ysum"><div class="lab">2026年 一共花了</div>
+  <div class="bigline sm"><span class="bigrm">RM</span><span class="big num">43,347.85</span></div>
+  <div class="inout num"><span>收入 <strong class="mint">+RM 84,560.00</strong></span><span>结余 <strong>RM 41,212.15</strong></span><span>月均支出 <strong>RM 3,612</strong></span></div></div></div><div class="dcard"><div class="sec">每个月花了多少<span>点一个月份，看那个月</span></div><div class="ybars" style="height:230px"><div class="yb"><span class="yv num">3.6k</span><i style="height:138px"></i><span>1月</span></div><div class="yb hi"><span class="yv num">4.9k</span><i style="height:186px"></i><span>2月</span></div><div class="yb"><span class="yv num">3.2k</span><i style="height:121px"></i><span>3月</span></div><div class="yb"><span class="yv num">3.4k</span><i style="height:127px"></i><span>4月</span></div><div class="yb"><span class="yv num">3.9k</span><i style="height:150px"></i><span>5月</span></div><div class="yb"><span class="yv num">3.2k</span><i style="height:122px"></i><span>6月</span></div><div class="yb"><span class="yv num">3.6k</span><i style="height:135px"></i><span>7月</span></div><div class="yb"><span class="yv num">3.5k</span><i style="height:132px"></i><span>8月</span></div><div class="yb"><span class="yv num">3.1k</span><i style="height:118px"></i><span>9月</span></div><div class="yb"><span class="yv num">3.7k</span><i style="height:142px"></i><span>10月</span></div><div class="yb"><span class="yv num">3.9k</span><i style="height:148px"></i><span>11月</span></div><div class="yb cur"><span class="yv num">3.4k</span><i style="height:130px"></i><span>12月</span></div></div></div></div>
+    <div class="dcol"><div class="dcard"><div class="sec">花在哪<span>全年 RM 43,347.85</span></div><div class="yr"><span class="ci xs t-slate"><span class="ic i-home"></span></span><b>住房</b><span class="yp num">41.5%</span><span class="num yv2">RM 18,000.00</span><div class="ytr"><i style="width:100%"></i></div></div><div class="yr"><span class="ci xs t-orange"><span class="ic i-dining"></span></span><b>餐饮</b><span class="yp num">19.9%</span><span class="num yv2">RM 8,640.40</span><div class="ytr"><i style="width:47.95180722891566%"></i></div></div><div class="yr"><span class="ci xs t-green"><span class="ic i-basket"></span></span><b>买菜</b><span class="yp num">13.6%</span><span class="num yv2">RM 5,880.20</span><div class="ytr"><i style="width:32.7710843373494%"></i></div></div><div class="yr"><span class="ci xs t-blue"><span class="ic i-car"></span></span><b>交通</b><span class="yp num">7.2%</span><span class="num yv2">RM 3,120.00</span><div class="ytr"><i style="width:17.349397590361445%"></i></div></div><div class="yr"><span class="ci xs t-pink"><span class="ic i-bag"></span></span><b>购物</b><span class="yp num">5.6%</span><span class="num yv2">RM 2,410.60</span><div class="ytr"><i style="width:13.493975903614459%"></i></div></div></div><div class="dcard"><div class="sec">这一年</div><div class="facts">
+  <div class="fact"><span class="fk">花得最多的月</span><b class="num">2月 RM 4,890</b><span class="fs">春节回国那个月</span></div>
+  <div class="fact"><span class="fk">花得最少的月</span><b class="num">9月 RM 3,090</b><span class="fs">比月均少 RM 522</span></div>
+  <div class="fact"><span class="fk">最大的一笔</span><b class="num">RM 1,280.00</b><span class="fs">2月3日 机票（不算房租这类固定账单）</span></div>
+  <div class="fact"><span class="fk">记了账的天数</span><b class="num">312 天</b><span class="fs">一年 356 天里（到今天）</span></div></div></div></div>
+  </div>
+  <nav class="dtab"><span class="foot">数据只存在这台设备上</span><a class=""><span class="ic i-receipt"></span>账单</a><a class="on"><span class="ic i-pie"></span>统计</a><a class=""><span class="ic i-wallet"></span>账户</a><a class=""><span class="ic i-settings"></span>设置</a></nav></div></figure>
+</div></section>
+</body></html>

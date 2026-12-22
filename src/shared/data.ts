@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, useSyncExternalStore } from 'react';
-import type { Account, Category, Entry, IsoDateTime, UUID } from '../domain/types';
+import type { Account, Budget, Category, Entry, IsoDateTime, UUID } from '../domain/types';
+import { listBudgets } from '../persistence/budgetRepository';
 import { listAccounts } from '../persistence/accountRepository';
 import { listCategories } from '../persistence/categoryRepository';
 import type { RepoContext } from '../persistence/context';
@@ -55,6 +56,10 @@ export function useAccounts(ctx: RepoContext, ledgerId: UUID): Account[] | undef
 
 export function useCategories(ctx: RepoContext, ledgerId: UUID): Category[] | undefined {
   return useLiveQuery(() => listCategories(ctx, ledgerId), [ctx, ledgerId]);
+}
+
+export function useBudgets(ctx: RepoContext, ledgerId: UUID): Budget[] | undefined {
+  return useLiveQuery(() => listBudgets(ctx, ledgerId), [ctx, ledgerId]);
 }
 
 /**

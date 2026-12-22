@@ -1,0 +1,227 @@
+/* 预算: the month's budget and per-category ones (design/design-demos/tier1.html ②). */
+
+.bud {
+  padding: 12px 16px calc(32px + env(safe-area-inset-bottom));
+  color: var(--app-text);
+}
+.bud-card {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-family: inherit;
+  text-align: left;
+}
+.bud-total {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+}
+.bud-total:active,
+.bud-row:active {
+  background: var(--app-surface2);
+}
+.bud-lab {
+  font-size: calc(14 * var(--u));
+  color: var(--app-muted);
+}
+.bud-bigline {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+.bud-rm {
+  padding-bottom: 0.3em;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  font-stretch: 85%;
+}
+.bud-big {
+  font-size: calc(36 * var(--u));
+  line-height: 1.05;
+  font-weight: 700;
+  font-stretch: 80%;
+}
+.bud-proglab {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: calc(13 * var(--u));
+  color: var(--app-muted);
+}
+.bud-over {
+  color: var(--app-red) !important;
+}
+.bud-empty {
+  padding: 16px;
+}
+.bud-empty p {
+  margin: 6px 0 14px;
+  font-size: calc(14 * var(--u));
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+.bud-primary {
+  min-height: var(--app-min-target);
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--app-inv-bg);
+  color: var(--app-inv-text);
+  font-family: inherit;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+}
+
+/* bars (also on the 账单 page) */
+.bud-bar {
+  position: relative;
+  display: block;
+  height: 12px;
+  margin-top: 12px;
+  border-radius: 6px;
+  background: var(--app-track);
+}
+.bud-bar.thin {
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 3px;
+}
+.bud-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--app-orange);
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bud-bar.thin .bud-fill {
+  background: color-mix(in srgb, var(--app-orange) 55%, var(--app-surface));
+}
+.bud-bar.thin .bud-fill.near {
+  background: var(--app-orange);
+}
+.bud-bar .bud-fill.over {
+  background: var(--app-red);
+}
+.bud-tick {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--app-text);
+}
+.bud-bar.thin .bud-tick {
+  top: -3px;
+  bottom: -3px;
+  opacity: 0.55;
+}
+
+/* per category */
+.bud-sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 4px 8px;
+  font-size: calc(15 * var(--u));
+  font-weight: 700;
+}
+.bud-sec span {
+  font-size: calc(12 * var(--u));
+  font-weight: 400;
+  color: var(--app-muted);
+}
+.bud-list {
+  overflow: hidden;
+}
+.bud-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 12px;
+  width: 100%;
+  padding: 11px 16px;
+  background: none;
+  color: var(--app-text);
+  font-family: inherit;
+  text-align: left;
+}
+.bud-row + .bud-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 62px;
+  right: 16px;
+  height: 1px;
+  background: var(--app-hair);
+}
+.bud-ic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  font-size: 17px;
+}
+.bud-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bud-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: calc(15 * var(--u));
+}
+.bud-line b {
+  font-weight: 600;
+}
+.bud-line .num {
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+}
+.bud-line em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--app-muted);
+}
+.bud-sub {
+  margin-top: 5px;
+  font-size: calc(12 * var(--u));
+  color: var(--app-muted);
+}
+.bud-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border-top: 1px solid var(--app-hair);
+  background: none;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(15 * var(--u));
+}
+.bud-list > .bud-add:first-child {
+  border-top: 0;
+}
+.bud-add ion-icon {
+  font-size: 20px;
+}
+.bud-foot {
+  margin: 12px 4px;
+  font-size: calc(12 * var(--u));
+  line-height: 1.6;
+  color: var(--app-muted);
+}

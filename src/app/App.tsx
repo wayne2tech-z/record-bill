@@ -14,6 +14,7 @@ import { AccountDetailPage } from '../features/accounts/AccountDetailPage';
 import { AccountsPage } from '../features/accounts/AccountsPage';
 import { useAccountsEnabled } from '../features/accounts/accountsEnabled';
 import { CategoriesPage } from '../features/categories/CategoriesPage';
+import { BudgetPage } from '../features/budgets/BudgetPage';
 import { EntriesPage } from '../features/entries/EntriesPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { CategoryDrilldownPage } from '../features/stats/CategoryDrilldownPage';
@@ -56,6 +57,7 @@ function AppRoutes() {
         <IonTabs>
           <IonRouterOutlet>
             <Route path="/entries" element={<EntriesPage />} />
+            <Route path="/entries/budget/:month" element={<BudgetPage />} />
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/stats/category/:categoryId/:month" element={<CategoryDrilldownPage />} />
             <Route path="/accounts" element={<AccountsPage />} />

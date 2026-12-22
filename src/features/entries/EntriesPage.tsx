@@ -1,20 +1,23 @@
-import { IonContent, IonIcon, IonPage, IonSearchbar } from '@ionic/react';
+import { IonContent, IonIcon, IonPage, IonSearchbar, useIonRouter } from '@ionic/react';
 import { add, chevronBack, chevronForward, closeOutline, funnelOutline, receiptOutline, searchOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useServices } from '../../app/services';
+import { budgetPace, budgetsForMonth } from '../../domain/budgets';
 import { filterEntries, isFilterEmpty, type EntryFilter } from '../../domain/filter';
-import { currencyDigits, formatMinor, formatMinorParts, sumMinor } from '../../domain/money';
+import { currencyDigits, formatMinor, formatMinorParts, sumMinor, type Minor } from '../../domain/money';
 import { indexById } from '../../domain/names';
 import { entriesInMonth, groupByDay, monthTotals, type DayGroup } from '../../domain/stats';
 import { APP_TIME_ZONE, daysInMonth, localDateKey, localMonthKey, monthStartIso, shiftMonth, type DateKey, type MonthKey } from '../../domain/time';
 import type { Category, Entry, UUID } from '../../domain/types';
-import { useAccounts, useCategories, useHasLiveEntries, useLedgerEntriesSince } from '../../shared/data';
+import { useAccounts, useBudgets, useCategories, useHasLiveEntries, useLedgerEntriesSince } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
 import { dateLabel, monthLabel, weekdayLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
 import { useWide } from '../../shared/useWide';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
+import { BudgetBar } from '../budgets/BudgetBar';
+import '../budgets/budgets.css';
 import { BackupReminder, BrowserBanner } from './Banners';
 import { FilterSheet } from './FilterSheet';
 import { EntryList } from './EntryList';
@@ -36,6 +39,8 @@ export function EntriesPage() {
   const categories = useCategories(ctx, ledger.id);
   const accounts = useAccounts(ctx, ledger.id);
   const accountsOn = useAccountsEnabled();
+  const budgets = useBudgets(ctx, ledger.id);
+  const router = useIonRouter();
   const wide = useWide();
   // State, not a ref: the card modal needs the page element as a render-time prop.
   const [page, setPage] = useState<HTMLElement | null>(null);
@@ -77,6 +82,10 @@ export function EntriesPage() {
   const accountById = indexById(accounts ?? []);
   const filterCount = activeFilterCount(filter);
   const monthNo = Number(shownMonth.slice(5, 7));
+  const budget = budgetsForMonth(budgets ?? [], ledger.id, shownMonth).total;
+  const openBudget = () => {
+    router.push(`/entries/budget/${shownMonth}`);
+  };
 
   const changeMonth = (delta: number) => {
     setMonth((m) => shiftMonth(m, delta));
@@ -240,7 +249,15 @@ export function EntriesPage() {
             {searching ? (
               <div className="desk-results">{searchSummary}</div>
             ) : (
-              <MonthCards entries={all} month={shownMonth} today={today} currency={currency} categories={categoryById} />
+              <MonthCards
+                entries={all}
+                month={shownMonth}
+                today={today}
+                currency={currency}
+                categories={categoryById}
+                budget={budget}
+                onBudget={openBudget}
+              />
             )}
             <div className={`desk-grid${searching ? ' solo' : ''}`}>
               <section className="desk-list">
@@ -303,7 +320,7 @@ export function EntriesPage() {
                 </div>
               </div>
 
-              {searching ? searchSummary : <MonthSummary entries={all} month={shownMonth} today={today} currency={currency} />}
+              {searching ? searchSummary : <MonthSummary entries={all} month={shownMonth} today={today} currency={currency} budget={budget} onBudget={openBudget} />}
             </header>
             {banners}
             {list}
@@ -346,16 +363,18 @@ function DaySummary({ day, currency }: { day: DayGroup | undefined; currency: st
   );
 }
 
-/** Spending against last month: shared by the phone summary and the wide-screen card. */
-function spendingFacts(entries: Entry[], month: MonthKey, today: string) {
+/** Spending against the budget, or last month without one: shared by the phone summary and the wide-screen card. */
+function spendingFacts(entries: Entry[], month: MonthKey, today: string, budget: Minor | null) {
   const lastMonth = shiftMonth(month, -1);
   const totals = monthTotals(entries, month, APP_TIME_ZONE);
   const lastTotals = monthTotals(entries, lastMonth, APP_TIME_ZONE);
   const isCurrent = today.startsWith(month);
   const monthDays = daysInMonth(month);
   const dayOfMonth = isCurrent ? Number(today.slice(8, 10)) : monthDays;
-  const hasReference = lastTotals.expense > 0;
+  const hasReference = budget !== null || lastTotals.expense > 0;
   return {
+    budget,
+    pace: budget !== null ? budgetPace(totals.expense, budget, month, today) : null,
     totals,
     lastTotals,
     isCurrent,
@@ -363,11 +382,14 @@ function spendingFacts(entries: Entry[], month: MonthKey, today: string) {
     dayOfMonth,
     lastMonthNumber: Number(lastMonth.slice(5, 7)),
     hasReference,
-    spentPercent: hasReference ? Math.round((totals.expense * 100) / lastTotals.expense) : 0,
+    spentPercent: budget !== null ? Math.round((totals.expense * 100) / budget) : hasReference ? Math.round((totals.expense * 100) / lastTotals.expense) : 0,
   };
 }
 
 function Progress({ facts }: { facts: ReturnType<typeof spendingFacts> }) {
+  if (facts.budget !== null) {
+    return <BudgetBar percent={facts.spentPercent} tick={facts.isCurrent ? facts.dayOfMonth / facts.monthDays : null} />;
+  }
   return (
     <div className="bill-prog" aria-hidden="true">
       {facts.hasReference && <div className="bill-prog-fill" style={{ width: `${String(Math.min(100, facts.spentPercent))}%` }} />}
@@ -376,21 +398,80 @@ function Progress({ facts }: { facts: ReturnType<typeof spendingFacts> }) {
   );
 }
 
-function MonthSummary({ entries, month, today, currency }: { entries: Entry[]; month: MonthKey; today: string; currency: string }) {
-  const facts = spendingFacts(entries, month, today);
+/** 「约 RM 58」: a per-day guide reads better in whole units; under one unit it stays exact. */
+function roughly(minor: Minor, currency: string): string {
+  const scale = 10 ** currencyDigits(currency);
+  if (minor < scale) return formatMinor(minor, currency);
+  const { symbol } = formatMinorParts(minor, currency);
+  return `${symbol}\u00a0${String(Math.floor(minor / scale)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+}
+
+/** 「还能花 RM 587.35，剩 10 天，每天约 RM 58」, or how far over. Null without a budget. */
+function BudgetLine({ facts, currency }: { facts: ReturnType<typeof spendingFacts>; currency: string }) {
+  const { pace } = facts;
+  if (!pace) return null;
+  const over = pace.left < 0;
+  const text = over
+    ? t.budget.over(formatMinor(-pace.left, currency))
+    : pace.left === 0
+      ? t.budget.exact
+      : pace.perDay !== null
+        ? t.budget.left(formatMinor(pace.left, currency), pace.daysLeft, roughly(pace.perDay, currency))
+        : t.budget.leftAtEnd(formatMinor(pace.left, currency));
+  return (
+    <div className={`bill-budgetline num${over ? ' bud-over' : ''}`} data-testid="budget-line">
+      {text}
+    </div>
+  );
+}
+
+/** 「预算 ›」 beside the 本月已花 label: opens the budget page. */
+function BudgetLink({ has, onClick }: { has: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="bill-budgetlink" onClick={onClick}>
+      {has ? t.budget.link : t.budget.linkNone}
+      <IonIcon icon={chevronForward} aria-hidden="true" />
+    </button>
+  );
+}
+
+function MonthSummary({
+  entries,
+  month,
+  today,
+  currency,
+  budget,
+  onBudget,
+}: {
+  entries: Entry[];
+  month: MonthKey;
+  today: string;
+  currency: string;
+  budget: Minor | null;
+  onBudget: () => void;
+}) {
+  const facts = spendingFacts(entries, month, today, budget);
   const { totals, lastTotals, isCurrent, hasReference, lastMonthNumber } = facts;
   const big = formatMinorParts(totals.expense, currency);
 
   return (
     <>
-      <div className="bill-biglabel">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
+      <div className="bill-labelrow">
+        <div className="bill-biglabel">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
+        <BudgetLink has={budget !== null} onClick={onBudget} />
+      </div>
       <div className="bill-bigline" data-testid="month-spent" aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}>
         <span className="bill-bigrm">{big.symbol}</span>
         <span className="bill-big num" style={fitFigure(big.number, 'min(calc(56 * var(--u)), 68px)', '100vw - 110px')}>
           {big.number}
         </span>
         <span className="bill-ref">
-          {hasReference ? (
+          {budget !== null ? (
+            <>
+              <span>/ {t.budget.of}</span>
+              <span className="num">{formatMinor(budget, currency)}</span>
+            </>
+          ) : hasReference ? (
             <>
               <span>/ {t.entries.lastMonthTotal(lastMonthNumber)}</span>
               <span className="num">{formatMinor(lastTotals.expense, currency)}</span>
@@ -402,7 +483,9 @@ function MonthSummary({ entries, month, today, currency }: { entries: Entry[]; m
       </div>
       <Progress facts={facts} />
       <div className="bill-proglab">
-        <span>{hasReference ? t.entries.spentShare(facts.spentPercent, lastMonthNumber) : ''}</span>
+        <span>
+          {budget !== null ? t.budget.used(facts.spentPercent) : hasReference ? t.entries.spentShare(facts.spentPercent, lastMonthNumber) : ''}
+        </span>
         {isCurrent && (
           <span>
             <i className="bill-tickglyph" aria-hidden="true" />
@@ -410,6 +493,7 @@ function MonthSummary({ entries, month, today, currency }: { entries: Entry[]; m
           </span>
         )}
       </div>
+      <BudgetLine facts={facts} currency={currency} />
       <div className="bill-inout">
         <div>
           <span className="bill-lab">{t.entries.income}</span>
@@ -431,14 +515,18 @@ function MonthCards({
   today,
   currency,
   categories,
+  budget,
+  onBudget,
 }: {
   entries: Entry[];
   month: MonthKey;
   today: string;
   currency: string;
   categories: ReadonlyMap<UUID, Category>;
+  budget: Minor | null;
+  onBudget: () => void;
 }) {
-  const facts = spendingFacts(entries, month, today);
+  const facts = spendingFacts(entries, month, today, budget);
   const { totals, lastTotals, isCurrent, hasReference, lastMonthNumber } = facts;
   const spent = formatMinorParts(totals.expense, currency);
   const earned = formatMinorParts(totals.income, currency, { sign: 'always' });
@@ -455,21 +543,28 @@ function MonthCards({
 
   return (
     <div className="desk-cards">
-      <div className="desk-card wide" data-testid="month-spent" aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}>
-        <div className="bill-lab">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
-        <div className="desk-v">
+      <div className="desk-card wide">
+        <div className="bill-labelrow">
+          <div className="bill-lab">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
+          <BudgetLink has={budget !== null} onClick={onBudget} />
+        </div>
+        <div className="desk-v" data-testid="month-spent" aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}>
           <span className="desk-rm">{spent.symbol}</span>
           <span className="desk-n num">{spent.number}</span>
+          {budget !== null && <span className="desk-of num">{`/ ${t.budget.of} ${formatMinor(budget, currency)}`}</span>}
         </div>
         <Progress facts={facts} />
         <div className="bill-proglab">
           <span className="num">
-            {hasReference
-              ? t.entries.spentShareOf(lastMonthNumber, formatMinor(lastTotals.expense, currency), facts.spentPercent)
-              : t.entries.noLastMonth}
+            {budget !== null
+              ? t.budget.used(facts.spentPercent)
+              : hasReference
+                ? t.entries.spentShareOf(lastMonthNumber, formatMinor(lastTotals.expense, currency), facts.spentPercent)
+                : t.entries.noLastMonth}
           </span>
           {isCurrent && <span>{t.entries.daysElapsed(facts.dayOfMonth, facts.monthDays)}</span>}
         </div>
+        <BudgetLine facts={facts} currency={currency} />
       </div>
       <div className="desk-card">
         <div className="bill-lab">{t.entries.income}</div>
