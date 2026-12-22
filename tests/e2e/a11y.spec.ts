@@ -78,6 +78,15 @@ async function auditEverything(page: Page): Promise<string[]> {
 
   await page.getByRole('tab', { name: '设置' }).click();
   await check('设置');
+  await page.getByText('固定账单', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: '还没有固定账单' })).toBeVisible();
+  await check('固定账单');
+  await page.getByRole('button', { name: '加一笔固定账单' }).first().click();
+  const recEditor = page.locator('ion-modal.rec-editor-modal').filter({ visible: true });
+  await expect(recEditor.getByRole('radio').first()).toBeVisible();
+  await check('固定账单·编辑');
+  await recEditor.getByRole('button', { name: '取消' }).click();
+  await page.getByRole('button', { name: '返回设置' }).click();
   await page.getByText('分类', { exact: true }).click();
   await check('分类');
   await page.getByTestId('category-row').first().click();

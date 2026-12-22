@@ -69,7 +69,8 @@ export function AccountDetailPage() {
     <IonPage ref={setPage}>
       <DetailHeader />
       <IonContent className="list-page">
-        {account && (
+        {/* The balance needs the entries; without them it would flash a wrong one. */}
+        {account && entries && (
           <>
             <header className="accd-top">
               <div className="accd-kind">
@@ -138,7 +139,7 @@ export function AccountDetailPage() {
                 onDelete={actions.remove}
               />
             ) : (
-              entries && <EmptyState icon={receiptOutline} title={d.noEntries} message={d.noEntriesMessage} />
+              <EmptyState icon={receiptOutline} title={d.noEntries} message={d.noEntriesMessage} />
             )}
 
             <AccountEditor

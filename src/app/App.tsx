@@ -14,6 +14,7 @@ import { AccountDetailPage } from '../features/accounts/AccountDetailPage';
 import { AccountsPage } from '../features/accounts/AccountsPage';
 import { useAccountsEnabled } from '../features/accounts/accountsEnabled';
 import { CategoriesPage } from '../features/categories/CategoriesPage';
+import { RecurringPage } from '../features/recurring/RecurringPage';
 import { BudgetPage } from '../features/budgets/BudgetPage';
 import { EntriesPage } from '../features/entries/EntriesPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -64,6 +65,7 @@ function AppRoutes() {
             <Route path="/accounts/:accountId" element={<AccountDetailPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/settings/categories" element={<CategoriesPage />} />
+            <Route path="/settings/recurring" element={<RecurringPage />} />
             <Route path="/" element={<Navigate to="/entries" replace />} />
           </IonRouterOutlet>
           {/* Toasts anchor above this (positionAnchor), so they never cover the tabs.

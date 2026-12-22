@@ -4,15 +4,16 @@ import type { RepoContext } from './context';
 /** Everything on the device, including soft-deleted entries (a backup must be complete). */
 export async function exportAll(ctx: RepoContext): Promise<BackupData> {
   const { db } = ctx;
-  return db.transaction('r', [db.ledgers, db.accounts, db.categories, db.entries, db.budgets], async () => {
-    const [ledgers, accounts, categories, entries, budgets] = await Promise.all([
+  return db.transaction('r', [db.ledgers, db.accounts, db.categories, db.entries, db.budgets, db.recurrings], async () => {
+    const [ledgers, accounts, categories, entries, budgets, recurrings] = await Promise.all([
       db.ledgers.toArray(),
       db.accounts.toArray(),
       db.categories.toArray(),
       db.entries.toArray(),
       db.budgets.toArray(),
+      db.recurrings.toArray(),
     ]);
-    return { ledgers, accounts, categories, entries, budgets };
+    return { ledgers, accounts, categories, entries, budgets, recurrings };
   });
 }
 
@@ -35,7 +36,7 @@ export interface RestoreSummary {
  */
 export async function restoreBackup(ctx: RepoContext, data: BackupData): Promise<RestoreSummary> {
   const { db } = ctx;
-  return db.transaction('rw', [db.ledgers, db.accounts, db.categories, db.entries, db.budgets], async () => {
+  return db.transaction('rw', [db.ledgers, db.accounts, db.categories, db.entries, db.budgets, db.recurrings], async () => {
     const ledgerIds = data.ledgers.map((l) => l.id);
 
     // Records of the restored ledgers that the backup does not contain.
@@ -62,7 +63,11 @@ export async function restoreBackup(ctx: RepoContext, data: BackupData): Promise
     await db.budgets.bulkDelete(staleBudgets);
     await db.budgets.bulkPut(data.budgets);
 
-    const removed = staleAccounts.length + staleCategories.length + staleEntries.length + staleBudgets.length;
+    const staleRecurrings = staleIds(await db.recurrings.where('ledgerId').anyOf(ledgerIds).toArray(), data.recurrings);
+    await db.recurrings.bulkDelete(staleRecurrings);
+    await db.recurrings.bulkPut(data.recurrings);
+
+    const removed = staleAccounts.length + staleCategories.length + staleEntries.length + staleBudgets.length + staleRecurrings.length;
     return {
       ledgers: data.ledgers.length,
       accounts: data.accounts.length,

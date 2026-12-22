@@ -63,6 +63,13 @@ export interface ComposerPreset {
   type?: EntryType;
   accountId?: UUID;
   toAccountId?: UUID;
+  /** A recurring bill's due day being recorded (固定账单「记下」): filled in, still editable. */
+  amountMinor?: number;
+  categoryId?: UUID;
+  note?: string;
+  date?: DateKey;
+  /** Marked handled once the entry is saved. */
+  recurring?: { id: UUID; date: DateKey };
 }
 
 export function applyPreset(
@@ -75,6 +82,10 @@ export function applyPreset(
   if (preset.accountId) next = composerReducer(next, { kind: 'account', id: preset.accountId }, digits);
   if (preset.type) next = composerReducer(next, { kind: 'type', type: preset.type, accounts }, digits);
   if (preset.toAccountId) next = composerReducer(next, { kind: 'toAccount', id: preset.toAccountId }, digits);
+  if (preset.categoryId) next = composerReducer(next, { kind: 'category', id: preset.categoryId }, digits);
+  if (preset.amountMinor !== undefined) next = { ...next, amountText: minorToInput(preset.amountMinor, digits) };
+  if (preset.note !== undefined) next = composerReducer(next, { kind: 'note', text: preset.note }, digits);
+  if (preset.date) next = composerReducer(next, { kind: 'when', date: preset.date, time: next.time }, digits);
   return next;
 }
 

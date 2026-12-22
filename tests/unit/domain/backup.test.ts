@@ -8,9 +8,23 @@ import {
   serializeBackup,
   type BackupData,
 } from '../../../src/domain/backup';
-import { ACCOUNTS, CATEGORIES, DECEMBER, entry, LEDGER, TZ } from './fixtures';
+import type { Budget, Recurring } from '../../../src/domain/types';
+import { ACCOUNTS, CASH, CATEGORIES, categoryId, DECEMBER, entry, LEDGER, TZ } from './fixtures';
 
-const DATA: BackupData = { ledgers: [LEDGER], accounts: ACCOUNTS, categories: CATEGORIES, entries: DECEMBER, budgets: [] };
+const STAMP = '2026-12-01T00:00:00.000Z';
+const BUDGETS: Budget[] = [
+  { id: 'budget-1', ledgerId: LEDGER.id, month: '2026-11', categoryId: null, amountMinor: 400000, createdAt: STAMP, updatedAt: STAMP },
+  // 0: "no budget from December on" must survive a backup too.
+  { id: 'budget-2', ledgerId: LEDGER.id, month: '2026-12', categoryId: null, amountMinor: 0, createdAt: STAMP, updatedAt: STAMP },
+];
+const RECURRINGS: Recurring[] = [
+  {
+    id: 'rec-1', ledgerId: LEDGER.id, type: 'expense', amountMinor: 12900, categoryId: categoryId('telecom'), accountId: CASH.id,
+    name: 'Unifi 宽带', frequency: 'monthly', startDate: '2026-11-18', endDate: null, mode: 'confirm', handledThrough: '2026-11-18',
+    createdAt: STAMP, updatedAt: STAMP,
+  },
+];
+const DATA: BackupData = { ledgers: [LEDGER], accounts: ACCOUNTS, categories: CATEGORIES, entries: DECEMBER, budgets: BUDGETS, recurrings: RECURRINGS };
 const EXPORTED = '2026-12-21T08:00:00.000Z';
 
 function fileWith(mutate: (json: Record<string, unknown>) => void): string {
@@ -41,6 +55,20 @@ describe('backup file', () => {
     const parsed = parseBackup(serializeBackup(buildBackup(DATA, EXPORTED)));
     expect(parsed).toEqual(DATA);
     expect(parsed.entries.some((e) => e.deletedAt !== null)).toBe(true);
+  });
+
+  it('reads backups made before recurring bills existed', () => {
+    const old = fileWith((json) => {
+      delete (json.data as Record<string, unknown>).recurrings;
+    });
+    expect(parseBackup(old).recurrings).toEqual([]);
+  });
+
+  it('refuses a recurring bill with an unknown schedule', () => {
+    const bad = fileWith((json) => {
+      rec(json, 'recurrings', 0).frequency = 'daily';
+    });
+    expect(problemOf(bad)).toBe('bad-record');
   });
 
   it('tolerates a byte-order mark', () => {

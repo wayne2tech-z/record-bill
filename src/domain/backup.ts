@@ -1,7 +1,7 @@
 import { isMinor, minorToDecimalString, currencyDigits } from './money';
 import { compareEntriesNewestFirst } from './entries';
 import { localDateKey, localTimeOfDay } from './time';
-import type { Account, Budget, Category, Entry, Ledger } from './types';
+import type { Account, Budget, Category, Entry, Ledger, Recurring } from './types';
 
 /**
  * Backup file format. A backup is the complete data of the device, including
@@ -19,6 +19,8 @@ export interface BackupData {
   categories: Category[];
   entries: Entry[];
   budgets: Budget[];
+  /** Recurring bills; backups from before they existed have none. */
+  recurrings: Recurring[];
 }
 
 export interface BackupFile {
@@ -96,10 +98,11 @@ class Reader {
     return v as T;
   }
 
-  minor(field: string, { positive = false } = {}): number {
+  minor(field: string, { positive = false, nonNegative = false } = {}): number {
     const v = this.raw[field];
     if (!isMinor(v)) this.fail(field, 'should be a whole number of minor units');
     if (positive && v <= 0) this.fail(field, 'should be greater than zero');
+    if (nonNegative && v < 0) this.fail(field, 'should not be negative');
     return v;
   }
 
@@ -134,8 +137,9 @@ class Reader {
   }
 }
 
-function list(data: Raw, key: keyof BackupData): Raw[] {
+function list(data: Raw, key: keyof BackupData, { optional = false } = {}): Raw[] {
   const v = data[key];
+  if (optional && v === undefined) return [];
   if (!Array.isArray(v)) throw new BackupError('not-a-backup', `data.${key} is missing`);
   return v.map((item: unknown, i) => {
     if (!isRecord(item)) throw new BackupError('bad-record', `${key}[${String(i)}] is not an object`);
@@ -231,7 +235,39 @@ function readBudget(raw: Raw, i: number): Budget {
     ledgerId: r.string('ledgerId'),
     month,
     categoryId: r.stringOrNull('categoryId'),
+    // 0 is a real value: "no budget from this month on" (domain/budgets.ts).
+    amountMinor: r.minor('amountMinor', { nonNegative: true }),
+    createdAt: r.date('createdAt'),
+    updatedAt: r.date('updatedAt'),
+  };
+}
+
+function readRecurring(raw: Raw, i: number): Recurring {
+  const at = `recurrings[${String(i)}]`;
+  const r = new Reader(raw, at);
+  const pick = <T extends string>(field: string, allowed: readonly T[]): T => {
+    const v = r.string(field);
+    if (!(allowed as readonly string[]).includes(v)) throw new BackupError('bad-record', `${at}.${field} should be one of ${allowed.join(', ')}`);
+    return v as T;
+  };
+  const day = (field: string, nullable: boolean): string | null => {
+    const v = nullable ? r.stringOrNull(field) : r.string(field);
+    if (v !== null && !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new BackupError('bad-record', `${at}.${field} should be YYYY-MM-DD`);
+    return v;
+  };
+  return {
+    id: r.string('id'),
+    ledgerId: r.string('ledgerId'),
+    type: pick('type', ['expense', 'income'] as const),
     amountMinor: r.minor('amountMinor', { positive: true }),
+    categoryId: r.string('categoryId'),
+    accountId: r.string('accountId'),
+    name: r.string('name', { allowEmpty: true }),
+    frequency: pick('frequency', ['weekly', 'monthly', 'yearly'] as const),
+    startDate: day('startDate', false) ?? '',
+    endDate: day('endDate', true),
+    mode: pick('mode', ['auto', 'confirm'] as const),
+    handledThrough: day('handledThrough', true),
     createdAt: r.date('createdAt'),
     updatedAt: r.date('updatedAt'),
   };
@@ -267,6 +303,7 @@ export function parseBackup(text: string): BackupData {
     categories: uniqueById(list(data, 'categories').map(readCategory)),
     entries: uniqueById(list(data, 'entries').map(readEntry)),
     budgets: uniqueById(list(data, 'budgets').map(readBudget)),
+    recurrings: uniqueById(list(data, 'recurrings', { optional: true }).map(readRecurring)),
   };
 
   // Every record must belong to a ledger in the file; otherwise it would be orphaned.
@@ -276,6 +313,7 @@ export function parseBackup(text: string): BackupData {
     ['categories', parsed.categories],
     ['entries', parsed.entries],
     ['budgets', parsed.budgets],
+    ['recurrings', parsed.recurrings],
   ] as const) {
     const orphan = records.find((r) => !ledgerIds.has(r.ledgerId));
     if (orphan) throw new BackupError('dangling-reference', `${kind} ${orphan.id} -> ledger ${orphan.ledgerId}`);

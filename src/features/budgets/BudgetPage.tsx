@@ -95,7 +95,8 @@ export function BudgetPage() {
       </IonHeader>
       <IonContent>
         <h1 className="sub-title">{t.budget.title}</h1>
-        <div className="bud">
+        {/* Nothing until all is loaded, or 「还没设总预算」 would flash for someone who has one. */}
+        <div className="bud" hidden={!budgets || !categories || !loaded}>
           {total !== null ? (
             <button
               type="button"

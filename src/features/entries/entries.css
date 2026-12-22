@@ -644,6 +644,12 @@ ion-content.desk-content {
 .desk-grid.solo {
   grid-template-columns: minmax(0, 720px);
 }
+.desk-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
 .desk-list {
   min-width: 0;
   border-radius: 16px;

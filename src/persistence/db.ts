@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Account, Budget, Category, Entry, Ledger } from '../domain/types';
+import type { Account, Budget, Category, Entry, Ledger, Recurring } from '../domain/types';
 
 /**
  * IndexedDB schema, versioned.
@@ -21,6 +21,11 @@ export const SCHEMA_V1 = {
   budgets: 'id, ledgerId, [ledgerId+month], categoryId',
 } as const;
 
+/** v2: recurring bills (固定账单). Nothing else changes, so there is no upgrade step. */
+export const SCHEMA_V2 = {
+  recurrings: 'id, ledgerId, categoryId, accountId',
+} as const;
+
 export const DB_NAME = 'record-bill';
 
 export class AppDB extends Dexie {
@@ -29,9 +34,11 @@ export class AppDB extends Dexie {
   declare categories: EntityTable<Category, 'id'>;
   declare entries: EntityTable<Entry, 'id'>;
   declare budgets: EntityTable<Budget, 'id'>;
+  declare recurrings: EntityTable<Recurring, 'id'>;
 
   constructor(name: string = DB_NAME) {
     super(name);
     this.version(1).stores(SCHEMA_V1);
+    this.version(2).stores(SCHEMA_V2);
   }
 }

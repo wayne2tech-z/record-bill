@@ -19,6 +19,7 @@ import { APP_TIME_ZONE, localDateKey } from '../../domain/time';
 import type { Account, Entry, EntryType } from '../../domain/types';
 import { RepoError } from '../../persistence/context';
 import { addEntry, updateEntry } from '../../persistence/entryRepository';
+import { markHandled } from '../../persistence/recurringRepository';
 import { useFitSheetHeight } from './fitSheet';
 import { fitFigure } from '../../shared/fit';
 import { useAccounts, useAllEntries, useCategories } from '../../shared/data';
@@ -146,6 +147,8 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
     try {
       const input = draftToInput(effective, ledger.id, digits);
       const saved = editing ? await updateEntry(ctx, editing.id, input) : await addEntry(ctx, input);
+      // Recorded from a recurring bill's 「记下」: that due day is done.
+      if (!editing && preset?.recurring) await markHandled(ctx, preset.recurring.id, preset.recurring.date);
       prefs.update({ lastAccountId: saved.accountId, lastLedgerId: saved.ledgerId });
       onSaved(saved);
       onClose();

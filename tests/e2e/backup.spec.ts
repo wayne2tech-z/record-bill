@@ -48,6 +48,8 @@ async function restoreFrom(page: Page, path: string) {
   await expect(alert).toContainText('用这份备份覆盖现在的数据？');
   await alert.getByRole('button', { name: '覆盖并恢复' }).click();
   await expect(page.locator('ion-toast[message^="已恢复"]')).toHaveCount(1);
+  // A tap on a tab while the dialog is still closing can be swallowed.
+  await expect(page.locator('ion-alert').filter({ visible: true })).toHaveCount(0);
 }
 
 async function readState(page: Page) {

@@ -18,6 +18,7 @@ import { useWide } from '../../shared/useWide';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { BudgetBar } from '../budgets/BudgetBar';
 import '../budgets/budgets.css';
+import { DueCard, presetFor, useDueBills } from '../recurring/DueCard';
 import { BackupReminder, BrowserBanner } from './Banners';
 import { FilterSheet } from './FilterSheet';
 import { EntryList } from './EntryList';
@@ -83,6 +84,7 @@ export function EntriesPage() {
   const filterCount = activeFilterCount(filter);
   const monthNo = Number(shownMonth.slice(5, 7));
   const budget = budgetsForMonth(budgets ?? [], ledger.id, shownMonth).total;
+  const dueBills = useDueBills(today);
   const openBudget = () => {
     router.push(`/entries/budget/${shownMonth}`);
   };
@@ -186,6 +188,18 @@ export function EntriesPage() {
     />
   );
 
+  const dueCard = !searching && (
+    <DueCard
+      bills={dueBills}
+      today={today}
+      currency={currency}
+      categories={categoryById}
+      onRecord={(bill) => {
+        actions.openNew(presetFor(bill));
+      }}
+    />
+  );
+
   const banners = !searching && (
     <>
       <BrowserBanner />
@@ -260,7 +274,10 @@ export function EntriesPage() {
               />
             )}
             <div className={`desk-grid${searching ? ' solo' : ''}`}>
-              <section className="desk-list">
+              {/* The due bills sit above the list, at its reading width. */}
+              <div className="desk-left">
+                {dueCard}
+                <section className="desk-list">
                 <div className="desk-lhead">
                   {day ? (
                     <>
@@ -285,7 +302,8 @@ export function EntriesPage() {
                   )}
                 </div>
                 {list}
-              </section>
+                </section>
+              </div>
               {!searching && (
                 <MonthCalendar
                   month={shownMonth}
@@ -322,6 +340,7 @@ export function EntriesPage() {
 
               {searching ? searchSummary : <MonthSummary entries={all} month={shownMonth} today={today} currency={currency} budget={budget} onBudget={openBudget} />}
             </header>
+            {dueCard}
             {banners}
             {list}
             <button

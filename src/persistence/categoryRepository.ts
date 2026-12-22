@@ -64,21 +64,22 @@ export async function reorderCategories(ctx: RepoContext, orderedIds: readonly U
 }
 
 /**
- * A category referenced by any entry or budget, including soft-deleted entries
+ * A category referenced by any entry, budget or recurring bill, including soft-deleted entries
  * that can still be undone, is "in use" and can only be hidden.
  */
 export async function isCategoryInUse(ctx: RepoContext, id: UUID): Promise<boolean> {
   const { db } = ctx;
-  const [entries, budgets] = await Promise.all([
+  const [entries, budgets, recurrings] = await Promise.all([
     db.entries.where('categoryId').equals(id).count(),
     db.budgets.where('categoryId').equals(id).count(),
+    db.recurrings.where('categoryId').equals(id).count(),
   ]);
-  return entries + budgets > 0;
+  return entries + budgets + recurrings > 0;
 }
 
 export async function deleteCategory(ctx: RepoContext, id: UUID): Promise<void> {
   const { db } = ctx;
-  await db.transaction('rw', [db.categories, db.entries, db.budgets], async () => {
+  await db.transaction('rw', [db.categories, db.entries, db.budgets, db.recurrings], async () => {
     if (!(await db.categories.get(id))) throw new RepoError('category-not-found');
     if (await isCategoryInUse(ctx, id)) throw new RepoError('category-in-use');
     await db.categories.delete(id);

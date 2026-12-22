@@ -23,8 +23,11 @@ export function AccountsPage() {
   const actions = useEntryActions({ page });
 
   const currency = ledger.baseCurrency;
-  const list = accounts ?? [];
+  // Balances need the entries too: accounts alone would flash a wrong net worth.
+  const ready = accounts !== undefined && entries !== undefined;
+  const list = ready ? accounts : [];
   const balances = accountBalances(list, entries ?? []);
+  const whenReady = ready ? undefined : ({ visibility: 'hidden' } as const);
   const active = list.filter((a) => !a.isArchived);
   const archived = list.filter((a) => a.isArchived);
   const worth = netWorth(active, balances);
@@ -60,7 +63,7 @@ export function AccountsPage() {
             </div>
           </div>
           <div className="acc-biglabel">{t.accounts.net}</div>
-          <div className="acc-bigline" data-testid="net-worth" aria-label={`${t.accounts.net} ${formatMinor(worth.net, currency)}`}>
+          <div className="acc-bigline" style={whenReady} data-testid="net-worth" aria-label={`${t.accounts.net} ${formatMinor(worth.net, currency)}`}>
             <span className="acc-bigrm">
               {big.sign}
               {big.symbol}
@@ -69,7 +72,7 @@ export function AccountsPage() {
               {big.number}
             </span>
           </div>
-          <div className="acc-split">
+          <div className="acc-split" style={whenReady}>
             <span>
               {t.accounts.assets} <span className="num">{formatMinor(worth.assets, currency)}</span>
             </span>

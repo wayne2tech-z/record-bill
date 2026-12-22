@@ -101,6 +101,32 @@ export interface Budget {
   updatedAt: IsoDateTime;
 }
 
+export type RecurringFrequency = 'weekly' | 'monthly' | 'yearly';
+/** auto: recorded on the day. confirm: waits on the 账单 page until 记下 or skipped. */
+export type RecurringMode = 'auto' | 'confirm';
+
+/** A bill that repeats (rent, broadband, salary): see domain/recurring.ts. */
+export interface Recurring {
+  id: UUID;
+  ledgerId: UUID;
+  type: 'expense' | 'income';
+  amountMinor: Minor;
+  categoryId: UUID;
+  accountId: UUID;
+  /** The bill's name; also the note of every entry it makes. */
+  name: string;
+  frequency: RecurringFrequency;
+  /** First due day (UTC+8 date). Also fixes the weekday, day of month or day of year. */
+  startDate: string;
+  /** Last day it may fall on; null = repeats for ever. */
+  endDate: string | null;
+  mode: RecurringMode;
+  /** Latest due day already recorded or skipped; null before the first. */
+  handledThrough: string | null;
+  createdAt: IsoDateTime;
+  updatedAt: IsoDateTime;
+}
+
 export function isLive(entry: Pick<Entry, 'deletedAt'>): boolean {
   return entry.deletedAt === null;
 }
