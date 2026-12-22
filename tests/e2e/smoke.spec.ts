@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 
 test('opens on the entries tab and switches between all four tabs', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/#\/entries$/);
   await expect(page.getByRole('heading', { name: '这个月还没记账' })).toBeVisible();
 
   for (const [tab, heading, level] of [

@@ -125,6 +125,8 @@ test('dragging a row reorders categories and the order sticks', async ({ page })
   }).toPass({ timeout: 30_000 });
   await expect(catRows(page).nth(1)).toHaveText('餐饮');
   await page.reload();
+  // On an iPhone a reload opens 账单 again (App.tsx, Router).
+  await gotoCategories(page);
   await expect(catRows(page).first()).toHaveText('购物');
 });
 

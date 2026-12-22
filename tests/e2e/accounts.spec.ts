@@ -91,7 +91,7 @@ test('editing the balance sets what is in the account now and leaves entries alo
   await sheet.getByPlaceholder('0.00').fill('250');
   await sheet.getByRole('button', { name: '保存' }).click();
   await expect(page.getByTestId('account-detail-balance')).toContainText('250.00');
-  await expect(page.getByTestId('entry-row')).toHaveCount(1);
+  await expect(page.getByTestId('entry-row').filter({ visible: true })).toHaveCount(1);
 });
 
 test('the account page lists only that account’s entries, including transfers into it', async ({ page }) => {
@@ -106,7 +106,7 @@ test('the account page lists only that account’s entries, including transfers 
   });
   await gotoAccounts(page);
   await row(page, "Touch 'n Go").click();
-  const rows = page.getByTestId('entry-row');
+  const rows = page.getByTestId('entry-row').filter({ visible: true });
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('Grab');
   await expect(rows.nth(1)).toContainText('充值');

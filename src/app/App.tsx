@@ -7,8 +7,9 @@ import {
   IonTabButton,
   IonTabs,
 } from '@ionic/react';
-import { IonReactHashRouter } from '@ionic/react-router';
+import { IonReactHashRouter, IonReactMemoryRouter } from '@ionic/react-router';
 import { pieChart, pieChartOutline, receipt, receiptOutline, settings, settingsOutline, wallet, walletOutline } from 'ionicons/icons';
+import type { ReactNode } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { AccountDetailPage } from '../features/accounts/AccountDetailPage';
 import { AccountsPage } from '../features/accounts/AccountsPage';
@@ -22,6 +23,7 @@ import { CategoryDrilldownPage } from '../features/stats/CategoryDrilldownPage';
 import { FirstLaunch } from '../features/onboarding/FirstLaunch';
 import { StatsPage } from '../features/stats/StatsPage';
 import { t } from '../shared/i18n';
+import { isIos } from '../shared/platform';
 import { ServicesProvider } from './services';
 
 function StartupScreen({ state }: { state: 'loading' | 'failed' }) {
@@ -39,7 +41,17 @@ function StartupScreen({ state }: { state: 'loading' | 'failed' }) {
   );
 }
 
-// Hash routing: GitHub Pages has no server-side rewrites, so deep links must live after "#".
+// iOS swipes from the screen edges step through the browser history, and every tab tap adds an
+// entry, so on an iPhone a swipe kept jumping between tabs, back and forward, on top of the app's
+// own swipe-back. Keeping navigation out of the history there leaves only the app's: one level up
+// from a sub-page. Elsewhere the browser's back button matters, so pages live after "#" (GitHub
+// Pages has no server-side rewrites).
+function Router({ children }: { children: ReactNode }) {
+  // Straight to 账单: a redirect from "/" could land after a quick first tab tap and undo it.
+  if (isIos()) return <IonReactMemoryRouter initialEntries={['/entries']}>{children}</IonReactMemoryRouter>;
+  return <IonReactHashRouter>{children}</IonReactHashRouter>;
+}
+
 export function App() {
   return (
     <IonApp>
@@ -54,7 +66,7 @@ export function App() {
 function AppRoutes() {
   const accountsOn = useAccountsEnabled();
   return (
-      <IonReactHashRouter>
+      <Router>
         <IonTabs>
           <IonRouterOutlet>
             <Route path="/entries" element={<EntriesPage />} />
@@ -93,7 +105,7 @@ function AppRoutes() {
             </IonTabButton>
           </IonTabBar>
         </IonTabs>
-      </IonReactHashRouter>
+      </Router>
   );
 }
 
