@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { budgetPace, budgetsForMonth, spentByCategory } from '../../../src/domain/budgets';
+import { budgetHints, budgetPace, budgetsForMonth, spentByCategory } from '../../../src/domain/budgets';
 import type { Budget } from '../../../src/domain/types';
-import { categoryId, entry, LEDGER } from './fixtures';
+import { categoryId, entry, LEDGER, TZ } from './fixtures';
 
 const DINING = categoryId('dining');
 const GROCERIES = categoryId('groceries');
@@ -57,5 +57,23 @@ describe('budgetPace', () => {
   it('has nothing per day when over, or when the month is over', () => {
     expect(budgetPace(421240, 400000, '2026-12', '2026-12-22')).toMatchObject({ left: -21240, perDay: null, percent: 105 });
     expect(budgetPace(100000, 400000, '2026-11', '2026-12-22')).toMatchObject({ daysLeft: 0, perDay: null });
+  });
+});
+
+describe('budgetHints', () => {
+  const october = entry('expense', 60000, '2026-10-31 23:30', { category: 'dining' });
+  const november = entry('expense', 80000, '2026-11-01 00:30', { category: 'dining' });
+  const groceries = entry('expense', 5000, '2026-11-02 10:00', { category: 'groceries' });
+  const ALL = [october, november, groceries, entry('expense', 99900, '2026-12-02 10:00', { category: 'dining' }), entry('expense', 77700, '2026-08-02 10:00', { category: 'dining' })];
+
+  it('offers last month and the mean since spending began, never this month or older ones', () => {
+    expect(budgetHints(ALL, '2026-12', DINING, TZ)).toEqual({ lastMonth: 80000, average: 70000 });
+    expect(budgetHints(ALL, '2026-12', null, TZ)).toEqual({ lastMonth: 85000, average: 72500 });
+  });
+
+  it('counts a month without spending in the middle, and has no mean of a single month', () => {
+    expect(budgetHints([entry('expense', 90000, '2026-09-02 10:00', { category: 'dining' })], '2026-12', DINING, TZ)).toEqual({ lastMonth: null, average: 30000 });
+    expect(budgetHints(ALL, '2026-12', GROCERIES, TZ)).toEqual({ lastMonth: 5000, average: null });
+    expect(budgetHints([], '2026-12', null, TZ)).toEqual({ lastMonth: null, average: null });
   });
 });

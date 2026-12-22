@@ -8,8 +8,8 @@ import {
   IonSegmentButton,
   IonToast,
 } from '@ionic/react';
-import { backspaceOutline, chevronDown, chevronForward, timeOutline } from 'ionicons/icons';
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { chevronDown, chevronForward, timeOutline } from 'ionicons/icons';
+import { useMemo, useReducer, useRef, useState } from 'react';
 import { useServices } from '../../app/services';
 import type { KeypadKey } from '../../domain/amountInput';
 import { currencyDigits, formatMinor } from '../../domain/money';
@@ -40,6 +40,7 @@ import {
   type ComposerDraft,
   type ComposerPreset,
 } from './composerState';
+import { KeyboardHint, Keypad, useTypedKeys } from './Keypad';
 import './composer.css';
 
 interface EntryComposerProps {
@@ -67,8 +68,6 @@ export function EntryComposer({ isOpen, editing, preset, presentingElement, onCl
     </IonModal>
   );
 }
-
-const KEY_ROWS: (KeypadKey | 'save')[] = ['1', '2', '3', 'delete', '4', '5', '6', 'save', '7', '8', '9', '0', '.'];
 
 /** "1234.5" -> "1,234.5" while typing; keeps a trailing dot and partial decimals. */
 function groupTyped(text: string): string {
@@ -160,33 +159,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
     }
   }
 
-  // On a computer: digits, the dot and Backspace type the amount, Enter saves (Esc is
-  // Ionic's own: it closes the sheet). Not while typing a note or with a picker open.
-  const onKey = useRef<(e: KeyboardEvent) => void>(() => undefined);
-  const handleKey = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || picker !== null) return;
-    const target = e.target instanceof HTMLElement ? e.target : null;
-    if (target && (target.isContentEditable || target.closest('input, textarea, ion-datetime'))) return;
-    if (/^[0-9]$/.test(e.key)) press(e.key as KeypadKey);
-    else if (e.key === '.' || e.key === ',') press('.');
-    else if (e.key === 'Backspace') press('delete');
-    else if (e.key === 'Enter') void save();
-    else return;
-    e.preventDefault();
-  };
-  // The listener is added once; it calls whatever handleKey this render made.
-  useEffect(() => {
-    onKey.current = handleKey;
-  });
-  useEffect(() => {
-    const listener = (e: KeyboardEvent) => {
-      onKey.current(e);
-    };
-    document.addEventListener('keydown', listener);
-    return () => {
-      document.removeEventListener('keydown', listener);
-    };
-  }, []);
+  useTypedKeys(press, () => void save(), picker === null);
 
   const accountName = (id: string | null) => (id ? (accountById.get(id)?.name ?? '') : '');
   const accountType = (id: string | null): Account['type'] | undefined => (id ? accountById.get(id)?.type : undefined);
@@ -345,57 +318,29 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
           />
         </div>
 
-        <div className="cmp-keys">
-          {KEY_ROWS.map((key) => {
-            if (key === 'save') {
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className="cmp-save"
-                  disabled={blocker !== null || saving}
-                  onClick={() => void save()}
-                  aria-label={
-                    blocker === null
-                      ? `${t.composer.save} ${formatMinor(amount, ledger.baseCurrency)}`
-                      : `${t.composer.save}（${t.composer.blocker[blocker]}）`
-                  }
-                >
-                  <span className="cmp-save-label">{t.composer.save}</span>
-                  {blocker !== null && blocker !== 'amount' && (
-                    <span className="cmp-save-hint">{canTransfer || effective.type !== 'transfer' ? t.composer.blocker[blocker] : t.composer.addAccountFirst}</span>
-                  )}
-                </button>
-              );
-            }
-            if (key === 'delete') {
-              return (
-                <button key={key} type="button" className="cmp-key fn" aria-label={t.composer.keyDelete} onClick={() => {
-                    press('delete');
-                  }}>
-                  <IonIcon icon={backspaceOutline} aria-hidden="true" />
-                </button>
-              );
-            }
-            return (
-              <button
-                key={key}
-                type="button"
-                className={`cmp-key num${key === '0' ? ' zero' : ''}${key === '.' ? ' fn' : ''}`}
-                aria-label={key === '.' ? t.composer.keyDot : key}
-                onClick={() => {
-                  press(key);
-                }}
-              >
-                {key}
-              </button>
-            );
-          })}
-        </div>
-        <p className="cmp-kbd" aria-hidden="true">
-          {t.composer.kbdLead}
-          <kbd>0</kbd>–<kbd>9</kbd> {t.composer.kbdAmount}，<kbd>Enter</kbd> {t.composer.save}，<kbd>Esc</kbd> {t.common.cancel}
-        </p>
+        <Keypad
+          onKey={press}
+          action={
+            <button
+              key="action"
+              type="button"
+              className="cmp-save"
+              disabled={blocker !== null || saving}
+              onClick={() => void save()}
+              aria-label={
+                blocker === null
+                  ? `${t.composer.save} ${formatMinor(amount, ledger.baseCurrency)}`
+                  : `${t.composer.save}（${t.composer.blocker[blocker]}）`
+              }
+            >
+              <span className="cmp-save-label">{t.composer.save}</span>
+              {blocker !== null && blocker !== 'amount' && (
+                <span className="cmp-save-hint">{canTransfer || effective.type !== 'transfer' ? t.composer.blocker[blocker] : t.composer.addAccountFirst}</span>
+              )}
+            </button>
+          }
+        />
+        <KeyboardHint action={t.composer.save} />
       </div>
 
       <IonActionSheet

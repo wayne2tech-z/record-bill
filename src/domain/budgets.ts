@@ -1,5 +1,5 @@
 import { addMinor, subtractMinor, type Minor } from './money';
-import { daysInMonth, type DateKey, type MonthKey } from './time';
+import { daysInMonth, localMonthKey, shiftMonth, type DateKey, type MonthKey } from './time';
 import type { Budget, Entry, UUID } from './types';
 
 /**
@@ -59,4 +59,32 @@ export function budgetPace(spent: Minor, budget: Minor, month: MonthKey, today: 
   const perDay = left > 0 && daysLeft > 0 ? Math.floor(left / daysLeft) : null;
   const percent = budget > 0 ? Math.round((spent * 100) / budget) : 0;
   return { left, daysLeft, perDay, percent };
+}
+
+/** What was spent before `month`, as starting points for a budget. */
+export interface BudgetHints {
+  /** The month before; null when nothing was spent. */
+  lastMonth: Minor | null;
+  /** Mean of the last three months, from the first with spending; null with fewer than two. */
+  average: Minor | null;
+}
+
+/** For one category, or all spending when `categoryId` is null. */
+export function budgetHints(entries: Iterable<Entry>, month: MonthKey, categoryId: UUID | null, timeZone: string): BudgetHints {
+  const months = [3, 2, 1].map((back) => shiftMonth(month, -back));
+  const spent = new Map<MonthKey, Minor>(months.map((m) => [m, 0]));
+  for (const entry of entries) {
+    if (entry.type !== 'expense' || entry.deletedAt !== null || (categoryId !== null && entry.categoryId !== categoryId)) continue;
+    const key = localMonthKey(entry.occurredAt, timeZone);
+    const sum = spent.get(key);
+    if (sum !== undefined) spent.set(key, addMinor(sum, entry.amountMinor));
+  }
+  const values = months.map((m) => spent.get(m) ?? 0);
+  const last = values[2] ?? 0;
+  const counted = values.slice(values.findIndex((v) => v > 0));
+  const known = values.some((v) => v > 0) && counted.length > 1;
+  return {
+    lastMonth: last > 0 ? last : null,
+    average: known ? Math.round(counted.reduce((a, b) => addMinor(a, b), 0) / counted.length) : null,
+  };
 }

@@ -45,26 +45,28 @@ async function open(viewport, scheme, extra = {}) {
   return { browser, page };
 }
 
-for (const scheme of ['light', 'dark']) {
+async function phone(name, scheme, size) {
   const { browser, page } = await open({ width: 393, height: 852 }, scheme, { deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  const shot = async (name) => {
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: `${outDir}/${label}-phone-${name}-${scheme}.png` });
+  if (size) await page.addStyleTag({ content: `html, html.ios { font: ${size}px/1.3 -apple-system, sans-serif !important; }` });
+  const shot = async (part) => {
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${outDir}/${label}-${name}-${part}.png` });
   };
-  await shot('entries');
   await page.getByRole('button', { name: '预算' }).first().click();
   await shot('page');
   await page.getByTestId('budget-row').first().click();
-  await shot('edit');
+  await shot('sheet');
   await browser.close();
 }
-{
+async function desk() {
   const { browser, page } = await open({ width: 1440, height: 900 }, 'light');
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `${outDir}/${label}-desk-entries.png` });
   await page.getByRole('button', { name: '预算' }).first().click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(400);
   await page.screenshot({ path: `${outDir}/${label}-desk-page.png` });
+  await page.getByRole('button', { name: /^改总预算/ }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${outDir}/${label}-desk-sheet.png` });
   await browser.close();
 }
+await Promise.all([phone('light', 'light', 0), phone('dark', 'dark', 0), phone('33pt', 'light', 33), desk()]);
 console.log(errors.length ? `ERRORS: ${errors.join(' | ')}` : 'errors: 0');

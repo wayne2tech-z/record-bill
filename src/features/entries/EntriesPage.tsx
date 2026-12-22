@@ -11,7 +11,7 @@ import { APP_TIME_ZONE, daysInMonth, localDateKey, localMonthKey, monthStartIso,
 import type { Category, Entry, UUID } from '../../domain/types';
 import { useAccounts, useBudgets, useCategories, useHasLiveEntries, useLedgerEntriesSince } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
-import { dateLabel, monthLabel, weekdayLabel } from '../../shared/format';
+import { dateLabel, formatRoughly, monthLabel, weekdayLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
 import { useWide } from '../../shared/useWide';
@@ -417,14 +417,6 @@ function Progress({ facts }: { facts: ReturnType<typeof spendingFacts> }) {
   );
 }
 
-/** 「约 RM 58」: a per-day guide reads better in whole units; under one unit it stays exact. */
-function roughly(minor: Minor, currency: string): string {
-  const scale = 10 ** currencyDigits(currency);
-  if (minor < scale) return formatMinor(minor, currency);
-  const { symbol } = formatMinorParts(minor, currency);
-  return `${symbol}\u00a0${String(Math.floor(minor / scale)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
-}
-
 /** 「还能花 RM 587.35，剩 10 天，每天约 RM 58」, or how far over. Null without a budget. */
 function BudgetLine({ facts, currency }: { facts: ReturnType<typeof spendingFacts>; currency: string }) {
   const { pace } = facts;
@@ -435,7 +427,7 @@ function BudgetLine({ facts, currency }: { facts: ReturnType<typeof spendingFact
     : pace.left === 0
       ? t.budget.exact
       : pace.perDay !== null
-        ? t.budget.left(formatMinor(pace.left, currency), pace.daysLeft, roughly(pace.perDay, currency))
+        ? t.budget.left(formatMinor(pace.left, currency), pace.daysLeft, formatRoughly(pace.perDay, currency))
         : t.budget.leftAtEnd(formatMinor(pace.left, currency));
   return (
     <div className={`bill-budgetline num${over ? ' bud-over' : ''}`} data-testid="budget-line">

@@ -62,6 +62,10 @@ async function auditEverything(page: Page): Promise<string[]> {
   await page.getByRole('button', { name: '设预算' }).click();
   await expect(page.getByRole('button', { name: '设总预算' })).toBeVisible();
   await check('预算');
+  await page.getByRole('button', { name: '设总预算' }).click();
+  await expect(page.getByTestId('budget-amount')).toBeVisible();
+  await check('预算·设金额');
+  await page.locator('ion-modal.bud-modal').getByRole('button', { name: '取消' }).click();
   await page.getByRole('button', { name: '返回账单' }).click();
 
   await page.getByRole('tab', { name: '统计' }).click();

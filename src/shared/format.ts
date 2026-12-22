@@ -1,3 +1,4 @@
+import { currencyDigits, formatMinor, formatMinorParts, type Minor } from '../domain/money';
 import { addDays, type DateKey, type TimeOfDay } from '../domain/time';
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -36,4 +37,12 @@ export function whenLabel(date: DateKey, time: TimeOfDay, today: DateKey): strin
 export function monthLabel(month: string): string {
   const [y = '', m = ''] = month.split('-');
   return `${y}年${String(Number(m))}月`;
+}
+
+/** 「约 RM 58」: a per-day guide reads better in whole units; under one unit it stays exact. */
+export function formatRoughly(minor: Minor, currency: string): string {
+  const scale = 10 ** currencyDigits(currency);
+  if (minor < scale) return formatMinor(minor, currency);
+  const { symbol } = formatMinorParts(minor, currency);
+  return `${symbol}\u00a0${String(Math.floor(minor / scale)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 }

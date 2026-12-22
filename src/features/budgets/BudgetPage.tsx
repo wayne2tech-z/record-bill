@@ -1,89 +1,65 @@
-import {
-  IonActionSheet,
-  IonAlert,
-  IonBackButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonPage,
-  IonToolbar,
-} from '@ionic/react';
-import { add } from 'ionicons/icons';
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonToolbar } from '@ionic/react';
+import { chevronForward, createOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useServices } from '../../app/services';
-import { budgetsForMonth, spentByCategory } from '../../domain/budgets';
-import { currencyDigits, formatMinor, formatMinorParts, minorToDecimalString, parseDecimalToMinor, type Minor } from '../../domain/money';
+import { budgetHints, budgetPace, budgetsForMonth, spentByCategory } from '../../domain/budgets';
+import { formatMinor, formatMinorParts, sumMinor, type Minor } from '../../domain/money';
 import { entriesInMonth, monthTotals } from '../../domain/stats';
-import { APP_TIME_ZONE, daysInMonth, localDateKey, monthStartIso } from '../../domain/time';
-import type { Category, UUID } from '../../domain/types';
+import { APP_TIME_ZONE, daysInMonth, localDateKey, monthStartIso, shiftMonth } from '../../domain/time';
+import type { Category } from '../../domain/types';
 import { setBudget } from '../../persistence/budgetRepository';
 import { useBudgets, useCategories, useLedgerEntriesSince } from '../../shared/data';
+import { fitFigure } from '../../shared/fit';
+import { formatRoughly } from '../../shared/format';
 import { t } from '../../shared/i18n';
 import { categoryIcon, categoryTone } from '../../shared/icons';
 import { BudgetBar } from './BudgetBar';
+import { BudgetRing } from './BudgetRing';
+import { BudgetSheet, type BudgetTarget } from './BudgetSheet';
 import '../settings/settings.css';
 import './budgets.css';
 
-interface Editing {
-  categoryId: UUID | null;
-  name: string;
-  current: Minor | null;
-}
-
-/** 账单 › 预算: the month's total budget and the optional per-category ones. */
+/** 账单 › 预算: what is left this month, then every expense category, with a budget or without. */
 export function BudgetPage() {
   const { month = '' } = useParams();
   const { ctx, personalLedger: ledger } = useServices();
   const currency = ledger.baseCurrency;
-  const digits = currencyDigits(currency);
   const budgets = useBudgets(ctx, ledger.id);
   const categories = useCategories(ctx, ledger.id);
-  const loaded = useLedgerEntriesSince(ctx, ledger.id, monthStartIso(month));
-  const [editing, setEditing] = useState<Editing | null>(null);
-  const [invalid, setInvalid] = useState(false);
-  const [picking, setPicking] = useState(false);
-  // Picked in the action sheet; the amount dialog opens once the sheet has gone, so the
-  // two overlays never overlap.
-  const [picked, setPicked] = useState<Category | null>(null);
+  // Three months back, for 「上个月」 and 「近 3 个月平均」 in the sheet.
+  const loaded = useLedgerEntriesSince(ctx, ledger.id, monthStartIso(shiftMonth(month, -3)));
+  const [target, setTarget] = useState<BudgetTarget | null>(null);
+  const [open, setOpen] = useState(false);
 
   const today = localDateKey(ctx.now(), APP_TIME_ZONE);
   const monthNo = Number(month.slice(5, 7));
   const tick = today.startsWith(month) ? Number(today.slice(8, 10)) / daysInMonth(month) : null;
-  const monthEntries = entriesInMonth(loaded?.entries ?? [], month, APP_TIME_ZONE);
+  const all = loaded?.entries ?? [];
+  const monthEntries = entriesInMonth(all, month, APP_TIME_ZONE);
   const spent = monthTotals(monthEntries, month, APP_TIME_ZONE).expense;
   const spentByCat = spentByCategory(monthEntries);
   const set = budgetsForMonth(budgets ?? [], ledger.id, month);
-  const expenseCategories = (categories ?? []).filter((c) => c.kind === 'expense');
-  const withBudget = expenseCategories.filter((c) => set.byCategory.has(c.id));
-  const withoutBudget = expenseCategories.filter((c) => !set.byCategory.has(c.id) && !c.isHidden);
+  const expenses = (categories ?? []).filter((c) => c.kind === 'expense');
+  const withBudget = expenses.filter((c) => set.byCategory.has(c.id));
+  // The ones money goes to first: they are the ones worth a budget.
+  const withoutBudget = expenses
+    .filter((c) => !set.byCategory.has(c.id) && !c.isHidden)
+    .sort((a, b) => (spentByCat.get(b.id) ?? 0) - (spentByCat.get(a.id) ?? 0));
+  const allocated = sumMinor(withBudget.map((c) => set.byCategory.get(c.id) ?? 0));
 
-  const edit = (categoryId: UUID | null, name: string, current: Minor | null) => {
-    setInvalid(false);
-    setEditing({ categoryId, name, current });
-  };
-  const save = (text: string): boolean => {
-    if (!editing) return true;
-    let amount: Minor;
-    try {
-      amount = parseDecimalToMinor(text.replace(/RM|,|\s/gi, '') || '0', digits);
-    } catch {
-      setInvalid(true);
-      return false;
-    }
-    if (amount < 0) {
-      setInvalid(true);
-      return false;
-    }
-    void setBudget(ctx, ledger.id, month, editing.categoryId, amount);
-    return true;
+  const edit = (category: Category | null) => {
+    setTarget({
+      category,
+      current: category ? (set.byCategory.get(category.id) ?? null) : set.total,
+      spent: category ? (spentByCat.get(category.id) ?? 0) : spent,
+      hints: budgetHints(all, month, category?.id ?? null, APP_TIME_ZONE),
+      allocated,
+    });
+    setOpen(true);
   };
 
-  const total = set.total;
-  const totalParts = formatMinorParts(total ?? 0, currency);
-  const percent = total ? Math.round((spent * 100) / total) : 0;
-
+  const spare = set.total === null ? null : set.total - allocated;
   return (
     <IonPage>
       <IonHeader className="ion-no-border">
@@ -94,135 +70,96 @@ export function BudgetPage() {
         </IonToolbar>
       </IonHeader>
       <IonContent>
-        <h1 className="sub-title">{t.budget.title}</h1>
+        <h1 className="sub-title">{t.budget.title(monthNo)}</h1>
         {/* Nothing until all is loaded, or 「还没设总预算」 would flash for someone who has one. */}
         <div className="bud" hidden={!budgets || !categories || !loaded}>
-          {total !== null ? (
-            <button
-              type="button"
-              className="bud-card bud-total"
-              data-testid="budget-total"
-              onClick={() => {
-                edit(null, t.budget.totalName, total);
-              }}
-            >
-              <span className="bud-lab">{t.budget.totalTitle(monthNo)}</span>
-              <span className="bud-bigline">
-                <span className="bud-rm">{totalParts.symbol}</span>
-                <span className="bud-big num">{totalParts.number}</span>
-              </span>
-              <BudgetBar percent={percent} tick={tick} />
-              <span className="bud-proglab num">
-                <span>{t.budget.spentOf(formatMinor(spent, currency), percent)}</span>
-                <span className={spent > total ? 'bud-over' : ''}>
-                  {spent > total ? t.budget.overBy(formatMinor(spent - total, currency)) : t.budget.canSpend(formatMinor(total - spent, currency))}
-                </span>
-              </span>
-            </button>
-          ) : (
-            <div className="bud-card bud-empty">
-              <span className="bud-lab">{t.budget.noTotal}</span>
-              <p>{t.budget.noTotalHint}</p>
-              <button
-                type="button"
-                className="bud-primary"
-                onClick={() => {
-                  edit(null, t.budget.totalName, null);
-                }}
-              >
-                {t.budget.setTotal}
-              </button>
-            </div>
+          <Overview
+            total={set.total}
+            spent={spent}
+            month={month}
+            today={today}
+            tick={tick}
+            currency={currency}
+            onEdit={() => {
+              edit(null);
+            }}
+          />
+
+          {withBudget.length > 0 && (
+            <>
+              <h2 className="bud-sec">
+                {t.budget.categories}
+                {spare !== null && (
+                  <span className={`num${spare < 0 ? ' bud-over' : ''}`}>
+                    {spare < 0 ? t.budget.overAllocated(formatMinor(-spare, currency)) : t.budget.unallocated(formatMinor(spare, currency))}
+                  </span>
+                )}
+              </h2>
+              <div className="bud-card">
+                {withBudget.map((category) => (
+                  <SetRow
+                    key={category.id}
+                    category={category}
+                    spent={spentByCat.get(category.id) ?? 0}
+                    cap={set.byCategory.get(category.id) ?? 0}
+                    tick={tick}
+                    currency={currency}
+                    onEdit={() => {
+                      edit(category);
+                    }}
+                  />
+                ))}
+              </div>
+            </>
           )}
 
-          <h2 className="bud-sec">
-            {t.budget.categories}
-            <span>{t.budget.categoriesHint}</span>
-          </h2>
-          <div className="bud-card bud-list">
-            {withBudget.map((category) => (
-              <CategoryRow
-                key={category.id}
-                category={category}
-                spent={spentByCat.get(category.id) ?? 0}
-                cap={set.byCategory.get(category.id) ?? 0}
-                tick={tick}
-                currency={currency}
-                onEdit={() => {
-                  edit(category.id, category.name, set.byCategory.get(category.id) ?? null);
-                }}
-              />
-            ))}
-            {withoutBudget.length > 0 && (
-              <button
-                type="button"
-                className="bud-add"
-                onClick={() => {
-                  setPicking(true);
-                }}
-              >
-                <IonIcon icon={add} aria-hidden="true" />
-                {t.budget.addCategory}
-              </button>
-            )}
-          </div>
+          {withoutBudget.length > 0 && (
+            <>
+              <h2 className="bud-sec">
+                {withBudget.length > 0 ? t.budget.notSet : t.budget.categories}
+                <span>{t.budget.categoriesHint}</span>
+              </h2>
+              <div className="bud-card">
+                {withoutBudget.map((category) => {
+                  const used = spentByCat.get(category.id) ?? 0;
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      className="bud-row unset"
+                      data-testid="budget-unset"
+                      onClick={() => {
+                        edit(category);
+                      }}
+                    >
+                      <Disc category={category} />
+                      <span className="bud-line">
+                        <b>{category.name}</b>
+                        {used > 0 && <span className="bud-sub num">{t.budget.spentShort(formatMinor(used, currency))}</span>}
+                      </span>
+                      <span className="bud-go">
+                        {t.budget.set}
+                        <IonIcon icon={chevronForward} aria-hidden="true" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
           <p className="bud-foot">{t.budget.foot}</p>
         </div>
 
-        <IonActionSheet
-          isOpen={picking}
-          header={t.budget.pickCategory}
-          buttons={[
-            ...withoutBudget.map((category) => ({
-              text: category.name,
-              handler: () => {
-                setPicked(category);
-              },
-            })),
-            { text: t.common.cancel, role: 'cancel' },
-          ]}
-          onDidDismiss={() => {
-            setPicking(false);
-            if (picked) edit(picked.id, picked.name, null);
-            setPicked(null);
+        <BudgetSheet
+          isOpen={open}
+          target={target}
+          monthNo={monthNo}
+          currency={currency}
+          onSave={(amount) => {
+            if (target) void setBudget(ctx, ledger.id, month, target.category?.id ?? null, amount);
           }}
-        />
-        <IonAlert
-          isOpen={editing !== null}
-          header={editing?.name ?? ''}
-          message={invalid ? t.budget.invalid : t.budget.editMessage(monthNo)}
-          inputs={[
-            {
-              name: 'amount',
-              type: 'text',
-              placeholder: t.budget.amountPlaceholder,
-              value: editing?.current ? minorToDecimalString(editing.current, digits) : '',
-              attributes: { inputmode: 'decimal', 'aria-label': t.budget.amountPlaceholder },
-            },
-          ]}
-          buttons={[
-            { text: t.common.cancel, role: 'cancel' },
-            ...(editing?.current
-              ? [
-                  {
-                    text: t.budget.remove,
-                    role: 'destructive',
-                    handler: () => save('0'),
-                  },
-                ]
-              : []),
-            {
-              text: t.budget.save,
-              handler: (values: { amount?: string }) => save(values.amount ?? ''),
-            },
-          ]}
-          // Ready to type. Ionic focuses the dialog frame itself right after this event, so wait a turn.
-          onDidPresent={(e) => {
-            const input = (e.target as HTMLElement).querySelector('input');
-            setTimeout(() => input?.focus(), 0);
-          }}
-          onDidDismiss={() => {
-            setEditing(null);
+          onClose={() => {
+            setOpen(false);
           }}
         />
       </IonContent>
@@ -230,7 +167,86 @@ export function BudgetPage() {
   );
 }
 
-function CategoryRow({
+function Overview({
+  total,
+  spent,
+  month,
+  today,
+  tick,
+  currency,
+  onEdit,
+}: {
+  total: Minor | null;
+  spent: Minor;
+  month: string;
+  today: string;
+  tick: number | null;
+  currency: string;
+  onEdit: () => void;
+}) {
+  const b = t.budget;
+  if (total === null) {
+    return (
+      <div className="bud-card bud-hero">
+        <BudgetRing percent={null} tick={null} />
+        <div className="bud-hmain">
+          <b className="bud-htitle">{b.noTotal}</b>
+          <p>{b.noTotalHint}</p>
+          <button type="button" className="bud-primary" onClick={onEdit}>
+            {b.setTotal}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  const pace = budgetPace(spent, total, month, today);
+  const over = pace.left < 0;
+  const big = formatMinorParts(Math.abs(pace.left), currency);
+  return (
+    <div className="bud-card" data-testid="budget-total">
+      <div className="bud-hero">
+        <BudgetRing percent={pace.percent} tick={tick} />
+        <div className="bud-hmain">
+          <span className="bud-lab">{over ? b.overLabel : b.leftLabel}</span>
+          <span className={`bud-bigline${over ? ' bud-over' : ''}`}>
+            <span className="bud-rm">{big.symbol}</span>
+            <span className="bud-big num" style={fitFigure(big.number, 'min(calc(34 * var(--u)), 44px)', 'min(100vw, 720px) - 214px')}>
+              {big.number}
+            </span>
+          </span>
+          {pace.daysLeft > 0 && (
+            <span className="bud-sub num">
+              {pace.perDay !== null ? b.perDay(pace.daysLeft, formatRoughly(pace.perDay, currency)) : b.daysLeft(pace.daysLeft)}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="bud-facts">
+        <button type="button" className="bud-fact" aria-label={`${b.editTotal} ${formatMinor(total, currency)}`} onClick={onEdit}>
+          <span className="bud-lab">{b.totalName}</span>
+          <span className="bud-factv num">
+            {formatMinor(total, currency)}
+            <IonIcon icon={createOutline} aria-hidden="true" />
+          </span>
+        </button>
+        <div className="bud-fact">
+          <span className="bud-lab">{b.spentLabel}</span>
+          <span className="bud-factv num">{formatMinor(spent, currency)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Disc({ category }: { category: Category }) {
+  return (
+    <span className={`bud-ic tone-${categoryTone(category.icon)}`} aria-hidden="true">
+      <IonIcon icon={categoryIcon(category.icon)} />
+    </span>
+  );
+}
+
+function SetRow({
   category,
   spent,
   cap,
@@ -249,20 +265,17 @@ function CategoryRow({
   const over = spent > cap;
   return (
     <button type="button" className="bud-row" data-testid="budget-row" onClick={onEdit}>
-      <span className={`bud-ic tone-${categoryTone(category.icon)}`} aria-hidden="true">
-        <IonIcon icon={categoryIcon(category.icon)} />
-      </span>
+      <Disc category={category} />
       <span className="bud-main">
         <span className="bud-line">
           <b>{category.name}</b>
-          <span className={`num${over ? ' bud-over' : ''}`}>
-            {formatMinor(spent, currency)} <em>/ {formatMinor(cap, currency)}</em>
+          <span className="bud-sub num">{percent}%</span>
+          <span className={`bud-left num${over ? ' bud-over' : ''}`}>
+            {over ? t.budget.overBy(formatMinor(spent - cap, currency)) : t.budget.leftShort(formatMinor(cap - spent, currency))}
           </span>
         </span>
         <BudgetBar percent={percent} tick={tick} thin />
-        <span className={`bud-sub num${over ? ' bud-over' : ''}`}>
-          {over ? t.budget.overBy(formatMinor(spent - cap, currency)) : t.budget.canSpend(formatMinor(cap - spent, currency))}
-        </span>
+        <span className="bud-sub num">{t.budget.capAndSpent(formatMinor(cap, currency), formatMinor(spent, currency))}</span>
       </span>
     </button>
   );
