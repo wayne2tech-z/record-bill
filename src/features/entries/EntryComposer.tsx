@@ -9,7 +9,7 @@ import {
   IonToast,
 } from '@ionic/react';
 import { backspaceOutline, chevronDown, chevronForward, timeOutline } from 'ionicons/icons';
-import { useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useServices } from '../../app/services';
 import type { KeypadKey } from '../../domain/amountInput';
 import { currencyDigits, formatMinor } from '../../domain/money';
@@ -19,7 +19,7 @@ import { APP_TIME_ZONE, localDateKey } from '../../domain/time';
 import type { Account, Entry, EntryType } from '../../domain/types';
 import { RepoError } from '../../persistence/context';
 import { addEntry, updateEntry } from '../../persistence/entryRepository';
-import { capsuleHeight } from '../../shared/capsule';
+import { useFitSheetHeight } from './fitSheet';
 import { fitFigure } from '../../shared/fit';
 import { useAccounts, useAllEntries, useCategories } from '../../shared/data';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
@@ -127,11 +127,14 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
     [allEntries, effective.type, pickedCategory, effective.note, openedAt],
   );
   const noteInput = useRef<HTMLInputElement>(null);
+  const sheetBox = useRef<HTMLDivElement>(null);
+  const middleBox = useRef<HTMLDivElement>(null);
+  const metaRow = useRef<HTMLDivElement>(null);
+  useFitSheetHeight(sheetBox, middleBox, metaRow);
 
   const amount = draftAmount(effective, digits);
   const blocker = saveBlocker(effective, digits);
   const today = localDateKey(ctx.now(), APP_TIME_ZONE);
-  const capsuleClass = effective.type === 'income' ? 'in' : effective.type === 'transfer' ? 'move' : 'out';
 
   const press = (key: KeypadKey) => {
     dispatch({ kind: 'key', key });
@@ -154,12 +157,40 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
     }
   }
 
+  // On a computer: digits, the dot and Backspace type the amount, Enter saves (Esc is
+  // Ionic's own: it closes the sheet). Not while typing a note or with a picker open.
+  const onKey = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  const handleKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || picker !== null) return;
+    const target = e.target instanceof HTMLElement ? e.target : null;
+    if (target && (target.isContentEditable || target.closest('input, textarea, ion-datetime'))) return;
+    if (/^[0-9]$/.test(e.key)) press(e.key as KeypadKey);
+    else if (e.key === '.' || e.key === ',') press('.');
+    else if (e.key === 'Backspace') press('delete');
+    else if (e.key === 'Enter') void save();
+    else return;
+    e.preventDefault();
+  };
+  // The listener is added once; it calls whatever handleKey this render made.
+  useEffect(() => {
+    onKey.current = handleKey;
+  });
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => {
+      onKey.current(e);
+    };
+    document.addEventListener('keydown', listener);
+    return () => {
+      document.removeEventListener('keydown', listener);
+    };
+  }, []);
+
   const accountName = (id: string | null) => (id ? (accountById.get(id)?.name ?? '') : '');
   const accountType = (id: string | null): Account['type'] | undefined => (id ? accountById.get(id)?.type : undefined);
 
   return (
     <IonContent scrollY={false} className="cmp-content">
-      <div className="cmp">
+      <div className="cmp" ref={sheetBox}>
         <div className="cmp-head">
           <button type="button" className="cmp-cancel" onClick={onClose}>
             {t.common.cancel}
@@ -182,12 +213,6 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
         </div>
 
         <div className="cmp-amount" aria-live="polite">
-          <div
-            className={`cmp-amount-capsule ${capsuleClass}`}
-            // Empty: a small round dot, not a flat sliver that reads like an underscore.
-            style={{ height: amount > 0 ? Math.max(18, capsuleHeight(amount, digits)) : 18 }}
-            aria-hidden="true"
-          />
           <div className="cmp-amount-text">
             <div className="cmp-amount-label">{t.composer.amountLabel[effective.type]}</div>
             <div className="cmp-amount-line" data-testid="composer-amount" aria-label={formatMinor(amount, ledger.baseCurrency)}>
@@ -203,7 +228,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
           </div>
         </div>
 
-        <div className="cmp-middle">
+        <div className="cmp-middle" ref={middleBox}>
           {effective.type === 'transfer' ? (
             <div className="cmp-move">
               {(['account', 'toAccount'] as const).map((which) => {
@@ -277,7 +302,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
           )}
         </div>
 
-        <div className="cmp-meta">
+        <div className="cmp-meta" ref={metaRow}>
           {effective.type !== 'transfer' && accountsOn && (
             <button
               type="button"
@@ -364,6 +389,10 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
             );
           })}
         </div>
+        <p className="cmp-kbd" aria-hidden="true">
+          {t.composer.kbdLead}
+          <kbd>0</kbd>–<kbd>9</kbd> {t.composer.kbdAmount}，<kbd>Enter</kbd> {t.composer.save}，<kbd>Esc</kbd> {t.common.cancel}
+        </p>
       </div>
 
       <IonActionSheet

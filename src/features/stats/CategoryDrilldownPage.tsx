@@ -12,7 +12,7 @@ import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
 import { categoryIcon } from '../../shared/icons';
-import { Timeline } from '../entries/Timeline';
+import { EntryList } from '../entries/EntryList';
 import { useEntryActions } from '../entries/useEntryActions';
 import '../entries/entries.css';
 import '../settings/settings.css';
@@ -44,7 +44,7 @@ export function CategoryDrilldownPage() {
           </IonButtons>
         </IonToolbar>
       </IonHeader>
-      <IonContent>
+      <IonContent className="list-page">
         <header className="drill-top">
           <div className="drill-kind">
             <IonIcon icon={categoryIcon(category?.icon ?? 'other')} aria-hidden="true" />
@@ -59,7 +59,7 @@ export function CategoryDrilldownPage() {
             <span className="drill-count">{t.stats.drill.total(shown.length)}</span>
           </div>
         </header>
-        <Timeline
+        <EntryList
           days={groupByDay(shown, APP_TIME_ZONE)}
           today={localDateKey(ctx.now(), APP_TIME_ZONE)}
           currency={ledger.baseCurrency}

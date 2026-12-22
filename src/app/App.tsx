@@ -64,8 +64,10 @@ function AppRoutes() {
             <Route path="/settings/categories" element={<CategoriesPage />} />
             <Route path="/" element={<Navigate to="/entries" replace />} />
           </IonRouterOutlet>
-          {/* Toasts anchor above this (positionAnchor), so they never cover the tabs. */}
-          <IonTabBar slot="bottom" id="app-tab-bar">
+          {/* Toasts anchor above this (positionAnchor), so they never cover the tabs.
+              data-note: shown at its left on wide screens (theme.css); Ionic drops any child
+              that is not a tab button, so it cannot be an element. */}
+          <IonTabBar slot="bottom" id="app-tab-bar" data-note={t.tabs.localOnly}>
             <IonTabButton tab="entries" href="/entries">
               <TabIcon on={receipt} off={receiptOutline} />
               <IonLabel>{t.tabs.entries}</IonLabel>

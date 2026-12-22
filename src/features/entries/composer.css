@@ -3,15 +3,49 @@
 .cmp-modal {
   --background: var(--app-surface);
 }
-/* On a phone the card would reach almost to the status bar, leaving the extra height to
-   empty space. Cap it near what the content needs so the sheet starts lower and stays
-   in thumb reach; the cap grows with the text size, and short screens keep Ionic's height. */
-@media screen and (max-width: 767px) {
-  .cmp-modal {
-    --height: min(
-      calc(100% - max(30px, var(--ion-safe-area-top)) - 10px),
-      calc(544px + 140 * var(--u) + var(--ion-safe-area-bottom))
-    );
+/* On a tall phone the card would reach almost to the status bar with empty space inside.
+   --cmp-fit is what the content needs, measured when the sheet opens (fitSheet.ts), so the
+   card starts lower and stays in thumb reach. Ionic's own height stays the cap: short
+   screens and very large text keep the full card. Same inside the wide-screen column. */
+.cmp-modal.modal-card {
+  --height: min(calc(100% - max(30px, var(--ion-safe-area-top)) - 10px), var(--cmp-fit, 100%));
+}
+/* Tablet and computer sizes (Ionic's own breakpoint, where the card stops being a sheet):
+   a 440px dialog in the middle over a dimmed page. Ionic leaves the page undimmed here. */
+@media screen and (min-width: 768px) {
+  .cmp-modal.modal-card {
+    --width: 440px;
+    --height: min(calc(100% - 40px), var(--cmp-fit, 720px));
+    --border-radius: 18px;
+    --backdrop-opacity: 0.42;
+  }
+}
+
+/* Keyboard hint, only where there is a real keyboard and mouse. */
+.cmp-kbd {
+  display: none;
+  flex: none;
+  margin: 12px 0 2px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--app-muted);
+}
+.cmp-kbd kbd {
+  display: inline-block;
+  min-width: 20px;
+  margin: 0 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--app-rail);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: 11px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cmp-kbd {
+    display: block;
   }
 }
 
@@ -59,7 +93,7 @@
   font-size: calc(15 * var(--u));
 }
 
-/* ---- amount: capsule preview + RM + big number ---- */
+/* ---- amount: RM + big number ---- */
 .cmp-amount {
   display: flex;
   align-items: flex-end;
@@ -67,23 +101,6 @@
   min-height: 104px;
   padding: 0 4px 10px;
   flex: none;
-}
-.cmp-amount-capsule {
-  width: 18px;
-  border-radius: 9px;
-  flex: none;
-  transition:
-    height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 0.2s;
-}
-.cmp-amount-capsule.out {
-  background: var(--app-orange);
-}
-.cmp-amount-capsule.in {
-  background: var(--app-mint);
-}
-.cmp-amount-capsule.move {
-  border: 2px solid var(--app-muted);
 }
 .cmp-amount-text {
   min-width: 0;

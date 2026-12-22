@@ -18,13 +18,13 @@ test('groups the month by day, newest first, with day subtotals', async ({ page 
     ],
   });
 
-  const days = page.locator('.tl-day');
+  const days = page.locator('.el-day');
   await expect(days).toHaveCount(2);
-  await expect(days.nth(0).locator('.tl-dayt')).toContainText('今天');
+  await expect(days.nth(0).locator('.el-dayt')).toContainText('今天');
   await expect(days.nth(0).getByTestId('day-total')).toContainText('RM\u00a027.50');
   await expect(days.nth(0).getByTestId('entry-row').nth(0)).toContainText('午餐 椰浆饭');
   await expect(days.nth(0).getByTestId('entry-row').nth(1)).toContainText('Grab 上班');
-  await expect(days.nth(1).locator('.tl-dayt')).toContainText('昨天');
+  await expect(days.nth(1).locator('.el-dayt')).toContainText('昨天');
   await expect(days.nth(1).getByTestId('day-total')).toContainText('+RM\u00a06,500.00');
   await expect(days.nth(1).getByTestId('day-total')).toContainText('RM\u00a0126.40');
   // 16:05 groceries is newer than the 09:00 salary.
@@ -32,17 +32,21 @@ test('groups the month by day, newest first, with day subtotals', async ({ page 
   await expect(days.nth(1).getByTestId('entry-amount').nth(1)).toHaveText('+RM\u00a06,500.00');
 });
 
-test('capsules grow with the amount', async ({ page }) => {
+test('each row shows a round category icon, the time, category and account', async ({ page }) => {
   await seed(page, {
     entries: [
-      { amountMinor: 650, occurredAt: at(today, '09:00'), note: '小' },
-      { amountMinor: 150000, occurredAt: at(today, '10:00'), note: '大' },
+      { amountMinor: 1800, categoryId: SEED.transport, occurredAt: at(today, '08:40'), note: 'Grab 上班' },
+      { amountMinor: 650, occurredAt: at(today, '09:10') },
     ],
   });
-  const small = await rows(page).filter({ hasText: '小' }).locator('.tl-cap').boundingBox();
-  const big = await rows(page).filter({ hasText: '大' }).locator('.tl-cap').boundingBox();
-  if (!small || !big) throw new Error('capsules not rendered');
-  expect(big.height).toBeGreaterThan(small.height * 3);
+  const grab = rows(page).filter({ hasText: 'Grab 上班' });
+  await expect(grab.locator('.el-ic.tone-blue')).toHaveCount(1);
+  await expect(grab.locator('.el-sub')).toHaveText(/^08:40 · 交通 · /);
+  // Without a note the title is the category, so the line below does not repeat it.
+  const plain = rows(page).filter({ hasText: '09:10' });
+  await expect(plain.locator('.el-title')).toHaveText('餐饮');
+  await expect(plain.locator('.el-sub')).not.toContainText('餐饮');
+  await expect(page.locator('.tl-cap')).toHaveCount(0);
 });
 
 test('swipe to delete, then undo brings it back', async ({ page }) => {

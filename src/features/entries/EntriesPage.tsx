@@ -1,22 +1,24 @@
 import { IonContent, IonIcon, IonPage, IonSearchbar } from '@ionic/react';
-import { add, chevronBack, chevronForward, funnelOutline, receiptOutline, searchOutline } from 'ionicons/icons';
+import { add, chevronBack, chevronForward, closeOutline, funnelOutline, receiptOutline, searchOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useServices } from '../../app/services';
 import { filterEntries, isFilterEmpty, type EntryFilter } from '../../domain/filter';
 import { currencyDigits, formatMinor, formatMinorParts, sumMinor } from '../../domain/money';
 import { indexById } from '../../domain/names';
-import { entriesInMonth, groupByDay, monthTotals } from '../../domain/stats';
-import { APP_TIME_ZONE, daysInMonth, localDateKey, localMonthKey, monthStartIso, shiftMonth, type MonthKey } from '../../domain/time';
-import type { Entry } from '../../domain/types';
+import { entriesInMonth, groupByDay, monthTotals, type DayGroup } from '../../domain/stats';
+import { APP_TIME_ZONE, daysInMonth, localDateKey, localMonthKey, monthStartIso, shiftMonth, type DateKey, type MonthKey } from '../../domain/time';
+import type { Category, Entry, UUID } from '../../domain/types';
 import { useAccounts, useCategories, useHasLiveEntries, useLedgerEntriesSince } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
-import { monthLabel } from '../../shared/format';
+import { dateLabel, monthLabel, weekdayLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
+import { useWide } from '../../shared/useWide';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { BackupReminder, BrowserBanner } from './Banners';
 import { FilterSheet } from './FilterSheet';
-import { Timeline } from './Timeline';
+import { EntryList } from './EntryList';
+import { MonthCalendar } from './MonthCalendar';
 import { useEntryActions } from './useEntryActions';
 import './entries.css';
 
@@ -28,11 +30,13 @@ function activeFilterCount(filter: EntryFilter): number {
   );
 }
 
+
 export function EntriesPage() {
   const { ctx, personalLedger: ledger } = useServices();
   const categories = useCategories(ctx, ledger.id);
   const accounts = useAccounts(ctx, ledger.id);
   const accountsOn = useAccountsEnabled();
+  const wide = useWide();
   // State, not a ref: the card modal needs the page element as a render-time prop.
   const [page, setPage] = useState<HTMLElement | null>(null);
 
@@ -43,6 +47,8 @@ export function EntriesPage() {
   const [filter, setFilter] = useState<EntryFilter>({});
   const [filterOpen, setFilterOpen] = useState(false);
   const [freshId, setFreshId] = useState<string | null>(null);
+  // Wide screens: a day picked in the month calendar narrows the list to that day.
+  const [pickedDay, setPickedDay] = useState<DateKey | null>(null);
 
   const currency = ledger.baseCurrency;
   const digits = currencyDigits(currency);
@@ -65,13 +71,22 @@ export function EntriesPage() {
     ? ready ? filterEntries(all, filter) : []
     : entriesInMonth(all, shownMonth, APP_TIME_ZONE);
   const days = groupByDay(shown, APP_TIME_ZONE);
+  const day = wide && !searching && pickedDay?.startsWith(shownMonth) ? pickedDay : null;
+  const listDays = day ? days.filter((d) => d.date === day) : days;
   const categoryById = indexById(categories ?? []);
   const accountById = indexById(accounts ?? []);
   const filterCount = activeFilterCount(filter);
+  const monthNo = Number(shownMonth.slice(5, 7));
+
+  const changeMonth = (delta: number) => {
+    setMonth((m) => shiftMonth(m, delta));
+    setPickedDay(null);
+  };
 
   const actions = useEntryActions({
     page,
-    toastAnchor: 'bill-add',
+    // Wide screens have no floating pill; the toast sits above the tab bar.
+    toastAnchor: wide ? undefined : 'bill-add',
     onSaved: (saved, isNew) => {
       // 「刚记下」 marks new entries only; an edit is not a new record.
       if (isNew) setFreshId(saved.id);
@@ -79,147 +94,233 @@ export function EntriesPage() {
       if (!searching) setMonth(localMonthKey(saved.occurredAt, APP_TIME_ZONE));
     },
   });
+
+  const searchbar = (
+    <IonSearchbar
+      className="bill-search"
+      placeholder={accountsOn ? t.entries.searchPlaceholder : t.entries.searchPlaceholderNoAccounts}
+      value={filter.query ?? ''}
+      // No debounce: filtering is instant, and a delayed input event would re-apply
+      // the query after 取消 cleared it.
+      debounce={0}
+      // On a wide screen the field is always there, so there is nothing to cancel.
+      showCancelButton={wide ? 'never' : 'always'}
+      cancelButtonText={t.common.cancel}
+      autocapitalize="off"
+      onIonInput={(e) => {
+        const query = e.detail.value ?? '';
+        setFilter((f) => ({ ...f, query }));
+      }}
+      onIonCancel={() => {
+        setSearchOpen(false);
+        setFilter((f) => ({ ...f, query: '' }));
+      }}
+    />
+  );
+
+  const monthNav = searching ? (
+    // Search and filters look through every month, so the month switcher would mislead.
+    <h1 className="bill-month bill-month-all" data-testid="month-label">
+      {t.entries.allMonths}
+    </h1>
+  ) : (
+    <div className="bill-monthnav">
+      <button
+        type="button"
+        className="bill-iconbtn"
+        aria-label={t.entries.prevMonth}
+        onClick={() => {
+          changeMonth(-1);
+        }}
+      >
+        <IonIcon icon={chevronBack} aria-hidden="true" />
+      </button>
+      <h1 className="bill-month" data-testid="month-label">
+        {monthLabel(shownMonth)}
+      </h1>
+      <button
+        type="button"
+        className="bill-iconbtn"
+        aria-label={t.entries.nextMonth}
+        disabled={month >= currentMonth}
+        onClick={() => {
+          changeMonth(1);
+        }}
+      >
+        <IonIcon icon={chevronForward} aria-hidden="true" />
+      </button>
+    </div>
+  );
+
+  const filterButton = (
+    <button
+      type="button"
+      className={`bill-iconbtn${filterCount ? ' on' : ''}`}
+      aria-label={filterCount ? t.entries.filterOn(filterCount) : t.entries.filter}
+      onClick={() => {
+        setFilterOpen(true);
+      }}
+    >
+      <IonIcon icon={funnelOutline} aria-hidden="true" />
+      {filterCount > 0 && <span className="bill-badge num">{filterCount}</span>}
+    </button>
+  );
+
+  const searchSummary = (
+    <SearchSummary
+      shown={shown}
+      currency={currency}
+      onClear={() => {
+        setFilter({});
+        setSearchOpen(false);
+      }}
+    />
+  );
+
+  const banners = !searching && (
+    <>
+      <BrowserBanner />
+      <BackupReminder hasEntries={hasEntries} />
+    </>
+  );
+
+  const list =
+    listDays.length > 0 ? (
+      <EntryList
+        days={listDays}
+        today={today}
+        currency={currency}
+        accounts={accountById}
+        categories={categoryById}
+        freshId={freshId}
+        showAccounts={accountsOn}
+        onEdit={actions.openEdit}
+        onDelete={actions.remove}
+      />
+    ) : (
+      ready &&
+      (searching ? (
+        <EmptyState icon={searchOutline} title={t.entries.noResultsTitle} message={t.entries.noResultsMessage} />
+      ) : day ? (
+        <EmptyState icon={receiptOutline} title={t.entries.emptyDay} message={t.entries.emptyDayMessage} />
+      ) : shownMonth === currentMonth ? (
+        <EmptyState icon={receiptOutline} title={t.entries.emptyTitle} message={t.entries.emptyMessage} />
+      ) : (
+        <EmptyState icon={receiptOutline} title={t.entries.emptyPastTitle(monthNo)} message={t.entries.emptyPastMessage} />
+      ))
+    );
+
   return (
     <IonPage ref={setPage}>
-      <IonContent fullscreen>
-        <header className="bill-top">
-          <div className="bill-topbar">
-            {searchOpen ? (
-              <IonSearchbar
-                className="bill-search"
-                placeholder={accountsOn ? t.entries.searchPlaceholder : t.entries.searchPlaceholderNoAccounts}
-                value={filter.query ?? ''}
-                // No debounce: filtering is instant, and a delayed input event would re-apply
-                // the query after 取消 cleared it.
-                debounce={0}
-                showCancelButton="always"
-                cancelButtonText={t.common.cancel}
-                autocapitalize="off"
-                onIonInput={(e) => {
-                  const query = e.detail.value ?? '';
-                  setFilter((f) => ({ ...f, query }));
-                }}
-                onIonCancel={() => {
-                  setSearchOpen(false);
-                  setFilter((f) => ({ ...f, query: '' }));
-                }}
-              />
-            ) : searching ? (
-              // Search and filters look through every month, so the month switcher would mislead.
-              <h1 className="bill-month bill-month-all" data-testid="month-label">
-                {t.entries.allMonths}
-              </h1>
-            ) : (
-              <div className="bill-monthnav">
+      <IonContent fullscreen className={wide ? 'desk-content' : 'list-page'}>
+        {wide ? (
+          <div className="desk">
+            <header className="desk-top">
+              <div className="desk-brand">
+                <span className="desk-mark" aria-hidden="true" />
+                {t.appName}
+              </div>
+              {monthNav}
+              <div className="desk-tools">
+                {searchbar}
+                {filterButton}
                 <button
                   type="button"
-                  className="bill-iconbtn"
-                  aria-label={t.entries.prevMonth}
+                  className="desk-add"
                   onClick={() => {
-                    setMonth((m) => shiftMonth(m, -1));
+                    actions.openNew();
                   }}
                 >
-                  <IonIcon icon={chevronBack} aria-hidden="true" />
-                </button>
-                <h1 className="bill-month" data-testid="month-label">
-                  {monthLabel(shownMonth)}
-                </h1>
-                <button
-                  type="button"
-                  className="bill-iconbtn"
-                  aria-label={t.entries.nextMonth}
-                  disabled={month >= currentMonth}
-                  onClick={() => {
-                    setMonth((m) => shiftMonth(m, 1));
-                  }}
-                >
-                  <IonIcon icon={chevronForward} aria-hidden="true" />
+                  <IonIcon icon={add} aria-hidden="true" />
+                  {t.entries.add}
                 </button>
               </div>
+            </header>
+            {banners}
+            {searching ? (
+              <div className="desk-results">{searchSummary}</div>
+            ) : (
+              <MonthCards entries={all} month={shownMonth} today={today} currency={currency} categories={categoryById} />
             )}
-            <div className="bill-tools">
-              {!searchOpen && (
-                <button
-                  type="button"
-                  className="bill-iconbtn"
-                  aria-label={t.entries.search}
-                  onClick={() => {
-                    setSearchOpen(true);
-                  }}
-                >
-                  <IonIcon icon={searchOutline} aria-hidden="true" />
-                </button>
+            <div className={`desk-grid${searching ? ' solo' : ''}`}>
+              <section className="desk-list">
+                <div className="desk-lhead">
+                  {day ? (
+                    <>
+                      <button
+                        type="button"
+                        className="desk-daychip"
+                        aria-label={`${dateLabel(day, today)} ${weekdayLabel(day)}，${t.entries.backToMonth}`}
+                        onClick={() => {
+                          setPickedDay(null);
+                        }}
+                      >
+                        {`${dateLabel(day, today)} ${weekdayLabel(day)}`}
+                        <IonIcon icon={closeOutline} aria-hidden="true" />
+                      </button>
+                      <DaySummary day={listDays[0]} currency={currency} />
+                    </>
+                  ) : (
+                    <>
+                      <h2>{searching ? t.entries.allMonths : t.entries.monthBills(shownMonth === currentMonth ? null : monthNo)}</h2>
+                      <span className="desk-lright">{t.entries.newestFirst}</span>
+                    </>
+                  )}
+                </div>
+                {list}
+              </section>
+              {!searching && (
+                <MonthCalendar
+                  month={shownMonth}
+                  today={today}
+                  days={days}
+                  currency={currency}
+                  selected={day}
+                  onSelect={setPickedDay}
+                />
               )}
-              <button
-                type="button"
-                className={`bill-iconbtn${filterCount ? ' on' : ''}`}
-                aria-label={filterCount ? t.entries.filterOn(filterCount) : t.entries.filter}
-                onClick={() => {
-                  setFilterOpen(true);
-                }}
-              >
-                <IonIcon icon={funnelOutline} aria-hidden="true" />
-                {filterCount > 0 && <span className="bill-badge num">{filterCount}</span>}
-              </button>
             </div>
           </div>
-
-          {searching ? (
-            <SearchSummary shown={shown} currency={currency} onClear={() => {
-              setFilter({});
-              setSearchOpen(false);
-            }} />
-          ) : (
-            <MonthSummary entries={all} month={shownMonth} today={today} currency={currency} />
-          )}
-        </header>
-
-        {!searching && (
+        ) : (
           <>
-            <BrowserBanner />
-            <BackupReminder hasEntries={hasEntries} />
+            <header className="bill-top">
+              <div className="bill-topbar">
+                {searchOpen ? searchbar : monthNav}
+                <div className="bill-tools">
+                  {!searchOpen && (
+                    <button
+                      type="button"
+                      className="bill-iconbtn"
+                      aria-label={t.entries.search}
+                      onClick={() => {
+                        setSearchOpen(true);
+                      }}
+                    >
+                      <IonIcon icon={searchOutline} aria-hidden="true" />
+                    </button>
+                  )}
+                  {filterButton}
+                </div>
+              </div>
+
+              {searching ? searchSummary : <MonthSummary entries={all} month={shownMonth} today={today} currency={currency} />}
+            </header>
+            {banners}
+            {list}
+            <button
+              type="button"
+              slot="fixed"
+              id="bill-add"
+              className="bill-add"
+              onClick={() => {
+                actions.openNew();
+              }}
+            >
+              <IonIcon icon={add} aria-hidden="true" />
+              {t.entries.add}
+            </button>
           </>
         )}
-
-        {days.length > 0 && (
-          <Timeline
-            days={days}
-            today={today}
-            currency={currency}
-            accounts={accountById}
-            categories={categoryById}
-            freshId={freshId}
-            showAccounts={accountsOn}
-            onEdit={actions.openEdit}
-            onDelete={actions.remove}
-          />
-        )}
-        {ready && days.length === 0 && (
-          searching ? (
-            <EmptyState icon={searchOutline} title={t.entries.noResultsTitle} message={t.entries.noResultsMessage} />
-          ) : shownMonth === currentMonth ? (
-            <EmptyState icon={receiptOutline} title={t.entries.emptyTitle} message={t.entries.emptyMessage} />
-          ) : (
-            <EmptyState
-              icon={receiptOutline}
-              title={t.entries.emptyPastTitle(Number(shownMonth.slice(5, 7)))}
-              message={t.entries.emptyPastMessage}
-            />
-          )
-        )}
-
-        <button
-          type="button"
-          slot="fixed"
-          id="bill-add"
-          className="bill-add"
-          onClick={() => {
-            actions.openNew();
-          }}
-        >
-          <IonIcon icon={add} aria-hidden="true" />
-          {t.entries.add}
-        </button>
       </IonContent>
 
       {actions.elements}
@@ -235,22 +336,50 @@ export function EntriesPage() {
           setFilterOpen(false);
         }}
       />
-
     </IonPage>
   );
 }
 
-function MonthSummary({ entries, month, today, currency }: { entries: Entry[]; month: MonthKey; today: string; currency: string }) {
+function DaySummary({ day, currency }: { day: DayGroup | undefined; currency: string }) {
+  return (
+    <span className="desk-lright num">{t.entries.daySummary(day?.entries.length ?? 0, formatMinor(day?.expense ?? 0, currency))}</span>
+  );
+}
+
+/** Spending against last month: shared by the phone summary and the wide-screen card. */
+function spendingFacts(entries: Entry[], month: MonthKey, today: string) {
   const lastMonth = shiftMonth(month, -1);
   const totals = monthTotals(entries, month, APP_TIME_ZONE);
   const lastTotals = monthTotals(entries, lastMonth, APP_TIME_ZONE);
-  const big = formatMinorParts(totals.expense, currency);
   const isCurrent = today.startsWith(month);
   const monthDays = daysInMonth(month);
   const dayOfMonth = isCurrent ? Number(today.slice(8, 10)) : monthDays;
-  const lastMonthNumber = Number(lastMonth.slice(5, 7));
   const hasReference = lastTotals.expense > 0;
-  const spentPercent = hasReference ? Math.round((totals.expense * 100) / lastTotals.expense) : 0;
+  return {
+    totals,
+    lastTotals,
+    isCurrent,
+    monthDays,
+    dayOfMonth,
+    lastMonthNumber: Number(lastMonth.slice(5, 7)),
+    hasReference,
+    spentPercent: hasReference ? Math.round((totals.expense * 100) / lastTotals.expense) : 0,
+  };
+}
+
+function Progress({ facts }: { facts: ReturnType<typeof spendingFacts> }) {
+  return (
+    <div className="bill-prog" aria-hidden="true">
+      {facts.hasReference && <div className="bill-prog-fill" style={{ width: `${String(Math.min(100, facts.spentPercent))}%` }} />}
+      {facts.isCurrent && <div className="bill-prog-tick" style={{ left: `${String((facts.dayOfMonth / facts.monthDays) * 100)}%` }} />}
+    </div>
+  );
+}
+
+function MonthSummary({ entries, month, today, currency }: { entries: Entry[]; month: MonthKey; today: string; currency: string }) {
+  const facts = spendingFacts(entries, month, today);
+  const { totals, lastTotals, isCurrent, hasReference, lastMonthNumber } = facts;
+  const big = formatMinorParts(totals.expense, currency);
 
   return (
     <>
@@ -271,16 +400,13 @@ function MonthSummary({ entries, month, today, currency }: { entries: Entry[]; m
           )}
         </span>
       </div>
-      <div className="bill-prog" aria-hidden="true">
-        {hasReference && <div className="bill-prog-fill" style={{ width: `${String(Math.min(100, spentPercent))}%` }} />}
-        {isCurrent && <div className="bill-prog-tick" style={{ left: `${String((dayOfMonth / monthDays) * 100)}%` }} />}
-      </div>
+      <Progress facts={facts} />
       <div className="bill-proglab">
-        <span>{hasReference ? t.entries.spentShare(spentPercent, lastMonthNumber) : ''}</span>
+        <span>{hasReference ? t.entries.spentShare(facts.spentPercent, lastMonthNumber) : ''}</span>
         {isCurrent && (
           <span>
             <i className="bill-tickglyph" aria-hidden="true" />
-            {t.entries.daysElapsed(dayOfMonth, monthDays)}
+            {t.entries.daysElapsed(facts.dayOfMonth, facts.monthDays)}
           </span>
         )}
       </div>
@@ -295,6 +421,73 @@ function MonthSummary({ entries, month, today, currency }: { entries: Entry[]; m
         </div>
       </div>
     </>
+  );
+}
+
+/** Wide screens: the same facts as MonthSummary, as three cards in a row. */
+function MonthCards({
+  entries,
+  month,
+  today,
+  currency,
+  categories,
+}: {
+  entries: Entry[];
+  month: MonthKey;
+  today: string;
+  currency: string;
+  categories: ReadonlyMap<UUID, Category>;
+}) {
+  const facts = spendingFacts(entries, month, today);
+  const { totals, lastTotals, isCurrent, hasReference, lastMonthNumber } = facts;
+  const spent = formatMinorParts(totals.expense, currency);
+  const earned = formatMinorParts(totals.income, currency, { sign: 'always' });
+  const net = formatMinorParts(totals.net, currency);
+
+  // 「工资、利息 2 笔」: the income categories by size, at most two names.
+  const income = entriesInMonth(entries, month, APP_TIME_ZONE).filter((e) => e.type === 'income');
+  const byCategory = new Map<string, number>();
+  for (const e of income) {
+    const name = (e.categoryId ? categories.get(e.categoryId)?.name : undefined) ?? '';
+    if (name) byCategory.set(name, (byCategory.get(name) ?? 0) + e.amountMinor);
+  }
+  const names = [...byCategory.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([name]) => name);
+
+  return (
+    <div className="desk-cards">
+      <div className="desk-card wide" data-testid="month-spent" aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}>
+        <div className="bill-lab">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
+        <div className="desk-v">
+          <span className="desk-rm">{spent.symbol}</span>
+          <span className="desk-n num">{spent.number}</span>
+        </div>
+        <Progress facts={facts} />
+        <div className="bill-proglab">
+          <span className="num">
+            {hasReference
+              ? t.entries.spentShareOf(lastMonthNumber, formatMinor(lastTotals.expense, currency), facts.spentPercent)
+              : t.entries.noLastMonth}
+          </span>
+          {isCurrent && <span>{t.entries.daysElapsed(facts.dayOfMonth, facts.monthDays)}</span>}
+        </div>
+      </div>
+      <div className="desk-card">
+        <div className="bill-lab">{t.entries.income}</div>
+        <div className="desk-v mint">
+          <span className="desk-rm">{`${earned.sign}${earned.symbol}`}</span>
+          <span className="desk-n num">{earned.number}</span>
+        </div>
+        <div className="desk-sub">{income.length > 0 ? t.entries.incomeSub(names, income.length) : t.entries.noIncome}</div>
+      </div>
+      <div className="desk-card">
+        <div className="bill-lab">{t.entries.net}</div>
+        <div className="desk-v">
+          <span className="desk-rm">{`${net.sign}${net.symbol}`}</span>
+          <span className="desk-n num">{net.number}</span>
+        </div>
+        <div className="desk-sub">{t.entries.netSub}</div>
+      </div>
+    </div>
   );
 }
 

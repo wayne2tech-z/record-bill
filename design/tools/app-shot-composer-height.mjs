@@ -11,6 +11,7 @@ mkdirSync(outDir, { recursive: true });
 
 for (const [name, height, top, bottom, size] of [
   ['home', 852, 59, 34, 17],
+  ['home-14pt', 852, 59, 34, 14],
   ['home-33pt', 852, 59, 34, 33],
   ['safari', 659, 0, 0, 17],
   ['se', 667, 20, 0, 17],

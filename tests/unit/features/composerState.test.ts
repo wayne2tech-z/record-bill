@@ -10,7 +10,6 @@ import {
   type ComposerAction,
   type ComposerDraft,
 } from '../../../src/features/entries/composerState';
-import { capsuleHeight } from '../../../src/shared/capsule';
 import { dateLabel, monthLabel, relativeDayLabel, weekdayLabel, whenLabel } from '../../../src/shared/format';
 import { ACCOUNTS, CASH, categoryId, CREDIT, DEBIT, DECEMBER, LEDGER, TNG } from '../domain/fixtures';
 
@@ -126,7 +125,7 @@ describe('editing', () => {
   });
 });
 
-describe('labels and capsule', () => {
+describe('labels', () => {
   it('formats days relative to today', () => {
     expect(relativeDayLabel('2026-12-21', '2026-12-21')).toBe('今天');
     expect(relativeDayLabel('2026-12-20', '2026-12-21')).toBe('昨天');
@@ -136,14 +135,5 @@ describe('labels and capsule', () => {
     expect(whenLabel('2026-12-21', '12:40', '2026-12-21')).toBe('今天 12:40');
     expect(weekdayLabel('2026-12-21')).toBe('周一');
     expect(monthLabel('2026-12')).toBe('2026年12月');
-  });
-
-  it('sizes capsules by the log of the amount, clamped', () => {
-    expect(capsuleHeight(650)).toBe(30); // RM 6.50
-    expect(capsuleHeight(1800)).toBe(44); // RM 18.00
-    expect(capsuleHeight(12900)).toBe(69); // RM 129.00
-    expect(capsuleHeight(150000)).toBe(101); // RM 1,500
-    expect(capsuleHeight(1)).toBe(6); // tiny amounts never vanish
-    expect(capsuleHeight(10 ** 12)).toBe(120);
   });
 });

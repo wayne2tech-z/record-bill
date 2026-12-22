@@ -1,7 +1,8 @@
 /*
  * Design direction 3 「钱有形状」 (design/direction-approved.md).
- * Colour answers two questions only: orange = money spent, mint = money in.
- * Everything else is navy and its tints.
+ * Money colours: orange = money spent, mint = money in. Everything else is navy and its
+ * tints, except the pale round category icons in bill lists (layout C, .tone-* below),
+ * which only help tell rows apart; amounts never take a category colour.
  */
 
 /* Numbers and Latin text: Archivo (latin subset, variable weight + width), bundled for offline use. */
@@ -39,6 +40,8 @@
   --app-inv-text: #ffffff;
   --app-scrim: rgba(8, 14, 26, 0.42);
   --app-min-target: 44px;
+  /* Day header band in bill lists. */
+  --app-band: #f5f7fa;
 
   --app-font: 'Archivo', -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
 }
@@ -62,6 +65,7 @@
     --app-inv-bg: #eceff5;
     --app-inv-text: #0e1626;
     --app-scrim: rgba(0, 0, 0, 0.55);
+    --app-band: #121c2e;
   }
 }
 
@@ -113,6 +117,64 @@ body {
   font-synthesis: none;
   line-break: strict;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Wide screens (a computer, a landscape iPad). Keep the width in step with useWide.ts.
+   The tabs stay at the bottom as on the phone, gathered in the middle; pages other than
+   账单 keep a reading width in the middle instead of stretching across the window. */
+@media (min-width: 1024px) {
+  ion-tab-bar {
+    position: relative;
+    justify-content: center;
+    gap: 8px;
+    height: 64px;
+    --background: var(--app-surface);
+  }
+  ion-tab-button {
+    flex: 0 0 104px;
+    max-width: 104px;
+    border-radius: 10px;
+  }
+  ion-tab-bar::before {
+    content: attr(data-note);
+    position: absolute;
+    left: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--app-muted);
+  }
+  ion-router-outlet > .ion-page > ion-content:not(.desk-content),
+  ion-router-outlet > .ion-page > ion-header ion-toolbar {
+    --padding-start: max(0px, calc((100% - 720px) / 2));
+    --padding-end: max(0px, calc((100% - 720px) / 2));
+  }
+}
+
+/* Round category icons in bill lists (icons.ts categoryTone). Pale disc, strong glyph. */
+.tone-orange { --tone-bg: #fff0e3; --tone-fg: #c95a0c; }
+.tone-green { --tone-bg: #e5f6ee; --tone-fg: #1f8a58; }
+.tone-blue { --tone-bg: #e7f0ff; --tone-fg: #2f6fd6; }
+.tone-pink { --tone-bg: #ffecf2; --tone-fg: #c93a67; }
+.tone-slate { --tone-bg: #edf0f5; --tone-fg: #46577a; }
+.tone-amber { --tone-bg: #fff4d6; --tone-fg: #9a6e00; }
+.tone-purple { --tone-bg: #f2ebff; --tone-fg: #7348d1; }
+.tone-red { --tone-bg: #ffeceb; --tone-fg: #c8413a; }
+.tone-indigo { --tone-bg: #ebedff; --tone-fg: #4b55c9; }
+.tone-teal { --tone-bg: #e1f4f6; --tone-fg: #127a88; }
+.tone-mint { --tone-bg: #e2f6ee; --tone-fg: #0c7a52; }
+@media (prefers-color-scheme: dark) {
+  .tone-orange { --tone-bg: #3b2817; --tone-fg: #ffad66; }
+  .tone-green { --tone-bg: #173426; --tone-fg: #6fd8a2; }
+  .tone-blue { --tone-bg: #1a2c4d; --tone-fg: #82adff; }
+  .tone-pink { --tone-bg: #3b1d2a; --tone-fg: #ff8fb3; }
+  .tone-slate { --tone-bg: #24324a; --tone-fg: #b2bed3; }
+  .tone-amber { --tone-bg: #3a3014; --tone-fg: #f2c54d; }
+  .tone-purple { --tone-bg: #2c2148; --tone-fg: #b99bff; }
+  .tone-red { --tone-bg: #3d1e1e; --tone-fg: #ff8f87; }
+  .tone-indigo { --tone-bg: #22264d; --tone-fg: #9ea6ff; }
+  .tone-teal { --tone-bg: #133338; --tone-fg: #6fd3e0; }
+  .tone-mint { --tone-bg: #133429; --tone-fg: #6fe0b2; }
 }
 
 /* Visually hidden but read by VoiceOver (chart data tables). */

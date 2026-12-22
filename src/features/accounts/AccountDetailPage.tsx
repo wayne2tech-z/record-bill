@@ -24,7 +24,7 @@ import { EmptyState } from '../../shared/EmptyState';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
 import { accountIcon } from '../../shared/icons';
-import { Timeline } from '../entries/Timeline';
+import { EntryList } from '../entries/EntryList';
 import { useEntryActions } from '../entries/useEntryActions';
 import { AccountEditor } from './AccountEditor';
 import '../entries/entries.css';
@@ -68,7 +68,7 @@ export function AccountDetailPage() {
   return (
     <IonPage ref={setPage}>
       <DetailHeader />
-      <IonContent>
+      <IonContent className="list-page">
         {account && (
           <>
             <header className="accd-top">
@@ -126,7 +126,7 @@ export function AccountDetailPage() {
             </header>
 
             {days.length > 0 ? (
-              <Timeline
+              <EntryList
                 days={days}
                 today={today}
                 currency={currency}

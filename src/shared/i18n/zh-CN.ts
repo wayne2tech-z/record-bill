@@ -13,6 +13,7 @@ export const zhCN = {
     stats: '统计',
     accounts: '账户',
     settings: '设置',
+    localOnly: '数据只存在这台设备上',
   },
   entries: {
     spentThisMonth: '本月已花',
@@ -53,6 +54,21 @@ export const zhCN = {
     noResultsMessage: '换个关键词，或者放宽筛选条件。',
     clearFilters: '清除筛选',
     allMonths: '全部账单',
+    // Wide screens (a computer): cards, list and month calendar side by side.
+    spentShareOf: (month: number, total: string, percent: number) => `花了 ${String(month)} 月全月（${total}）的 ${String(percent)}%`,
+    incomeSub: (names: readonly string[], n: number) => `${names.join('、')} ${String(n)} 笔`,
+    noIncome: '还没有收入',
+    netSub: '收入减支出',
+    monthBills: (month: number | null) => (month === null ? '本月账单' : `${String(month)} 月账单`),
+    newestFirst: '按时间，新的在上',
+    daySummary: (n: number, spent: string) => `${String(n)} 笔，支出 ${spent}`,
+    backToMonth: '回到全月',
+    emptyDay: '这天没有记账',
+    emptyDayMessage: '点右边月历里的另一天，或者点上面的 ✕ 回到全月。',
+    calTitle: (month: number) => `${String(month)}月 每天花了多少`,
+    calHint: '点一天，只看那天',
+    calLegend: '橙色条越长，那天花得越多',
+    calDays: (month: number | null, n: number) => `${month === null ? '本月' : `${String(month)} 月`} ${String(n)} 天有支出`,
   },
   filter: {
     title: '筛选',
@@ -90,6 +106,8 @@ export const zhCN = {
     pickTime: '什么时候',
     keyDelete: '删除',
     keyDot: '小数点',
+    kbdLead: '也可以用键盘：',
+    kbdAmount: '输入金额',
     saveFailed: '没记上',
     problems: {
       'account-archived': '这个账户已经归档了，换一个账户。',

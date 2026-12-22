@@ -87,3 +87,46 @@ const ACCOUNT_ICONS: Readonly<Record<AccountType, string>> = {
 export function accountIcon(type: AccountType | undefined): string {
   return type ? ACCOUNT_ICONS[type] : walletOutline;
 }
+
+/**
+ * Colour family for a category's round icon in lists (theme.css .tone-*). Like icons,
+ * keyed by Category.icon; unknown keys fall back to slate. Amounts keep the money
+ * colours (orange spent, mint in); the tone only helps tell rows apart at a glance.
+ */
+export type CategoryTone = 'orange' | 'green' | 'blue' | 'pink' | 'slate' | 'amber' | 'purple' | 'red' | 'indigo' | 'teal' | 'mint';
+
+const CATEGORY_TONES: Readonly<Record<string, CategoryTone>> = {
+  dining: 'orange',
+  coffee: 'orange',
+  drinks: 'orange',
+  groceries: 'green',
+  transport: 'blue',
+  bus: 'blue',
+  travel: 'blue',
+  shopping: 'pink',
+  clothing: 'pink',
+  beauty: 'pink',
+  housing: 'slate',
+  family: 'slate',
+  insurance: 'slate',
+  other: 'slate',
+  utilities: 'amber',
+  repair: 'amber',
+  pets: 'amber',
+  entertainment: 'purple',
+  games: 'purple',
+  medical: 'red',
+  health: 'red',
+  fitness: 'red',
+  education: 'indigo',
+  books: 'indigo',
+  telecom: 'teal',
+  phone: 'teal',
+  salary: 'mint',
+  bonus: 'mint',
+  investment: 'mint',
+};
+
+export function categoryTone(key: string): CategoryTone {
+  return CATEGORY_TONES[key] ?? 'slate';
+}
