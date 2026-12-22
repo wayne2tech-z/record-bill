@@ -1,0 +1,4 @@
+# Keep LF everywhere, whatever the machine's core.autocrlf says.
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
