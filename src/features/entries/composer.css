@@ -3,6 +3,17 @@
 .cmp-modal {
   --background: var(--app-surface);
 }
+/* On a phone the card would reach almost to the status bar, leaving the extra height to
+   empty space. Cap it near what the content needs so the sheet starts lower and stays
+   in thumb reach; the cap grows with the text size, and short screens keep Ionic's height. */
+@media screen and (max-width: 767px) {
+  .cmp-modal {
+    --height: min(
+      calc(100% - max(30px, var(--ion-safe-area-top)) - 10px),
+      calc(544px + 140 * var(--u) + var(--ion-safe-area-bottom))
+    );
+  }
+}
 
 .cmp-content {
   --background: var(--app-surface);
@@ -297,12 +308,12 @@
 .cmp-keys {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  /* Keys grow with the screen (taller phones, home-screen mode) up to 72px: easier one-handed. */
+  /* Keys stay short (56px, 50px on short screens): a taller pad pushed the sheet up to the status bar. */
   grid-template-rows: repeat(4, minmax(56px, 1fr));
   gap: 7px;
   margin-top: 10px;
   flex: 1 0 auto;
-  max-height: calc(4 * 72px + 3 * 7px);
+  max-height: calc(4 * 56px + 3 * 7px);
 }
 .cmp-key {
   border-radius: 13px;

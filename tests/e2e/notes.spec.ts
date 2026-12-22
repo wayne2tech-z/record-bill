@@ -27,9 +27,9 @@ test('offers notes typed before; tapping one fills it in and picks its usual cat
   await expect(composer(page).locator('.cmp-note')).toHaveValue('Grab 上班');
   await expect(composer(page).getByRole('radio', { name: '交通' })).toHaveAttribute('aria-checked', 'true');
 
-  await typeAmount(page, '18');
+  await typeAmount(page, '23');
   await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
-  const saved = rows(page).filter({ hasText: 'RM\u00a018.00' });
+  const saved = rows(page).filter({ hasText: 'RM\u00a023.00' });
   await expect(saved).toContainText('Grab 上班');
   await expect(saved).toContainText('交通');
 });
