@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>记一笔 方向一「计算器」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #D2D5D9; }
+body { min-width: 1600px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+input { font: inherit; color: inherit; }
+
+/* ---------- theme tokens ---------- */
+.t-light {
+  --board: #D2D5D9; --board-fg: #14161A; --board-muted: #464B52; --board-line: rgba(20,22,26,.22);
+  --chassis: #ECEEF0; --paper: #FFFFFF; --ink: #16181B; --ink2: #5A5F67; --line: #DCDFE3; --well: #DFE2E6;
+  --green: #16774A;
+  --key: #FFFFFF; --key-press: #E4E6E9; --fn: #D3D6DA; --fn-press: #C2C6CB;
+  --save: #16181B; --save-fg: #FFFFFF; --save-press: #000000; --save-off: #C9CDD2; --save-off-fg: #4B5057;
+  --key-shadow: 0 1px 0 rgba(22,24,27,.24), 0 0 0 .5px rgba(22,24,27,.10);
+  --well-shadow: inset 0 1px 2px rgba(22,24,27,.16), inset 0 0 0 .5px rgba(22,24,27,.08);
+  --dim: rgba(16,18,20,.34);
+  --plate: #ECEEF0; --plate-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 24px 60px rgba(20,24,30,.18), 0 2px 6px rgba(20,24,30,.10);
+  --brush-a: rgba(255,255,255,.09); --brush-b: rgba(0,0,0,.025);
+}
+.t-dark {
+  --board: #17191C; --board-fg: #E8EAEC; --board-muted: #A3A9B0; --board-line: rgba(255,255,255,.18);
+  --chassis: #111214; --paper: #1C1E21; --ink: #ECEEF0; --ink2: #A1A7AE; --line: #2D3034; --well: #070809;
+  --green: #4CC487;
+  --key: #2A2D31; --key-press: #35383D; --fn: #3E4248; --fn-press: #4B5057;
+  --save: #ECEEF0; --save-fg: #111214; --save-press: #FFFFFF; --save-off: #26292D; --save-off-fg: #8C9299;
+  --key-shadow: 0 1px 0 rgba(0,0,0,.75), inset 0 .5px 0 rgba(255,255,255,.07);
+  --well-shadow: inset 0 1px 3px rgba(0,0,0,.8), inset 0 0 0 .5px rgba(255,255,255,.05);
+  --dim: rgba(0,0,0,.58);
+  --plate: #111214; --plate-shadow: 0 0 0 1px rgba(255,255,255,.05), 0 24px 60px rgba(0,0,0,.5);
+  --brush-a: rgba(255,255,255,.018); --brush-b: rgba(0,0,0,.12);
+}
+
+/* ---------- type ---------- */
+.sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; font-synthesis: none; line-break: strict; }
+.mono { font-family: "Chivo Mono", "PingFang SC", "Noto Sans SC", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-synthesis: none; }
+.green { color: var(--green); }
+.ink2 { color: var(--ink2); }
+
+/* ---------- board ---------- */
+.board { position: relative; width: 1600px; color: var(--board-fg); background-color: var(--board);
+  background-image: repeating-linear-gradient(90deg, var(--brush-a) 0 1px, transparent 1px 3px, var(--brush-b) 3px 4px, transparent 4px 7px);
+  overflow: hidden; }
+.bd-dir { font-size: 15px; color: var(--board-muted); }
+.bd-title { font-size: 76px; font-weight: 600; line-height: 1; letter-spacing: 0; margin-top: 14px; }
+.bd-lede { font-size: 20px; line-height: 1.6; margin-top: 18px; max-width: 640px; }
+.bd-label-name { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.bd-label-note { font-size: 14px; color: var(--board-muted); line-height: 1.5; margin-top: 3px; }
+.bd-toggle { display: inline-flex; padding: 3px; border-radius: 12px; background: rgba(127,131,138,.18); box-shadow: inset 0 0 0 .5px var(--board-line); }
+.bd-toggle button { height: 40px; min-width: 76px; padding: 0 16px; border-radius: 9px; font-size: 15px; color: var(--board-muted); }
+.bd-toggle button.on { background: var(--paper); color: var(--ink); box-shadow: var(--key-shadow); font-weight: 600; }
+.bd-spec { margin-top: 22px; display: flex; gap: 18px; justify-content: flex-end; }
+.bd-sw { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; }
+.bd-sw i { display: block; width: 56px; height: 34px; border-radius: 7px; box-shadow: inset 0 0 0 .5px var(--board-line), 0 1px 0 rgba(0,0,0,.08); }
+.bd-sw b { font-weight: 600; }
+.bd-sw span { color: var(--board-muted); font-size: 12px; }
+.bd-fonts { margin-top: 18px; text-align: right; font-size: 14px; color: var(--board-muted); line-height: 1.7; }
+.bd-fonts .mono { color: var(--board-fg); font-size: 15px; }
+.cu-plate { border-radius: 30px; background: var(--plate); box-shadow: var(--plate-shadow); padding: 28px; }
+.cu-note { position: absolute; font-size: 14px; line-height: 1.6; color: var(--board-fg); white-space: nowrap; }
+.cu-note b { font-weight: 600; display: block; margin-bottom: 2px; }
+.cu-note span { color: var(--board-muted); }
+.cu-lead { position: absolute; height: 0; border-top: 1px solid var(--board-fg); opacity: .55; }
+.cu-lead::before { content: ""; position: absolute; left: -3px; top: -3.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--board-fg); }
+.cu-vlead { position: absolute; width: 0; border-left: 1px solid var(--board-fg); opacity: .55; }
+.cu-vlead::before { content: ""; position: absolute; left: -3.5px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--board-fg); }
+.bd-foot { position: absolute; left: 64px; bottom: 40px; font-size: 13px; color: var(--board-muted); }
+
+/* ---------- app screen ---------- */
+.scr { position: absolute; inset: 0; background: var(--chassis); color: var(--ink); overflow: hidden; }
+.scroll { position: absolute; left: 0; right: 0; top: 0; bottom: 50px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.lt-row { display: flex; align-items: baseline; justify-content: space-between; padding: 6px 20px 0; height: 50px; }
+.lt { font-size: 30px; font-weight: 700; letter-spacing: 0; }
+.lt-aside { font-size: 15px; color: var(--ink2); }
+.lbl { font-size: 13px; color: var(--ink2); }
+
+/* bills header */
+.bl-sum { padding: 10px 20px 18px; }
+.bl-big { font-size: 38px; font-weight: 300; letter-spacing: -0.01em; line-height: 1.15; margin-top: 2px; }
+.bl-sub { display: flex; gap: 28px; margin-top: 10px; }
+.bl-sub > div { display: flex; flex-direction: column; gap: 2px; }
+.bl-sub .mono { font-size: 16px; }
+
+/* paper tape */
+.tape { padding: 0 12px 96px; }
+.piece { background: var(--paper); padding: 4px 16px 4px; }
+.piece.first { border-radius: 3px 3px 0 0; padding-top: 8px; }
+.tear { display: block; width: 100%; height: 18px; }
+.day-h { display: flex; align-items: baseline; gap: 8px; padding: 12px 0 6px; font-size: 15px; font-weight: 600; }
+.day-h .mono { font-size: 15px; font-weight: 500; }
+.day-h .wk { color: var(--ink2); font-weight: 400; font-size: 14px; }
+.day-tag { font-size: 12px; font-weight: 500; padding: 1px 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ink); line-height: 18px; }
+.row { display: grid; grid-template-columns: 44px 1fr auto; column-gap: 10px; align-items: center; min-height: 60px; padding: 8px 0; }
+.r-time { font-size: 13px; color: var(--ink2); align-self: start; padding-top: 3px; }
+.r-title { font-size: 16px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-meta { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink2); margin-top: 3px; }
+.r-meta .gap { width: 6px; }
+.r-amt { font-size: 16px; text-align: right; white-space: nowrap; }
+.sub { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed var(--ink2); margin-top: 4px; padding: 10px 0 10px; font-size: 14px; }
+.sub .mono { font-size: 16px; font-weight: 500; }
+.row.fresh { animation: print 520ms cubic-bezier(.2,.7,.2,1) both; }
+.row.fresh .r-amt, .row.fresh .r-title { animation: inkfade 1600ms ease-out both; }
+@keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-10px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes inkfade { 0% { opacity: .25; } 40% { opacity: 1; } }
+
+.rec { position: absolute; left: 16px; right: 16px; bottom: 62px; height: 54px; border-radius: 14px; background: var(--save); color: var(--save-fg);
+  font-size: 18px; font-weight: 600; box-shadow: var(--key-shadow), 0 8px 24px rgba(0,0,0,.18); display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 60ms; }
+.rec:active { transform: translateY(1px); background: var(--save-press); }
+
+/* tab bar */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; display: flex; background: var(--chassis); box-shadow: inset 0 .5px 0 var(--line); z-index: 5; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; color: var(--ink2); min-height: 44px; }
+.tab.on { color: var(--ink); font-weight: 600; }
+
+/* paper panels (stats / accounts / settings) */
+.panel { background: var(--paper); margin: 0 12px 14px; border-radius: 12px; padding: 16px; }
+.p-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.p-t { font-size: 17px; font-weight: 600; }
+.donut-wrap { display: flex; align-items: center; gap: 18px; }
+.lg { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.lg-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; font-size: 15px; }
+.lg-row i { width: 12px; height: 12px; border-radius: 3px; background: var(--ink); display: block; }
+.lg-row .mono { font-size: 15px; }
+.mo-sel { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+.mo-vals { text-align: right; font-size: 15px; line-height: 1.5; }
+.mo-vals .lbl { margin-right: 8px; }
+.rank-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 0 9px; }
+.rank-row + .rank-row { box-shadow: inset 0 .5px 0 var(--line); }
+.rank-name { font-size: 16px; }
+.rank-n { font-size: 13px; color: var(--ink2); margin-left: 6px; }
+.rank-bar { grid-column: 2 / 4; height: 3px; border-radius: 2px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.rank-bar i { display: block; height: 100%; background: var(--ink); }
+
+.acc-net { padding: 6px 20px 20px; }
+.acc-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; align-items: center; min-height: 68px; }
+.acc-row + .acc-row { box-shadow: inset 0 .5px 0 var(--line); }
+.acc-name { font-size: 16px; }
+.acc-type { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+.acc-bal { font-size: 16px; text-align: right; }
+.acc-split { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px; margin-top: 14px; }
+.acc-split i { display: block; height: 100%; background: var(--ink); }
+.note { display: flex; gap: 8px; align-items: flex-start; padding: 4px 24px 24px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+
+.set-row { display: flex; justify-content: space-between; align-items: center; min-height: 50px; font-size: 16px; }
+.set-row + .set-row { box-shadow: inset 0 .5px 0 var(--line); }
+.set-row span:last-child { color: var(--ink2); }
+
+/* ---------- sheet ---------- */
+.dim { position: absolute; inset: 0; background: var(--dim); z-index: 10; animation: fadeIn 240ms ease both; }
+.dim.out { animation: fadeOut 200ms ease both; }
+.sheet { position: absolute; left: 0; right: 0; top: 128px; bottom: 0; display: flex; flex-direction: column; z-index: 11; background: var(--chassis); border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 40px rgba(0,0,0,.18); padding: 0 16px 12px; animation: sheetIn 300ms cubic-bezier(.2,.8,.2,1) both; }
+.sheet > * { flex: none; }
+.sheet .kp { margin-top: auto; }
+.sheet .cats, .sheet .xfer { margin-top: 16px; }
+.sheet .meta { margin-top: 14px; }
+.sheet.out { animation: sheetOut 220ms cubic-bezier(.4,0,1,1) both; }
+@keyframes sheetIn { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheetOut { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--ink2); opacity: .45; margin: 6px auto 0; }
+.sh-head { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; height: 54px; }
+.txt-btn { height: 44px; font-size: 16px; color: var(--ink2); text-align: left; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); height: 44px; padding: 3px; border-radius: 11px; background: var(--well); box-shadow: var(--well-shadow); }
+.seg button { border-radius: 8px; font-size: 15px; color: var(--ink2); }
+.seg button.on { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: var(--key-shadow); }
+
+.readout { height: 104px; border-radius: 14px; background: var(--well); box-shadow: var(--well-shadow); padding: 11px 16px 0; position: relative; overflow: hidden; }
+.ro-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.ro-top .last { overflow: hidden; text-overflow: ellipsis; }
+.ro-num { position: absolute; right: 16px; bottom: 12px; left: 16px; display: flex; align-items: baseline; justify-content: flex-end; height: 56px; line-height: 56px; overflow: hidden; }
+.ro-cur { font-size: 20px; color: var(--ink2); margin-right: 8px; }
+.ro-sign { font-size: 34px; margin-right: 4px; color: var(--ink2); }
+.ro-sign.inc { color: var(--green); }
+.ro-dig { font-size: 50px; font-weight: 300; letter-spacing: -0.02em; display: inline-flex; }
+.ro-dig.s2 { font-size: 40px; }
+.ro-dig span { display: inline-block; }
+.ro-dig .new { animation: roll 180ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes roll { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+.caret { width: 2px; height: 38px; background: var(--ink); margin-left: 3px; align-self: center; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.cats { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 56px; gap: 6px 4px; margin-top: 12px; height: 118px; }
+.cat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; font-size: 12px; color: var(--ink2); }
+.cat.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--paper); }
+.xfer { margin-top: 12px; height: 118px; display: flex; flex-direction: column; gap: 6px; }
+.xfer-row { display: grid; grid-template-columns: 44px 1fr; align-items: center; height: 56px; padding: 0 12px; border-radius: 10px; background: var(--paper); font-size: 16px; text-align: left; }
+.xfer-row .lbl { font-size: 13px; }
+
+.meta { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; margin-top: 10px; }
+.chip { height: 44px; padding: 0 12px; border-radius: 10px; background: var(--paper); display: flex; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; }
+.chip input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 15px; }
+.chip input::placeholder { color: var(--ink2); opacity: 1; }
+
+/* ---------- keypad: the signature ---------- */
+.kp { display: flex; gap: 10px; margin-top: 12px; }
+.kp-d { flex: 3; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 52px); gap: 6px; }
+.kp-f { flex: 1; display: grid; grid-template-rows: repeat(4, 52px); gap: 6px; }
+.key { border-radius: 11px; background: var(--key); box-shadow: var(--key-shadow); font-size: 26px; color: var(--ink);
+  display: flex; align-items: center; justify-content: center; transition: transform 50ms, background-color 50ms, box-shadow 50ms; user-select: none; }
+.key:active, .key.pr { transform: translateY(1px); background: var(--key-press); box-shadow: 0 0 0 .5px rgba(0,0,0,.12); }
+.key.fn { background: var(--fn); }
+.key.fn:active, .key.fn.pr { background: var(--fn-press); }
+.key.zero { grid-column: span 2; justify-content: flex-start; padding-left: 34px; }
+.key.dot { font-size: 30px; }
+.key.save { grid-row: span 3; background: var(--save); color: var(--save-fg); flex-direction: column; gap: 6px; }
+.key.save:active, .key.save.pr { background: var(--save-press); }
+.key.save[disabled] { background: var(--save-off); color: var(--save-off-fg); box-shadow: none; cursor: default; transform: none; }
+.key.save .sv-t { font-size: 19px; font-weight: 600; letter-spacing: .08em; }
+.key.save .sv-a { font-size: 12px; opacity: .78; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef } = React;
+
+/* ===================== IosFrame (verbatim from huashu-design assets/ios_frame.jsx) ===================== */
+const iosFrameStyles = {
+  wrapper: {
+    display: 'inline-block',
+    padding: 12,
+    background: '#000',
+    borderRadius: 60,
+    boxShadow: '0 0 0 2px #1f2937, 0 20px 60px rgba(0,0,0,0.3)',
+    position: 'relative',
+  },
+  screen: {
+    position: 'relative',
+    borderRadius: 48,
+    overflow: 'hidden',
+    background: '#fff',
+  },
+  statusBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 54,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '0 32px 0 32px',
+    fontSize: 16,
+    fontWeight: 600,
+    fontFamily: '-apple-system, "SF Pro Text", sans-serif',
+    zIndex: 20,
+    pointerEvents: 'none',
+  },
+  dynamicIsland: {
+    position: 'absolute',
+    top: 12,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: 124,
+    height: 36,
+    background: '#000',
+    borderRadius: 999,
+    zIndex: 30,
+  },
+  statusIcons: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+  },
+  signalIcon: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: 2,
+    height: 12,
+  },
+  signalBar: {
+    width: 3,
+    background: 'currentColor',
+    borderRadius: 1,
+  },
+  wifiIcon: {
+    width: 16,
+    height: 12,
+    position: 'relative',
+  },
+  batteryIcon: {
+    width: 26,
+    height: 12,
+    border: '1.5px solid currentColor',
+    borderRadius: 3,
+    padding: 1,
+    position: 'relative',
+    opacity: 0.8,
+  },
+  batteryCap: {
+    position: 'absolute',
+    top: 3,
+    right: -3,
+    width: 2,
+    height: 6,
+    background: 'currentColor',
+    borderRadius: '0 1px 1px 0',
+  },
+  content: {
+    position: 'absolute',
+    top: 54,
+    left: 0,
+    right: 0,
+    bottom: 34,
+    overflow: 'auto',
+  },
+  homeIndicator: {
+    position: 'absolute',
+    bottom: 10,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: 140,
+    height: 5,
+    background: 'rgba(0,0,0,0.3)',
+    borderRadius: 999,
+    zIndex: 10,
+  },
+  homeIndicatorDark: {
+    background: 'rgba(255,255,255,0.5)',
+  },
+};
+
+function IosFrame({
+  children,
+  width = 393,
+  height = 852,
+  time = '9:41',
+  battery = 100,
+  darkMode = false,
+  showStatusBar = true,
+  showDynamicIsland = true,
+  showHomeIndicator = true,
+  screenBg,
+}) {
+  const textColor = darkMode ? '#fff' : '#000';
+
+  return (
+    <div style={iosFrameStyles.wrapper}>
+      <div style={{
+        ...iosFrameStyles.screen,
+        width,
+        height,
+        background: screenBg || (darkMode ? '#000' : '#fff'),
+      }}>
+        {showStatusBar && (
+          <div data-lint-skip="" style={{ ...iosFrameStyles.statusBar, color: textColor }}>
+            <span>{time}</span>
+            <div style={iosFrameStyles.statusIcons}>
+              <div style={iosFrameStyles.signalIcon}>
+                <div style={{ ...iosFrameStyles.signalBar, height: 4 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 6 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 9 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 11 }} />
+              </div>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style={{ color: textColor }}>
+                <path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor" />
+                <path d="M3 7.5a7 7 0 0110 0" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+                <path d="M1 4.5a11 11 0 0114 0" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" opacity="0.7" />
+              </svg>
+              <div style={iosFrameStyles.batteryIcon}>
+                <div style={{
+                  width: `${battery}%`,
+                  height: '100%',
+                  background: 'currentColor',
+                  borderRadius: 1,
+                  opacity: 0.9,
+                }} />
+                <div style={iosFrameStyles.batteryCap} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showDynamicIsland && <div style={iosFrameStyles.dynamicIsland} />}
+
+        <div style={iosFrameStyles.content}>
+          {children}
+        </div>
+
+        {showHomeIndicator && (
+          <div style={{
+            ...iosFrameStyles.homeIndicator,
+            ...(darkMode ? iosFrameStyles.homeIndicatorDark : {}),
+          }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ===================== icons (Ionicons outline, MIT) ===================== */
+const S = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"';
+const ICONS = {
+  restaurant: `<path d="m57.49 47.74 368.43 368.43a37.28 37.28 0 0 1 0 52.72 37.29 37.290 0 0 1-52.72 0l-90-91.55a32 32 0 0 1-9.2-22.43v-5.530a32 32 0 0 0-9.52-22.78l-11.62-10.73a32 32 0 0 0-29.8-7.44 48.53 48.53 0 0 1-46.56-12.63l-85.43-85.44C40.39 159.68 21.74 83.15 57.49 47.74Z" ${S}/><path d="m400 32-77.25 77.25A64 64 0 0 0 304 154.51v14.86a16 16 0 0 1-4.69 11.32L288 192M320 224l11.31-11.31a16 16 0 0 1 11.32-4.69h14.86a64 64 0 0 0 45.26-18.75L480 112M440 72l-80 80M200 368l-99.72 100.28a40 40 0 0 1-56.56 0h0a40 40 0 0 1 0-56.56L128 328" ${S}/>`,
+  basket: `<path d="M68.4 192A20.38 20.38 0 0 0 48 212.2a17.9 17.9 0 0 0 .8 5.5L100.5 400a40.46 40.46 0 0 0 39.1 29.5h232.8a40.88 40.88 0 0 0 39.3-29.5l51.7-182.3.6-5.5a20.38 20.38 0 0 0-20.4-20.2zm193.32 160.07A42.07 42.07 0 1 1 304 310a42.27 42.27 0 0 1-42.28 42.07Z" ${S}/><path d="m160 192 96-128 96 128" ${S}/>`,
+  car: `<path d="m80 224 37.78-88.15C123.93 121.5 139.6 112 157.11 112h197.78c17.51 0 33.18 9.5 39.33 23.85L432 224M80 224h352v144H80zM112 368v32H80v-32M432 368v32h-32v-32" ${S}/><circle cx="144" cy="288" r="16" ${S}/><circle cx="368" cy="288" r="16" ${S}/>`,
+  bag: `<path ${S} d="M80 176a16 16 0 0 0-16 16v216c0 30.24 25.76 56 56 56h272c30.24 0 56-24.51 56-54.750V192a16 16 0 0 0-16-16ZM160 176v-32a96 96 0 0 1 96-96h0a96 96 0 0 1 96 96v32"/><path ${S} d="M160 224v16a96 96 0 0 0 96 96h0a96 96 0 0 0 96-96v-16"/>`,
+  home: `<path d="M80 212v236a16 16 0 0 0 16 16h96V328a24 24 0 0 1 24-24h80a24 24 0 0 1 24 24v136h96a16 16 0 0 0 16-16V212" ${S}/><path d="M480 256 266.89 52c-5-5.28-16.69-5.34-21.78 0L32 256M400 179V64h-48v69" ${S}/>`,
+  flash: `<path d="M315.27 33 96 304h128l-31.51 173.23a2.36 2.36 0 0 0 2.33 2.77h0a2.36 2.36 0 0 0 1.89-.95L416 208H288l31.66-173.25a2.45 2.45 0 0 0-2.440-2.75h0a2.42 2.42 0 0 0-1.95 1" ${S}/>`,
+  film: `<rect width="416" height="320" x="48" y="96" rx="28" ry="28" ${S}/><path d="M128 96v320M384 96v320M48 176h80M48 256h80M48 336h80M384 176h80M384 256h80M384 336h80M128 256h256" ${S}/>`,
+  medkit: `<rect width="448" height="352" x="32" y="112" rx="48" ry="48" ${S}/><path d="M144 112V80a32 32 0 0 1 32-32h160a32 32 0 0 1 32 32v32M256 208v160M336 288H176" ${S}/>`,
+  school: `<path d="M32 192 256 64l224 128-224 128z" ${S}/><path d="M112 240v128l144 80 144-80V240M480 368V192M256 320v128" ${S}/>`,
+  phone: `<rect width="256" height="480" x="128" y="16" rx="48" ry="48" ${S}/><path d="M176 16h24a8 8 0 0 1 8 8h0a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16h0a8 8 0 0 1 8-8h24" ${S}/>`,
+  more: `<circle cx="256" cy="256" r="32" ${S}/><circle cx="416" cy="256" r="32" ${S}/><circle cx="96" cy="256" r="32" ${S}/>`,
+  wallet: `<rect width="416" height="288" x="48" y="144" rx="48" ry="48" ${S}/><path d="M411.36 144v-30A50 50 0 0 0 352 64.9L88.64 109.85A50 50 0 0 0 48 159v49" ${S}/><path fill="currentColor" d="M368 320a32 32 0 1 1 32-32 32 32 0 0 1-32 32"/>`,
+  briefcase: `<rect width="448" height="320" x="32" y="128" rx="48" ry="48" ${S}/><path d="M144 128V96a32 32 0 0 1 32-32h160a32 32 0 0 1 32 32v32M480 240H32M320 240v24a8 8 0 0 1-8 8H200a8 8 0 0 1-8-8v-24" ${S}/>`,
+  gift: `<path d="M256 104v56h56a56 56 0 1 0-56-56ZM256 104v56h-56a56 56 0 1 1 56-56Z" ${S}/><rect width="384" height="112" x="64" y="160" rx="32" ry="32" ${S}/><path d="M416 272v144a48 48 0 0 1-48 48H144a48 48 0 0 1-48-48V272M256 160v304" ${S}/>`,
+  trend: `<path d="M352 144h112v112" ${S}/><path d="m48 368 121.37-121.37a32 32 0 0 1 45.26 0l50.74 50.74a32 32 0 0 0 45.26 0L448 160" ${S}/>`,
+  receipt: `<path d="M160 336V48l32 16 32-16 31.94 16 32.37-16L320 64l31.79-16 31.93 16L416 48l32.01 16L480 48v224" ${S}/><path d="M480 272v112a80 80 0 0 1-80 80 80 80 0 0 1-80-80v-48H48a15.86 15.86 0 0 0-16 16c0 64 6.74 112 80 112h288" ${S}/><path d="M224 144h192M288 224h128" ${S}/>`,
+  pie: `<path d="M256.05 80.65Q263.94 80 272 80c106 0 192 86 192 192s-86 192-192 192A192.09 192.09 0 0 1 89.12 330.65" ${S}/><path d="M256 48C141.12 48 48 141.12 48 256a207.3 207.3 0 0 0 18.09 85L256 256Z" ${S}/>`,
+  settings: `<path d="M262.29 192.31a64 64 0 1 0 57.4 57.4 64.13 64.13 0 0 0-57.4-57.4M416.39 256a154 154 0 0 1-1.53 20.79l45.21 35.46a10.81 10.81 0 0 1 2.45 13.75l-42.77 74a10.81 10.81 0 0 1-13.14 4.59l-44.9-18.08a16.11 16.11 0 0 0-15.17 1.75A164.5 164.5 0 0 1 325 400.8a15.94 15.94 0 0 0-8.82 12.14l-6.73 47.89a11.08 11.08 0 0 1-10.68 9.17h-85.54a11.11 11.11 0 0 1-10.69-8.87l-6.72-47.82a16.07 16.07 0 0 0-9-12.22 155 155 0 0 1-21.46-12.57 16 16 0 0 0-15.11-1.71l-44.89 18.07a10.81 10.81 0 0 1-13.14-4.58l-42.77-74a10.8 10.8 0 0 1 2.45-13.75l38.21-30a16.05 16.05 0 0 0 6-14.08c-.36-4.17-.58-8.33-.58-12.5s.21-8.27.58-12.35a16 16 0 0 0-6.07-13.94l-38.19-30A10.81 10.81 0 0 1 49.48 186l42.77-74a10.81 10.81 0 0 1 13.14-4.59l44.9 18.08a16.11 16.11 0 0 0 15.17-1.75A164.5 164.5 0 0 1 187 111.2a15.94 15.94 0 0 0 8.82-12.14l6.73-47.89A11.08 11.08 0 0 1 213.23 42h85.54a11.11 11.11 0 0 1 10.69 8.87l6.72 47.82a16.07 16.07 0 0 0 9 12.22 155 155 0 0 1 21.46 12.57 16 16 0 0 0 15.11 1.71l44.89-18.07a10.81 10.81 0 0 1 13.14 4.58l42.77 74a10.8 10.8 0 0 1-2.45 13.75l-38.21 30a16.05 16.05 0 0 0-6.05 14.08c.33 4.14.55 8.3.55 12.47" ${S}/>`,
+  back: `<path d="M135.19 390.14a28.8 28.8 0 0 0 21.68 9.86h246.26A29 29 0 0 0 432 371.130V140.87A29 29 0 0 0 403.13 112H156.87a28.84 28.84 0 0 0-21.67 9.84L46.33 256l88.86 134.11Z" ${S}/><path d="M336.67 192.33 206.66 322.34M336.67 322.34 206.66 192.33" ${S}/>`,
+  cash: `<rect width="448" height="256" x="32" y="80" rx="16" ry="16" transform="matrix(-1 0 0 -1 512 416)" ${S}/><path d="M64 384h384M96 432h320" ${S}/><circle cx="256" cy="208" r="80" ${S}/><path d="M480 160a80 80 0 0 1-80-80M32 160a80 80 0 0 0 80-80M480 256a80 80 0 0 0-80 80M32 256a80 80 0 0 1 80 80" ${S}/>`,
+  card: `<rect width="416" height="320" x="48" y="96" rx="56" ry="56" ${S}/><path d="M48 192h416M128 300h48v20h-48z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="48"/>`,
+  chevdown: `<path d="m112 184 144 144 144-144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="44"/>`,
+  chevright: `<path d="m184 112 144 144-144 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="44"/>`,
+  lock: `<path d="M336 208v-95a80 80 0 0 0-160 0v95" ${S}/><rect width="320" height="272" x="96" y="208" rx="48" ry="48" ${S}/>`,
+  time: `<path d="M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64Z" ${S}/><path d="M256 128v144h96" ${S}/>`,
+  swap: `<path d="m304 48 112 112-112 112M398.87 160H96M208 464 96 352l112-112M114 352h302" ${S}/>`,
+};
+function Icon({ name, size = 22, style }) {
+  return <svg viewBox="0 0 512 512" width={size} height={size} style={{ display: 'block', flex: 'none', ...style }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[name] }} />;
+}
+
+/* ===================== data (design/spec.md) ===================== */
+const NBSP = '\u00A0', MINUS = '\u2212';
+const fmt = (c) => (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rm = (c) => 'RM' + NBSP + fmt(c);
+const signed = (c, kind) => kind === 'exp' ? MINUS + rm(c) : kind === 'inc' ? '+' + rm(c) : rm(c);
+const toCents = (s) => Math.round(parseFloat(s || '0') * 100) || 0;
+
+const EXP_CATS = ['餐饮', '交通', '买菜', '购物', '娱乐', '通讯', '住房', '水电燃气', '医疗', '教育', '其他'];
+const INC_CATS = ['工资', '奖金', '理财', '其他'];
+const CAT_ICON = { 餐饮: 'restaurant', 买菜: 'basket', 交通: 'car', 购物: 'bag', 住房: 'home', 水电燃气: 'flash', 娱乐: 'film', 医疗: 'medkit', 教育: 'school', 通讯: 'phone', 其他: 'more', 工资: 'briefcase', 奖金: 'gift', 理财: 'trend', 转账: 'swap' };
+const ACCOUNTS = [
+  { name: '现金', short: '现金', type: '现金', icon: 'cash', base: 23050 },
+  { name: 'Maybank 借记卡', short: '借记卡', type: '借记卡', icon: 'card', base: 482015 },
+  { name: 'Maybank 信用卡', short: '信用卡', type: '信用卡', icon: 'card', base: -124530 },
+  { name: "Touch 'n Go", short: "Touch 'n Go", type: '电子钱包', icon: 'phone', base: 5680 },
+];
+const e = (id, t, title, cat, acct, c) => ({ id, t, title, cat, acct, c, kind: 'exp' });
+const BASE_DAYS = [
+  { d: '12月21日', w: '周一', today: true, items: [e('a1', '12:15', '午餐 椰浆饭', '餐饮', 0, 950), e('a2', '08:40', 'Grab 上班', '交通', 3, 1800)] },
+  { d: '12月20日', w: '周日', items: [e('b1', '19:30', '电影《长夜》', '娱乐', 2, 3600), e('b2', '16:05', "Lotus's 买菜", '买菜', 1, 12640), e('b3', '09:10', '早餐 Roti canai', '餐饮', 0, 650)] },
+  { d: '12月19日', w: '周六', items: [e('c1', '20:20', '晚餐 火锅', '餐饮', 2, 8800), e('c2', '15:45', '7-Eleven 零食', '购物', 3, 1280)] },
+  { d: '12月18日', w: '周五', items: [e('d1', '18:00', 'Unifi 宽带', '通讯', 1, 12900), e('d2', '08:30', '咖啡', '餐饮', 3, 1290)] },
+];
+const CAT_BASE = { 住房: [150000, 1], 餐饮: [74230, 38], 买菜: [48620, 6], 交通: [16800, 11], 水电燃气: [14235, 1], 娱乐: [13600, 3], 通讯: [12900, 1], 购物: [10880, 4] };
+const MONTHS = [
+  { m: '7月', exp: 398000, inc: 650000 }, { m: '8月', exp: 421540, inc: 650000 }, { m: '9月', exp: 376010, inc: 650000 },
+  { m: '10月', exp: 440275, inc: 710000 }, { m: '11月', exp: 389520, inc: 650000 }, { m: '12月', exp: 341265, inc: 680000, partial: true },
+];
+
+function buildLedger(added) {
+  const days = BASE_DAYS.map((day, i) => ({ ...day, items: i === 0 ? [...added, ...day.items] : day.items }));
+  days.forEach((day) => { day.sub = day.items.filter((x) => x.kind === 'exp').reduce((s, x) => s + x.c, 0); });
+  let exp = 341265, inc = 680000;
+  const cats = {}; Object.keys(CAT_BASE).forEach((k) => { cats[k] = [...CAT_BASE[k]]; });
+  const bal = ACCOUNTS.map((a) => a.base);
+  added.forEach((x) => {
+    if (x.kind === 'exp') { exp += x.c; cats[x.cat] = cats[x.cat] ? [cats[x.cat][0] + x.c, cats[x.cat][1] + 1] : [x.c, 1]; bal[x.acct] -= x.c; }
+    else if (x.kind === 'inc') { inc += x.c; bal[x.acct] += x.c; }
+    else { bal[x.from] -= x.c; bal[x.to] += x.c; }
+  });
+  const catList = Object.entries(cats).map(([name, [c, n]]) => ({ name, c, n })).sort((a, b) => b.c - a.c);
+  const months = MONTHS.map((m, i) => (i === 5 ? { ...m, exp, inc } : m));
+  return { days, exp, inc, catList, bal, months };
+}
+
+const freshDraft = () => ({ kind: 'exp', amount: '0', cat: '餐饮', acct: 0, from: 1, to: 3, note: '' });
+
+function applyKey(s, k) {
+  if (k === 'del') { const n = s.slice(0, -1); return n === '' ? '0' : n; }
+  if (k === '.') return s.includes('.') ? s : s + '.';
+  if (s.includes('.')) return s.split('.')[1].length >= 2 ? s : s + k;
+  if (s === '0') return k;
+  if (s.length >= 7) return s;
+  return s + k;
+}
+
+/* ===================== small pieces ===================== */
+function Tear({ w = 369 }) {
+  const step = 5, n = Math.ceil(w / step);
+  const up = [], lo = [];
+  for (let i = n; i >= 0; i--) up.push(`L${Math.min(i * step, w)} ${i % 2 ? 5 : 1}`);
+  for (let i = 0; i <= n; i++) lo.push(`L${Math.min(i * step, w)} ${i % 2 ? 13 : 9}`);
+  return (
+    <svg className="tear" viewBox={`0 0 ${w} 18`} preserveAspectRatio="none" aria-hidden="true">
+      <path d={`M0 0 L${w} 0 ${up.join(' ')} Z`} style={{ fill: 'var(--paper)' }} />
+      <path d={`M0 18 ${lo.join(' ')} L${w} 18 Z`} style={{ fill: 'var(--paper)' }} />
+    </svg>
+  );
+}
+
+function TabBar({ tab, onTab }) {
+  const items = [['账单', 'receipt'], ['统计', 'pie'], ['账户', 'wallet'], ['设置', 'settings']];
+  return (
+    <nav className="tabs">
+      {items.map(([k, ic]) => (
+        <button key={k} data-tab={k} className={'tab' + (tab === k ? ' on' : '')} onClick={() => onTab(k)}>
+          <Icon name={ic} size={24} />{k}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/* ===================== 账单: the paper tape ===================== */
+function BillsScreen({ ledger, onRecord, freshId }) {
+  const net = ledger.inc - ledger.exp;
+  return (
+    <>
+      <div className="scroll">
+        <div className="lt-row"><h1 className="lt">账单</h1><span className="lt-aside mono">2026年12月</span></div>
+        <div className="bl-sum">
+          <div className="lbl">本月支出</div>
+          <div className="bl-big mono">{rm(ledger.exp)}</div>
+          <div className="bl-sub">
+            <div><span className="lbl">收入</span><span className="mono green">+{rm(ledger.inc)}</span></div>
+            <div><span className="lbl">结余</span><span className="mono">{rm(net)}</span></div>
+          </div>
+        </div>
+        <div className="tape">
+          {ledger.days.map((day, di) => (
+            <React.Fragment key={day.d}>
+              {di > 0 && <Tear />}
+              <section className={'piece' + (di === 0 ? ' first' : '')}>
+                <div className="day-h">
+                  <span className="mono">{day.d}</span><span className="wk">{day.w}</span>
+                  {day.today && <span className="day-tag">今天</span>}
+                </div>
+                {day.items.map((x) => (
+                  <div key={x.id} data-entry={x.id} className={'row' + (x.id === freshId ? ' fresh' : '')}>
+                    <span className="r-time mono">{x.t}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="r-title">{x.title}</div>
+                      <div className="r-meta">
+                        <Icon name={CAT_ICON[x.cat] || 'more'} size={14} />{x.cat}
+                        <span className="gap" />{x.kind === 'xfer' ? `${ACCOUNTS[x.from].short} 转到 ${ACCOUNTS[x.to].short}` : ACCOUNTS[x.acct].short}
+                      </div>
+                    </div>
+                    <span className={'r-amt mono' + (x.kind === 'inc' ? ' green' : x.kind === 'xfer' ? ' ink2' : '')}>{signed(x.c, x.kind)}</span>
+                  </div>
+                ))}
+                <div className="sub"><span>小计</span><span className="mono">{MINUS + rm(day.sub)}</span></div>
+              </section>
+            </React.Fragment>
+          ))}
+          <Tear />
+        </div>
+      </div>
+      <button className="rec" data-action="record" onClick={onRecord}>记一笔</button>
+    </>
+  );
+}
+
+/* ===================== 统计 ===================== */
+function Donut({ ledger }) {
+  const total = ledger.exp, R = 58, SW = 22, C = 2 * Math.PI * R;
+  const ops = [1, .7, .5, .34, .27, .21, .16, .12, .1, .08];
+  let acc = 0;
+  const segs = ledger.catList.map((x, i) => {
+    const len = (x.c / total) * C; const s = { off: acc, len, op: ops[Math.min(i, ops.length - 1)] }; acc += len; return s;
+  });
+  return (
+    <svg width="150" height="150" viewBox="0 0 150 150" aria-label="本月支出分类占比">
+      <g transform="rotate(-90 75 75)">
+        {segs.map((s, i) => (
+          <circle key={i} cx="75" cy="75" r={R} fill="none" strokeWidth={SW} style={{ stroke: 'var(--ink)', opacity: s.op }}
+            strokeDasharray={`${Math.max(s.len - 1.6, .5)} ${C}`} strokeDashoffset={-s.off} />
+        ))}
+      </g>
+      <text x="75" y="70" textAnchor="middle" className="sans" style={{ fill: 'var(--ink2)', fontSize: 12 }}>本月支出</text>
+      <text x="75" y="90" textAnchor="middle" className="mono" style={{ fill: 'var(--ink)', fontSize: 15 }}>{fmt(total)}</text>
+    </svg>
+  );
+}
+
+function Bars({ months, sel, onSel }) {
+  const W = 329, H = 150, base = 122, max = 750000, gw = W / 6;
+  return (
+    <svg width={W} height={H + 18} viewBox={`0 0 ${W} ${H + 18}`} aria-label="近 6 个月收支">
+      {months.map((m, i) => {
+        const x = i * gw, cx = x + gw / 2, he = (m.exp / max) * (base - 8), hi = (m.inc / max) * (base - 8), on = i === sel;
+        return (
+          <g key={m.m} onClick={() => onSel(i)} style={{ cursor: 'pointer' }} data-month={m.m}>
+            <rect x={x + 2} y="0" width={gw - 4} height={H + 18} rx="8" style={{ fill: on ? 'var(--well)' : 'transparent' }} />
+            <rect x={cx - 14} y={base - he} width="12" height={he} rx="2" style={{ fill: 'var(--ink)', opacity: on ? 1 : .55 }} />
+            <rect x={cx + 2} y={base - hi} width="12" height={hi} rx="2" style={{ fill: 'var(--green)', opacity: on ? 1 : .55 }} />
+            <text x={cx} y={base + 20} textAnchor="middle" className="mono" style={{ fill: on ? 'var(--ink)' : 'var(--ink2)', fontSize: 13, fontWeight: on ? 500 : 400 }}>{m.m}</text>
+            {m.partial && <text x={cx} y={base + 38} textAnchor="middle" className="sans" style={{ fill: 'var(--ink2)', fontSize: 12 }}>至21日</text>}
+          </g>
+        );
+      })}
+      <line x1="0" x2={W} y1={base + .5} y2={base + .5} style={{ stroke: 'var(--ink2)', opacity: .5 }} />
+    </svg>
+  );
+}
+
+function StatsScreen({ ledger }) {
+  const [sel, setSel] = useState(5);
+  const m = ledger.months[sel];
+  const top = ledger.catList.slice(0, 3), rest = ledger.catList.slice(3);
+  const pct = (c) => Math.round((c / ledger.exp) * 100);
+  const restC = rest.reduce((s, x) => s + x.c, 0);
+  const ops = [1, .7, .5];
+  const maxC = ledger.catList[0].c;
+  return (
+    <div className="scroll">
+      <div className="lt-row"><h1 className="lt">统计</h1><span className="lt-aside mono">12月1日至21日</span></div>
+      <div style={{ height: 8 }} />
+      <section className="panel">
+        <div className="p-h"><span className="p-t">钱花在哪</span><span className="lbl mono">{rm(ledger.exp)}</span></div>
+        <div className="donut-wrap">
+          <Donut ledger={ledger} />
+          <div className="lg">
+            {top.map((x, i) => (
+              <div className="lg-row" key={x.name}><i style={{ opacity: ops[i] }} /><span>{x.name}</span><span className="mono">{pct(x.c)}%</span></div>
+            ))}
+            <div className="lg-row"><i style={{ opacity: .2 }} /><span>其余 {rest.length} 类</span><span className="mono">{pct(restC)}%</span></div>
+          </div>
+        </div>
+      </section>
+      <section className="panel">
+        <div className="mo-sel">
+          <div><div className="p-t">近 6 个月</div><div className="lbl" style={{ marginTop: 2 }}>点一个月看数</div></div>
+          <div className="mo-vals mono">
+            <div><span className="lbl sans">{m.m}支出</span>{MINUS + rm(m.exp)}</div>
+            <div className="green"><span className="lbl sans">收入</span>+{rm(m.inc)}</div>
+          </div>
+        </div>
+        <Bars months={ledger.months} sel={sel} onSel={setSel} />
+      </section>
+      <section className="panel" style={{ paddingTop: 12, paddingBottom: 8 }}>
+        <div className="p-h" style={{ marginBottom: 2 }}><span className="p-t">分类排行</span><span className="lbl">按金额</span></div>
+        {ledger.catList.map((x) => (
+          <div className="rank-row" key={x.name}>
+            <Icon name={CAT_ICON[x.name] || 'more'} size={20} style={{ color: 'var(--ink2)' }} />
+            <div className="rank-name">{x.name}<span className="rank-n mono">{x.n} 笔</span></div>
+            <span className="mono" style={{ fontSize: 16 }}>{rm(x.c)}</span>
+            <div className="rank-bar"><i style={{ width: (x.c / maxC) * 100 + '%' }} /></div>
+          </div>
+        ))}
+      </section>
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+/* ===================== 账户 ===================== */
+function AccountsScreen({ ledger }) {
+  const bal = ledger.bal;
+  const net = bal.reduce((s, b) => s + b, 0);
+  const assets = bal.filter((b) => b > 0).reduce((s, b) => s + b, 0);
+  const debt = -bal.filter((b) => b < 0).reduce((s, b) => s + b, 0);
+  return (
+    <div className="scroll">
+      <div className="lt-row"><h1 className="lt">账户</h1></div>
+      <div className="acc-net">
+        <div className="lbl">净额</div>
+        <div className="bl-big mono">{rm(net)}</div>
+        <div className="bl-sub">
+          <div><span className="lbl">资产</span><span className="mono">{rm(assets)}</span></div>
+          <div><span className="lbl">负债</span><span className="mono">{MINUS + rm(debt)}</span></div>
+        </div>
+        <div className="acc-split" aria-hidden="true">
+          {bal.map((b, i) => b > 0 && <i key={i} style={{ flex: b, opacity: [1, .7, 0, .45][i] }} />)}
+          <i style={{ flex: debt, opacity: 1, background: 'repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 5px)' }} />
+        </div>
+      </div>
+      <section className="panel" style={{ paddingTop: 4, paddingBottom: 4 }}>
+        {ACCOUNTS.map((a, i) => (
+          <div className="acc-row" key={a.name}>
+            <Icon name={a.icon} size={24} style={{ color: 'var(--ink2)' }} />
+            <div><div className="acc-name">{a.name}</div><div className="acc-type">{a.type}{bal[i] < 0 ? '　欠款 ' + rm(bal[i]) : ''}</div></div>
+            <span className="acc-bal mono">{bal[i] < 0 ? MINUS + rm(bal[i]) : rm(bal[i])}</span>
+          </div>
+        ))}
+      </section>
+      <div className="note"><Icon name="lock" size={16} style={{ marginTop: 3 }} /><span>账户和账单只存在这台 iPhone 上，<br />不上传，不用登录。</span></div>
+    </div>
+  );
+}
+
+/* ===================== 设置 ===================== */
+function SettingsScreen() {
+  const rows = [['默认账户', '现金'], ['币种', '马币 RM'], ['分类', '15 个'], ['外观', '跟随系统'], ['导出备份', 'CSV 文件']];
+  return (
+    <div className="scroll">
+      <div className="lt-row"><h1 className="lt">设置</h1></div>
+      <div style={{ height: 8 }} />
+      <section className="panel" style={{ paddingTop: 0, paddingBottom: 0 }}>
+        {rows.map(([k, v]) => <div className="set-row" key={k}><span>{k}</span><span>{v}</span></div>)}
+      </section>
+      <div className="note"><Icon name="lock" size={16} style={{ marginTop: 3 }} /><span>数据只存在这台 iPhone 上。换手机前，先导出一份备份。</span></div>
+    </div>
+  );
+}
+
+/* ===================== 记一笔: readout + keypad (signature) ===================== */
+function Digits({ s }) {
+  const [ip, dp = ''] = s.split('.');
+  const has = s.includes('.');
+  const out = [];
+  const n = ip.length;
+  for (let i = 0; i < n; i++) {
+    out.push(<span key={'d' + i + ip[i]} className="new">{ip[i]}</span>);
+    const r = n - 1 - i;
+    if (r > 0 && r % 3 === 0) out.push(<span key={'c' + r} className="new">,</span>);
+  }
+  if (has) out.push(<span key="dot" className="new">.</span>);
+  dp.split('').forEach((ch, j) => out.push(<span key={'f' + j + ch} className="new">{ch}</span>));
+  const len = s.length + Math.floor((n - 1) / 3);
+  return <span className={'ro-dig mono' + (len > 8 ? ' s2' : '')}>{out}</span>;
+}
+
+function Readout({ d, last }) {
+  const catLabel = d.kind === 'exp' ? '支出 ' + d.cat : d.kind === 'inc' ? '收入 ' + d.cat : '转账';
+  return (
+    <div className="readout" data-readout="">
+      <div className="ro-top">
+        <span>{catLabel}</span>
+        {last && <span className="last">上一笔 {last.title} <span className="mono">{signed(last.c, last.kind)}</span></span>}
+      </div>
+      <div className="ro-num">
+        {d.kind !== 'xfer' && <span className={'ro-sign mono' + (d.kind === 'inc' ? ' inc' : '')}>{d.kind === 'exp' ? MINUS : '+'}</span>}
+        <span className="ro-cur mono">RM</span>
+        <Digits s={d.amount} />
+        <span className="caret" />
+      </div>
+    </div>
+  );
+}
+
+function Keypad({ d, onKey, onSave }) {
+  const c = toCents(d.amount);
+  const K = (k, label, cls = '') => (
+    <button key={k} data-key={k} className={'key mono ' + cls} onClick={() => onKey(k)} aria-label={k === 'del' ? '退格' : k === '.' ? '小数点' : k}>{label}</button>
+  );
+  return (
+    <div className="kp">
+      <div className="kp-d">
+        {['7', '8', '9', '4', '5', '6', '1', '2', '3'].map((k) => K(k, k))}
+        {K('0', '0', 'zero')}
+        {K('.', '.', 'fn dot')}
+      </div>
+      <div className="kp-f">
+        {K('del', <Icon name="back" size={26} />, 'fn')}
+        <button data-key="save" className="key save sans" disabled={!(c > 0)} onClick={onSave} aria-label="记下">
+          <span className="sv-t">记下</span>
+          <span className="sv-a mono">{rm(c)}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function RecordSheet({ d, sd, ledger, onCancel, onSave, closing }) {
+  const last = ledger.days[0].items[0];
+  const setKind = (kind) => sd({ ...d, kind, cat: kind === 'inc' ? '工资' : kind === 'exp' ? '餐饮' : d.cat });
+  const cats = d.kind === 'inc' ? INC_CATS : EXP_CATS;
+  const cyc = (i) => (i + 1) % ACCOUNTS.length;
+  return (
+    <>
+      <div className={'dim' + (closing ? ' out' : '')} onClick={onCancel} />
+      <div className={'sheet sans' + (closing ? ' out' : '')} data-sheet="">
+        <div className="grab" />
+        <div className="sh-head">
+          <button className="txt-btn" onClick={onCancel}>取消</button>
+          <div className="seg" role="tablist">
+            {[['exp', '支出'], ['inc', '收入'], ['xfer', '转账']].map(([k, l]) => (
+              <button key={k} data-kind={k} className={d.kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>
+            ))}
+          </div>
+          <span />
+        </div>
+        <Readout d={d} last={last} />
+        {d.kind === 'xfer' ? (
+          <div className="xfer">
+            <button className="xfer-row" onClick={() => sd({ ...d, from: cyc(d.from) })}><span className="lbl">从</span><span>{ACCOUNTS[d.from].name}</span></button>
+            <button className="xfer-row" onClick={() => sd({ ...d, to: cyc(d.to) })}><span className="lbl">转到</span><span>{ACCOUNTS[d.to].name}</span></button>
+          </div>
+        ) : (
+          <div className="cats">
+            {cats.map((k) => (
+              <button key={k} data-cat={k} className={'cat' + (d.cat === k ? ' on' : '')} onClick={() => sd({ ...d, cat: k })}>
+                <Icon name={CAT_ICON[k]} size={22} />{k}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="meta">
+          {d.kind !== 'xfer'
+            ? <button className="chip" onClick={() => sd({ ...d, acct: cyc(d.acct) })}><Icon name={ACCOUNTS[d.acct].icon} size={18} style={{ color: 'var(--ink2)' }} />{ACCOUNTS[d.acct].short}<Icon name="chevdown" size={14} style={{ color: 'var(--ink2)' }} /></button>
+            : <span />}
+          <button className="chip"><Icon name="time" size={18} style={{ color: 'var(--ink2)' }} /><span className="mono" style={{ fontSize: 15 }}>今天 12:40</span></button>
+          <label className="chip"><input value={d.note} placeholder="备注，可不填" onChange={(ev) => sd({ ...d, note: ev.target.value })} /></label>
+        </div>
+        <Keypad d={d} onKey={(k) => sd({ ...d, amount: applyKey(d.amount, k) })} onSave={onSave} />
+      </div>
+    </>
+  );
+}
+
+/* ===================== one phone = one state machine ===================== */
+function AppPhone({ id, initialTab = '账单', ledger, onSave, freshId, dark, draft, setDraft, sheet, setSheet }) {
+  const [tab, setTab] = useState(initialTab);
+  const [sheetL, setSheetL] = useState(false);
+  const [draftL, setDraftL] = useState(freshDraft);
+  const open = sheet ?? sheetL, setOpen = setSheet ?? setSheetL;
+  const d = draft ?? draftL, sd = setDraft ?? setDraftL;
+  const [mounted, setMounted] = useState(open);
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (open) { setMounted(true); setClosing(false); return; }
+    if (!mounted) return;
+    setClosing(true);
+    const t = setTimeout(() => { setMounted(false); setClosing(false); }, 220);
+    return () => clearTimeout(t);
+  }, [open]);
+  const record = () => { sd(freshDraft()); setOpen(true); };
+  const save = () => { if (onSave(d)) { sd(freshDraft()); setTab('账单'); setOpen(false); } };
+  return (
+    <div data-phone={id} className="sans">
+      <IosFrame time="12:40" battery={78} darkMode={dark} screenBg={dark ? '#111214' : '#ECEEF0'}>
+        <div className="scr">
+          {tab === '账单' && <BillsScreen ledger={ledger} onRecord={record} freshId={freshId} />}
+          {tab === '统计' && <StatsScreen ledger={ledger} />}
+          {tab === '账户' && <AccountsScreen ledger={ledger} />}
+          {tab === '设置' && <SettingsScreen />}
+          <TabBar tab={tab} onTab={setTab} />
+          {mounted && <RecordSheet d={d} sd={sd} ledger={ledger} closing={closing} onCancel={() => setOpen(false)} onSave={save} />}
+        </div>
+      </IosFrame>
+    </div>
+  );
+}
+
+/* ===================== board ===================== */
+function Label({ name, note, w = 417 }) {
+  return <div style={{ width: w, marginBottom: 16 }}><div className="bd-label-name">{name}</div><div className="bd-label-note" dangerouslySetInnerHTML={{ __html: note }} /></div>;
+}
+
+function Board() {
+  const [theme, setTheme] = useState(new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light');
+  const [added, setAdded] = useState([]);
+  const [draft1, setDraft1] = useState({ ...freshDraft(), amount: '12.5' });
+  const [sheet1, setSheet1] = useState(true);
+  const ledger = useMemo(() => buildLedger(added), [added]);
+  const seq = useRef(0);
+  useEffect(() => { document.documentElement.style.background = theme === 'dark' ? '#17191C' : '#D2D5D9'; }, [theme]);
+
+  const save = (d) => {
+    const c = toCents(d.amount);
+    if (!(c > 0)) return null;
+    seq.current += 1;
+    const title = d.note.trim() || (d.kind === 'xfer' ? '转账' : d.cat);
+    const entry = { id: 'n' + seq.current, t: '12:40', title, cat: d.kind === 'xfer' ? '转账' : d.cat, acct: d.kind === 'xfer' ? d.from : d.acct, from: d.from, to: d.to, c, kind: d.kind };
+    setAdded((a) => [entry, ...a]);
+    return entry;
+  };
+  const freshId = added.length ? added[0].id : null;
+  const dark = theme === 'dark';
+  const P = { ledger, onSave: save, freshId, dark };
+
+  // geometry (px, board coordinates)
+  const M = 64, ROW1 = 300, PH = 876, PW = 417;
+  const CUX = M + PW + 48, CUY = ROW1 + 58, PAD = 28;
+  const ROW2 = ROW1 + 58 + PH + 96;
+  const sc = 2, kpTop = (104 + 12) * sc;
+  const noteX = CUX + 361 * sc + PAD * 2 + 30;
+  const y = (v) => CUY + PAD + v;
+  const swatches = dark
+    ? [['铝', '#111214'], ['纸', '#1C1E21'], ['墨', '#ECEEF0'], ['进账', '#4CC487']]
+    : [['铝', '#ECEEF0'], ['纸', '#FFFFFF'], ['墨', '#16181B'], ['进账', '#16774A']];
+
+  return (
+    <div className={'board sans t-' + theme} style={{ height: ROW2 + 58 + 96 + PH + 110 }}>
+      {/* title block */}
+      <div style={{ position: 'absolute', left: M, top: 64, width: 760 }}>
+        <div className="bd-dir">方向一「计算器」</div>
+        <div className="bd-title">记一笔</div>
+        <div className="bd-lede">一台只用来记账的计算器。按金额，点分类，记下。<br />账单是它打出来的一卷纸带。</div>
+      </div>
+      <div style={{ position: 'absolute', right: M, top: 64, textAlign: 'right' }}>
+        <div className="bd-toggle" role="group" aria-label="外观">
+          <button data-theme="light" className={!dark ? 'on' : ''} onClick={() => setTheme('light')}>浅色</button>
+          <button data-theme="dark" className={dark ? 'on' : ''} onClick={() => setTheme('dark')}>深色</button>
+        </div>
+        <div className="bd-spec">
+          {swatches.map(([n, h]) => <div className="bd-sw" key={n}><i style={{ background: h }} /><b>{n}</b><span className="mono">{h}</span></div>)}
+        </div>
+        <div className="bd-fonts">数字 <span className="mono">Chivo Mono 0123456789</span><br />中文 苹方，Windows 预览回落思源黑体</div>
+      </div>
+
+      {/* row 1: 记一笔 phone + keypad close-up */}
+      <div style={{ position: 'absolute', left: M, top: ROW1 }}>
+        <Label name="记一笔" note="面板就是整台计算器：读数窗在上，键盘占下半屏。" />
+        <AppPhone id="record" {...P} draft={draft1} setDraft={setDraft1} sheet={sheet1} setSheet={setSheet1} />
+      </div>
+      <div style={{ position: 'absolute', left: CUX, top: ROW1 }}>
+        <Label name="键盘特写，2 倍" note="和左边那台连着：在这里按，左边的读数一起变。" w={600} />
+      </div>
+      <div className="cu-plate sans" data-closeup="" style={{ position: 'absolute', left: CUX, top: CUY, width: 361 * sc + PAD * 2, height: (104 + 12 + 226) * sc + PAD * 2 }}>
+        <div style={{ width: 361, transform: `scale(${sc})`, transformOrigin: '0 0' }}>
+          <Readout d={draft1} last={ledger.days[0].items[0]} />
+          <Keypad d={draft1} onKey={(k) => setDraft1((d) => ({ ...d, amount: applyKey(d.amount, k) }))}
+            onSave={() => { if (save(draft1)) { setDraft1(freshDraft()); setSheet1(false); } }} />
+        </div>
+      </div>
+      {/* annotations */}
+      <div className="cu-lead" style={{ left: noteX - 70, top: y(52 * sc), width: 58 }} />
+      <div className="cu-note" style={{ left: noteX, top: y(52 * sc) - 13, width: 1600 - 48 - noteX }}><b>读数窗</b><span>新按的数字从下面滚上来。<br />三位一个逗号，<br />最多两位小数。</span></div>
+      <div className="cu-lead" style={{ left: noteX - 70, top: y(kpTop + 26 * sc), width: 58 }} />
+      <div className="cu-note" style={{ left: noteX, top: y(kpTop + 26 * sc) - 13, width: 1600 - 48 - noteX }}><b>功能键</b><span>退格和小数点是中灰，<br />跟数字分开。</span></div>
+      <div className="cu-lead" style={{ left: noteX - 70, top: y(kpTop + (58 + 84) * sc), width: 58 }} />
+      <div className="cu-note" style={{ left: noteX, top: y(kpTop + (58 + 84) * sc) - 13, width: 1600 - 48 - noteX }}><b>「记下」</b><span>整台最深的一块。<br />金额为 0 时按不下去。<br />键上写着这一笔<br />会记下多少钱。</span></div>
+      <div className="cu-vlead" style={{ left: CUX + PAD + 60 * sc, top: y((104 + 12 + 226) * sc) + 8, height: 40 }} />
+      <div className="cu-note" style={{ left: CUX + PAD + 60 * sc + 16, top: y((104 + 12 + 226) * sc) + 34, width: 560 }}><b>数字键</b><span>最浅，按下去沉 1px。整块键盘只靠明度分组，没有一个彩色键；<br />彩色只留给进账。</span></div>
+
+      {/* row 2: the other three */}
+      {[
+        ['bills', '账单', '账单', '一卷打印纸带：每笔一行，金额右对齐。<br />每天末尾打一行小计，然后撕开。', 0, 0],
+        ['stats', '统计', '统计', '分类不配彩虹色，环形图只用墨的深浅；绿色只出现在收入上。', 1, 96],
+        ['accounts', '账户', '账户', '信用卡欠款记成负数，净额一眼看清。', 2, 40],
+      ].map(([id, tab, name, note, i, dy]) => (
+        <div key={id} style={{ position: 'absolute', left: M + i * (PW + 110), top: ROW2 + dy }}>
+          <Label name={name} note={note} />
+          <AppPhone id={id} initialTab={tab} {...P} />
+        </div>
+      ))}
+      <div className="bd-foot">原型：React 18 单文件，手机为 iPhone 15 Pro 393×852。数据为 2026 年 12 月 21 日 12:40 的示例账本。</div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Board />);
+</script>
+</body>
+</html>

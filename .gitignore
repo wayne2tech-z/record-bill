@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dev-dist/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Local tooling, not part of the app
+.agents/
+.claude/
+skills-lock.json
+
+# Screenshots from the polish loop (tens of MB; regenerate with design/tools/*.mjs)
+design/app-shots/
+design/design-demos/shots/

@@ -1,0 +1,9 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:4173",
+      "localStorage": [{ "name": "record-bill.preferences.v1", "value": "{\"firstLaunchNoticeSeen\":true}" }]
+    }
+  ]
+}

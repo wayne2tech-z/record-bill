@@ -1,0 +1,244 @@
+/* 分类管理 and its editor. */
+
+.cat-add {
+  margin-right: 12px;
+  min-height: var(--app-min-target);
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--app-surface2);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cat-add ion-icon {
+  font-size: 18px;
+}
+.cat-seg {
+  margin: 14px 16px 12px;
+  width: calc(100% - 32px);
+  --background: var(--app-surface2);
+}
+.cat-seg ion-segment-button {
+  --indicator-color: var(--app-seg-on);
+  --color: var(--app-muted);
+  --color-checked: var(--app-text);
+  min-height: var(--app-min-target);
+  font-size: calc(15 * var(--u));
+}
+.cat-item {
+  --inner-padding-end: 6px;
+}
+.cat-item + .cat-item {
+  border-top: 1px solid var(--app-hair);
+}
+/* the generic `.set-item + .set-item .set-row` border would stop short of the handle */
+.cat-item + .cat-item .set-row {
+  border-top: 0;
+}
+.cat-handle {
+  align-self: center;
+  margin: 0;
+  min-width: var(--app-min-target);
+  min-height: var(--app-min-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-muted);
+}
+.cat-hidden .set-label,
+.cat-hidden .set-icon {
+  color: var(--app-muted);
+}
+.cat-tag {
+  padding: 0 6px;
+  border: 1px solid var(--app-rail);
+  border-radius: 6px;
+  font-size: calc(12 * var(--u));
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+
+/* ---- editor ---- */
+.cated-content {
+  --background: var(--app-surface);
+}
+.cated {
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+  color: var(--app-text);
+}
+.cated-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 56px;
+}
+.cated-title {
+  margin: 0;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+}
+.cated-link {
+  justify-self: start;
+  min-width: var(--app-min-target);
+  min-height: var(--app-min-target);
+  background: none;
+  color: var(--app-muted);
+  font-family: inherit;
+  font-size: calc(16 * var(--u));
+}
+.cated-link.strong {
+  justify-self: end;
+  color: var(--app-text);
+  font-weight: 600;
+}
+.cated-link:disabled {
+  color: var(--app-rail);
+}
+.cated-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  color: var(--app-muted);
+}
+.cated-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 14px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: var(--app-surface2);
+}
+.cated-name:focus-within {
+  border-color: var(--app-text);
+}
+.cated-name ion-icon {
+  flex: none;
+  font-size: 22px;
+  color: var(--app-text);
+}
+.cated-name input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px 0 0;
+  border: 0;
+  background: none;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: max(16px, calc(17 * var(--u)));
+  font-weight: 400;
+  outline: none;
+}
+.cated-name:has(input[aria-invalid='true']) {
+  border-color: var(--app-orange-text);
+}
+.cated-error {
+  font-size: calc(13 * var(--u));
+  font-weight: 400;
+  color: var(--app-orange-text);
+}
+.cated-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+}
+.cated-icon {
+  aspect-ratio: 1;
+  min-height: var(--app-min-target);
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: var(--app-surface2);
+  color: var(--app-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+.cated-icon.on {
+  border-color: var(--app-text);
+  color: var(--app-text);
+}
+.cated-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cated-place {
+  flex: 1 1 calc(110 * var(--u));
+  font-size: calc(15 * var(--u));
+  color: var(--app-text);
+}
+/* The pair wraps as one, so 上移 and 下移 never end up on different lines. */
+.cated-moves {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.cated-move {
+  min-height: var(--app-min-target);
+  min-width: var(--app-min-target);
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--app-surface2);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(15 * var(--u));
+  font-weight: 500;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cated-move:disabled {
+  color: var(--app-rail);
+}
+.cated-toggle {
+  margin-top: 24px;
+  padding: 4px 14px 12px;
+  border-radius: 12px;
+  background: var(--app-surface2);
+}
+.cated-toggle ion-toggle {
+  width: 100%;
+  min-height: 48px;
+  font-size: calc(16 * var(--u));
+  /* The default off-track nearly vanishes on the dark surface. */
+  --track-background: var(--app-rail);
+  --track-background-checked: var(--app-inv-bg);
+  --handle-background-checked: var(--app-inv-text);
+}
+.cated-toggle small,
+.cated-danger small {
+  display: block;
+  font-size: calc(13 * var(--u));
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+.cated-danger {
+  margin-top: 28px;
+}
+.cated-delete {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--app-surface2);
+  color: var(--ion-color-danger, #c5000f);
+  font-family: inherit;
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+}
+.cated-delete:disabled {
+  color: var(--app-muted);
+}
+.cated-danger small {
+  margin-top: 8px;
+}

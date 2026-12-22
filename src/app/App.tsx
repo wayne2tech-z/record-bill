@@ -1,0 +1,97 @@
+import {
+  IonApp,
+  IonIcon,
+  IonLabel,
+  IonRouterOutlet,
+  IonTabBar,
+  IonTabButton,
+  IonTabs,
+} from '@ionic/react';
+import { IonReactHashRouter } from '@ionic/react-router';
+import { pieChart, pieChartOutline, receipt, receiptOutline, settings, settingsOutline, wallet, walletOutline } from 'ionicons/icons';
+import { Navigate, Route } from 'react-router-dom';
+import { AccountDetailPage } from '../features/accounts/AccountDetailPage';
+import { AccountsPage } from '../features/accounts/AccountsPage';
+import { CategoriesPage } from '../features/categories/CategoriesPage';
+import { EntriesPage } from '../features/entries/EntriesPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
+import { CategoryDrilldownPage } from '../features/stats/CategoryDrilldownPage';
+import { FirstLaunch } from '../features/onboarding/FirstLaunch';
+import { StatsPage } from '../features/stats/StatsPage';
+import { t } from '../shared/i18n';
+import { ServicesProvider } from './services';
+
+function StartupScreen({ state }: { state: 'loading' | 'failed' }) {
+  return (
+    <div className="startup" role="status">
+      {state === 'loading' ? (
+        <p>{t.common.loading}</p>
+      ) : (
+        <>
+          <h1>{t.common.loadFailedTitle}</h1>
+          <p>{t.common.loadFailedMessage}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Hash routing: GitHub Pages has no server-side rewrites, so deep links must live after "#".
+export function App() {
+  return (
+    <IonApp>
+      <ServicesProvider fallback={(state) => <StartupScreen state={state} />}>
+        <AppRoutes />
+        <FirstLaunch />
+      </ServicesProvider>
+    </IonApp>
+  );
+}
+
+function AppRoutes() {
+  return (
+      <IonReactHashRouter>
+        <IonTabs>
+          <IonRouterOutlet>
+            <Route path="/entries" element={<EntriesPage />} />
+            <Route path="/stats" element={<StatsPage />} />
+            <Route path="/stats/category/:categoryId/:month" element={<CategoryDrilldownPage />} />
+            <Route path="/accounts" element={<AccountsPage />} />
+            <Route path="/accounts/:accountId" element={<AccountDetailPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings/categories" element={<CategoriesPage />} />
+            <Route path="/" element={<Navigate to="/entries" replace />} />
+          </IonRouterOutlet>
+          {/* Toasts anchor above this (positionAnchor), so they never cover the tabs. */}
+          <IonTabBar slot="bottom" id="app-tab-bar">
+            <IonTabButton tab="entries" href="/entries">
+              <TabIcon on={receipt} off={receiptOutline} />
+              <IonLabel>{t.tabs.entries}</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="stats" href="/stats">
+              <TabIcon on={pieChart} off={pieChartOutline} />
+              <IonLabel>{t.tabs.stats}</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="accounts" href="/accounts">
+              <TabIcon on={wallet} off={walletOutline} />
+              <IonLabel>{t.tabs.accounts}</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="settings" href="/settings">
+              <TabIcon on={settings} off={settingsOutline} />
+              <IonLabel>{t.tabs.settings}</IonLabel>
+            </IonTabButton>
+          </IonTabBar>
+        </IonTabs>
+      </IonReactHashRouter>
+  );
+}
+
+/** iOS tab bar convention: outline glyph when idle, filled when selected (Ionic adds .tab-selected). */
+function TabIcon({ on, off }: { on: string; off: string }) {
+  return (
+    <>
+      <IonIcon icon={off} className="tab-off" aria-hidden="true" />
+      <IonIcon icon={on} className="tab-on" aria-hidden="true" />
+    </>
+  );
+}

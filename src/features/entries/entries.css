@@ -1,0 +1,588 @@
+/* 账单 page top: one big number + "/ reference" + progress capsule (direction 3). */
+
+.bill-top {
+  padding: calc(env(safe-area-inset-top) + 6px) 20px 4px;
+  color: var(--app-text);
+}
+.bill-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 -10px;
+}
+.bill-month {
+  margin: 0;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+}
+.bill-biglabel {
+  margin-top: 6px;
+  font-size: calc(14 * var(--u));
+  color: var(--app-muted);
+}
+.bill-bigline {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  margin-top: 2px;
+}
+.bill-bigrm {
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+  font-stretch: 85%;
+  padding-bottom: 0.4em;
+}
+.bill-big {
+  font-size: min(calc(56 * var(--u)), 68px);
+  line-height: 1;
+  font-weight: 700;
+  font-stretch: 78%;
+  letter-spacing: -0.01em;
+}
+.bill-ref {
+  display: flex;
+  flex-direction: column;
+  margin-left: 8px;
+  padding-bottom: 5px;
+  font-size: calc(13 * var(--u));
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+.bill-prog {
+  position: relative;
+  height: 14px;
+  margin-top: 14px;
+  border-radius: 7px;
+  background: var(--app-track);
+}
+.bill-prog-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 7px;
+  background: var(--app-orange);
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bill-prog-tick {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--app-text);
+}
+.bill-proglab {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: calc(13 * var(--u));
+  color: var(--app-muted);
+}
+.bill-tickglyph {
+  display: inline-block;
+  width: 2px;
+  height: 0.85em;
+  margin-right: 6px;
+  border-radius: 1px;
+  background: var(--app-text);
+  vertical-align: -0.1em;
+}
+.bill-inout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-hair);
+}
+.bill-inout > div {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.bill-lab {
+  font-size: calc(13 * var(--u));
+  color: var(--app-muted);
+}
+.bill-v {
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  font-stretch: 92%;
+}
+.mint {
+  color: var(--app-mint-text);
+}
+
+/* Floating 记一笔 pill, centred above the tab bar. */
+.bill-add {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  min-height: 54px;
+  padding: 0 26px 0 20px;
+  border-radius: 27px;
+  background: var(--app-inv-bg);
+  color: var(--app-inv-text);
+  font-family: inherit;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(5, 10, 20, 0.28);
+  z-index: 5;
+}
+.bill-add ion-icon {
+  font-size: 22px;
+}
+.bill-add:active {
+  transform: translateX(-50%) scale(0.97);
+}
+
+/* ---- top bar: month switcher, search, filter ---- */
+.bill-month-all {
+  padding-left: 10px;
+}
+.bill-monthnav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.bill-tools {
+  display: flex;
+  align-items: center;
+}
+.bill-iconbtn {
+  position: relative;
+  min-width: var(--app-min-target);
+  min-height: var(--app-min-target);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: none;
+  color: var(--app-text);
+  font-size: 22px;
+}
+.bill-iconbtn:disabled {
+  color: var(--app-rail);
+}
+.bill-iconbtn.on {
+  background: var(--app-surface2);
+}
+.bill-badge {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--app-inv-bg);
+  color: var(--app-inv-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.bill-search {
+  flex: 1;
+  padding: 0;
+  --background: var(--app-surface2);
+  --color: var(--app-text);
+  --placeholder-color: var(--app-muted);
+  --icon-color: var(--app-muted);
+  --cancel-button-color: var(--app-text);
+}
+/* WebKit draws its own clear button in search inputs; Ionic already has one. */
+.bill-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* ---- search / filter summary ---- */
+.bill-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--app-hair);
+}
+.bill-results-n {
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+}
+.bill-clear {
+  margin-left: auto;
+  min-height: var(--app-min-target);
+  background: none;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(14 * var(--u));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- capsule timeline (the signature) ---- */
+.tl {
+  /* Grows with the text so "12:15" never breaks across lines. */
+  --tl-time: max(46px, calc(40 * var(--u)));
+  --tl-cap: 32px;
+  position: relative;
+  padding: 6px 0 120px;
+}
+.tl-rail {
+  position: absolute;
+  /* centre of the capsule column: padding 20 + time 46 + gap 8 + half of 32 */
+  left: calc(20px + var(--tl-time) + 8px + var(--tl-cap) / 2 - 1px);
+  top: 28px;
+  bottom: 120px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--app-rail);
+}
+.tl-dayh {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tl-time) var(--tl-cap) 1fr;
+  column-gap: 8px;
+  /* Top-aligned: when large text stacks the header, the dot stays beside its first line. */
+  align-items: start;
+  margin-top: 8px;
+  padding: 0 20px;
+}
+.tl-node {
+  justify-self: center;
+  /* Centre of the first line: 24px into the 48px header. */
+  margin-top: 17.5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2.5px solid var(--app-text);
+  background: var(--app-bg);
+  position: relative;
+  z-index: 1;
+}
+.tl-dayx {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  min-height: 48px;
+  gap: 2px 12px;
+  min-width: 0;
+  padding: 4px 0;
+}
+.tl-dayt {
+  flex: 1 1 auto;
+  margin: 0;
+  line-height: 1.3;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+}
+.tl-days {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 6px;
+  font-size: calc(13 * var(--u));
+  font-weight: 400;
+  color: var(--app-muted);
+}
+.tl-dsum {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.tl-dsum-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  font-stretch: 92%;
+}
+.tl-dsum-lab {
+  font-size: calc(12 * var(--u));
+  font-weight: 400;
+  color: var(--app-muted);
+}
+.tl-dsum-item.mint,
+.tl-dsum-item.mint .tl-dsum-lab {
+  color: var(--app-mint-text);
+}
+
+.tl-slide {
+  background: transparent;
+}
+/* iOS mode draws a bottom border under the swipe options; across the timeline it reads as a break. */
+.tl-slide ion-item-options {
+  border-bottom: 0;
+}
+.tl-item {
+  --background: transparent;
+  --background-activated: var(--app-surface2);
+  --background-focused: var(--app-surface2);
+  --background-hover: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: 0;
+  --color: var(--app-text);
+}
+.tl-row {
+  display: grid;
+  grid-template-columns: var(--tl-time) var(--tl-cap) 1fr;
+  column-gap: 8px;
+  align-items: start;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 20px;
+}
+.tl-time {
+  white-space: nowrap;
+  padding-top: 2px;
+  text-align: right;
+  font-size: calc(13 * var(--u));
+  color: var(--app-muted);
+}
+.tl-cap {
+  justify-self: center;
+  width: 20px;
+  border-radius: 10px;
+  position: relative;
+  z-index: 1;
+}
+.tl-cap.out {
+  background: var(--app-orange);
+}
+.tl-cap.in {
+  background: var(--app-mint);
+}
+.tl-cap.move {
+  background: var(--app-bg);
+  border: 2px solid var(--app-muted);
+}
+.tl-cap.fresh {
+  transform-origin: top;
+  animation: tl-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tl-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-cap.fresh {
+    animation: none;
+  }
+}
+.tl-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.tl-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  line-height: 1.3;
+}
+.tl-title {
+  flex: 1 1 calc(80 * var(--u));
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-fresh {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--app-rail);
+  border-radius: 6px;
+  font-size: calc(12 * var(--u));
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+.tl-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: calc(13 * var(--u));
+  color: var(--app-muted);
+}
+.tl-meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-meta ion-icon {
+  font-size: 14px;
+  flex: none;
+}
+.tl-cat {
+  flex: none;
+}
+.tl-acc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--app-rail);
+}
+.tl-acc.solo {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+.tl-amt {
+  flex: none;
+  margin-left: auto;
+  padding-left: 8px;
+  text-align: right;
+  white-space: nowrap;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  font-stretch: 92%;
+}
+.tl-amt.in {
+  color: var(--app-mint-text);
+}
+.tl-amt.move {
+  color: var(--app-muted);
+  font-weight: 500;
+}
+
+/* ---- filter sheet ---- */
+.flt-content {
+  --background: var(--app-surface);
+}
+.flt {
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+  color: var(--app-text);
+}
+.flt-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 56px;
+}
+.flt-head .flt-link:last-child {
+  justify-self: end;
+}
+.flt-title {
+  margin: 0;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+}
+.flt-link {
+  justify-self: start;
+  min-width: var(--app-min-target);
+  min-height: var(--app-min-target);
+  background: none;
+  color: var(--app-muted);
+  font-family: inherit;
+  font-size: calc(16 * var(--u));
+}
+.flt-sec {
+  margin: 18px 0 10px;
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  color: var(--app-muted);
+}
+.flt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.flt-chip {
+  min-height: var(--app-min-target);
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: var(--app-surface2);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(14 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flt-chip ion-icon {
+  font-size: 18px;
+  color: var(--app-muted);
+}
+.flt-chip.on {
+  border-color: var(--app-text);
+  font-weight: 600;
+}
+.flt-chip.on ion-icon {
+  color: var(--app-text);
+}
+.flt-range {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.flt-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: calc(13 * var(--u));
+  color: var(--app-muted);
+}
+.flt-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--app-min-target);
+  padding: 0 12px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: var(--app-surface2);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: max(16px, calc(16 * var(--u)));
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.flt-field input[aria-invalid='true'] {
+  border-color: var(--app-orange-text);
+}
+.flt-dash {
+  padding-bottom: 12px;
+  color: var(--app-muted);
+}
+.flt-apply {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 28px;
+  border-radius: 14px;
+  background: var(--app-inv-bg);
+  color: var(--app-inv-text);
+  font-family: inherit;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+}
+.flt-apply:disabled {
+  background: var(--app-key);
+  color: var(--app-muted);
+}

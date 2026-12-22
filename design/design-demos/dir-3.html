@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600">
+<title>记一笔：方向三「钱有形状」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0A1220; min-width: 1600px; }
+  body {
+    font-family: "Archivo", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-synthesis: none; line-break: strict;
+    -webkit-font-smoothing: antialiased; color: #E8ECF3;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  input { font: inherit; color: inherit; }
+  .n { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+  /* ---------- phone theme tokens ---------- */
+  .jy {
+    --bg: #F2F4F7; --surface: #FFFFFF; --surface2: #E9EDF3; --segOn: #FFFFFF; --rail: #C3CCD9;
+    --hair: rgba(15,26,44,.10); --text: #0F1A2C; --muted: #566377;
+    --orange: #E0640A; --orangeText: #B0510A; --mint: #2FB487; --mintText: #0C7A52;
+    --track: #E1E6EE; --invBg: #0F1A2C; --invText: #FFFFFF; --scrim: rgba(8,14,26,.42); --key: #EDF0F5;
+    position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--text);
+    font-size: 15px;
+  }
+  .jy.dark {
+    --bg: #0E1626; --surface: #172236; --surface2: #213049; --segOn: #34476B; --rail: #2E3E5A;
+    --hair: rgba(255,255,255,.08); --text: #ECEFF5; --muted: #9AA6BB;
+    --orange: #FF9F45; --orangeText: #FFB066; --mint: #5ED6A6; --mintText: #6FE0B2;
+    --track: #22314A; --invBg: #ECEFF5; --invText: #0E1626; --scrim: rgba(0,0,0,.55); --key: #22324C;
+  }
+  .jy-scroll { position: absolute; left: 0; right: 0; top: 0; bottom: 56px; overflow-y: auto; scrollbar-width: none; }
+  .jy-scroll::-webkit-scrollbar { display: none; }
+
+  /* tab bar */
+  .jy-tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; display: flex; background: var(--bg); border-top: 1px solid var(--hair); z-index: 6; }
+  .jy-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--muted); }
+  .jy-tab.on { color: var(--text); font-weight: 600; }
+
+  /* bill top: one big number + / reference + capsule */
+  .jy-billtop { padding: 6px 20px 4px; }
+  .jy-topbar { display: flex; justify-content: space-between; align-items: center; height: 40px; }
+  .jy-month { font-size: 17px; font-weight: 600; }
+  .jy-m13 { font-size: 13px; color: var(--muted); }
+  .jy-biglabel { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .jy-bigline { display: flex; align-items: flex-end; gap: 6px; margin-top: 2px; }
+  .jy-bigrm { font-size: 20px; font-weight: 600; font-stretch: 85%; padding-bottom: 8px; }
+  .jy-big { font-size: 56px; line-height: 1; font-weight: 700; font-stretch: 78%; letter-spacing: -0.01em; }
+  .jy-ref { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); padding-bottom: 5px; margin-left: 8px; line-height: 1.35; }
+  .jy-ref .n { font-stretch: 90%; }
+  .jy-prog { position: relative; height: 14px; border-radius: 7px; background: var(--track); margin-top: 14px; }
+  .jy-prog-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: var(--orange); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+  .jy-prog-tick { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
+  .jy-proglab { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .jy-tickglyph { display: inline-block; width: 2px; height: 11px; background: var(--text); border-radius: 1px; margin-right: 6px; vertical-align: -1px; }
+  .jy-inout { display: flex; gap: 22px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .jy-inout > div { display: flex; align-items: baseline; gap: 7px; }
+  .jy-lab { font-size: 13px; color: var(--muted); }
+  .jy-v15 { font-size: 15px; font-weight: 600; font-stretch: 92%; }
+  .jy-mint { color: var(--mintText); }
+
+  /* capsule timeline */
+  .jy-tl { position: relative; padding: 10px 20px 136px; }
+  .jy-rail { position: absolute; left: 89px; top: 34px; bottom: 112px; width: 2px; background: var(--rail); border-radius: 1px; }
+  .jy-dayh { position: relative; display: grid; grid-template-columns: 46px 32px 1fr auto; column-gap: 8px; align-items: center; min-height: 48px; margin-top: 8px; }
+  .jy-node { justify-self: center; width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--text); position: relative; z-index: 1; }
+  .jy-dayt { font-size: 16px; font-weight: 600; }
+  .jy-days { font-size: 13px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+  .jy-dsum { text-align: right; display: flex; align-items: baseline; gap: 6px; }
+  .jy-row { display: grid; grid-template-columns: 46px 32px 1fr auto; column-gap: 8px; align-items: start; padding: 6px 0; }
+  .jy-time { font-size: 13px; color: var(--muted); text-align: right; padding-top: 2px; }
+  .jy-cap { justify-self: center; width: 20px; border-radius: 10px; background: var(--orange); position: relative; z-index: 1; }
+  .jy-cap.in { background: var(--mint); }
+  .jy-cap.move { background: var(--bg); border: 2px solid var(--muted); }
+  .jy-cap.fresh { animation: jyGrow .7s cubic-bezier(.2,.8,.2,1) both; transform-origin: top; }
+  @keyframes jyGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .jy-name { font-size: 16px; font-weight: 500; line-height: 1.3; display: flex; align-items: center; gap: 8px; }
+  .jy-fresh { font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--rail); border-radius: 6px; padding: 0 6px; line-height: 18px; }
+  .jy-meta { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .jy-acc { margin-left: 5px; padding-left: 9px; border-left: 1px solid var(--rail); }
+  .jy-amt { font-size: 16px; font-weight: 600; font-stretch: 92%; text-align: right; white-space: nowrap; }
+  .jy-amt.in { color: var(--mintText); }
+  .jy-amt.move { color: var(--muted); }
+  .jy-more { font-size: 13px; color: var(--muted); padding: 14px 0 0 86px; }
+
+  .jy-add { position: absolute; left: 50%; transform: translateX(-50%); bottom: 70px; height: 54px; padding: 0 26px 0 20px; border-radius: 27px; background: var(--invBg); color: var(--invText); display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; box-shadow: 0 10px 28px rgba(5,10,20,.28); z-index: 5; white-space: nowrap; }
+  .jy-add:active { transform: translateX(-50%) scale(.97); }
+
+  /* sheet */
+  .jy-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 20; }
+  .jy-scrim.on { opacity: 1; pointer-events: auto; }
+  .jy-sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 52px; background: var(--surface); border-radius: 20px 20px 0 0; z-index: 21; transform: translateY(105%); transition: transform .36s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; padding: 0 16px 10px; }
+  .jy-sheet.on { transform: none; }
+  .jy-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--rail); margin: 7px auto 2px; flex: none; }
+  .jy-shead { display: flex; align-items: center; justify-content: space-between; height: 48px; flex: none; }
+  .jy-cancel { min-width: 60px; height: 44px; font-size: 16px; color: var(--muted); text-align: left; }
+  .jy-seg { display: flex; height: 44px; background: var(--surface2); border-radius: 13px; }
+  .jy-seg button { position: relative; width: 70px; height: 44px; font-size: 15px; color: var(--muted); }
+  .jy-seg button span { position: relative; z-index: 1; }
+  .jy-seg button.on { color: var(--text); font-weight: 600; }
+  .jy-seg button.on::before { content: ''; position: absolute; inset: 4px; border-radius: 10px; background: var(--segOn); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+  .jy-amtwrap { display: flex; align-items: flex-end; gap: 14px; height: 112px; padding: 0 4px 10px; flex: none; }
+  .jy-amtcap { width: 18px; border-radius: 9px; transition: height .28s cubic-bezier(.2,.8,.2,1), background .2s; flex: none; }
+  .jy-amtcap.out { background: var(--orange); }
+  .jy-amtcap.in { background: var(--mint); }
+  .jy-amtcap.move { border: 2px solid var(--muted); }
+  .jy-amtlab { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .jy-amtline { display: flex; align-items: flex-end; gap: 6px; }
+  .jy-amtrm { font-size: 22px; font-weight: 600; font-stretch: 85%; padding-bottom: 8px; }
+  .jy-amtnum { font-size: 60px; line-height: 1; font-weight: 700; font-stretch: 78%; }
+  .jy-amtnum.empty { color: var(--muted); }
+  .jy-caret { width: 3px; height: 46px; background: var(--text); border-radius: 2px; margin-bottom: 6px; animation: jyBlink 1.1s steps(1) infinite; }
+  @keyframes jyBlink { 50% { opacity: 0; } }
+  .jy-catarea { height: 190px; flex: none; }
+  .jy-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .jy-cat { height: 58px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: var(--muted); border: 1.5px solid transparent; }
+  .jy-cat.on { background: var(--surface2); border-color: var(--text); color: var(--text); font-weight: 600; }
+  .jy-move { display: flex; flex-direction: column; gap: 8px; }
+  .jy-moverow { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px; border-radius: 14px; background: var(--surface2); font-size: 16px; text-align: left; }
+  .jy-moverow .k { font-size: 13px; color: var(--muted); width: 18px; }
+  .jy-moverow .chev { margin-left: auto; color: var(--muted); }
+  .jy-movenote { font-size: 13px; color: var(--muted); padding: 6px 4px 0; }
+  .jy-metarow { display: flex; gap: 8px; margin-top: 4px; flex: none; }
+  .jy-chip { height: 44px; border-radius: 12px; background: var(--surface2); display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 14px; white-space: nowrap; flex: none; }
+  .jy-chip svg { color: var(--muted); }
+  .jy-note { flex: 1; min-width: 0; height: 44px; border-radius: 12px; background: var(--surface2); border: 0; padding: 0 12px; font-size: 15px; outline: none; }
+  .jy-note::placeholder { color: var(--muted); }
+  .jy-keys { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 56px); gap: 7px; margin-top: 10px; flex: none; }
+  .jy-key { border-radius: 13px; background: var(--key); font-size: 26px; font-weight: 500; font-stretch: 90%; display: flex; align-items: center; justify-content: center; }
+  .jy-key:active { filter: brightness(.9); }
+  .jy-zero { grid-column: span 2; }
+  .jy-save { grid-row: 2 / span 3; grid-column: 4; background: var(--invBg); color: var(--invText); font-size: 18px; font-weight: 600; border-radius: 13px; }
+  .jy-save:disabled { background: var(--key); color: var(--muted); cursor: default; }
+
+  /* stats */
+  .jy-pad { padding: 4px 20px 0; }
+  .jy-h1 { font-size: 30px; font-weight: 700; line-height: 1.25; margin-top: 8px; }
+  .jy-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .jy-ringrow { display: flex; align-items: center; gap: 18px; margin-top: 16px; }
+  .jy-ringc { position: relative; width: 184px; height: 184px; flex: none; }
+  .jy-ringmid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .jy-ringv { font-size: 27px; font-weight: 700; font-stretch: 78%; line-height: 1.1; }
+  .jy-kv { display: flex; flex-direction: column; gap: 12px; }
+  .jy-kv .v { font-size: 17px; font-weight: 600; font-stretch: 90%; margin-top: 1px; }
+  .jy-sec { margin-top: 28px; padding: 0 20px; }
+  .jy-sech { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .jy-sect { font-size: 17px; font-weight: 600; }
+  .jy-legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); align-items: center; }
+  .jy-sw { display: inline-block; width: 8px; height: 14px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
+  .jy-sw.o { background: var(--orange); }
+  .jy-sw.i { border: 2px solid var(--mint); }
+  .jy-bars { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .jy-barcol { display: flex; flex-direction: column; align-items: center; }
+  .jy-barpair { display: flex; align-items: flex-end; gap: 4px; height: 124px; }
+  .jy-bar { width: 13px; border-radius: 7px; }
+  .jy-bar.o { background: var(--orange); }
+  .jy-bar.i { border: 2px solid var(--mint); }
+  .jy-barm { font-size: 13px; margin-top: 8px; }
+  .jy-barv { font-size: 12px; color: var(--muted); font-stretch: 85%; }
+  .jy-rank { padding: 11px 0; border-bottom: 1px solid var(--hair); }
+  .jy-rtop { display: flex; align-items: center; gap: 8px; }
+  .jy-rtop svg { color: var(--muted); flex: none; }
+  .jy-rname { font-size: 15px; font-weight: 500; }
+  .jy-rcnt { font-size: 12px; color: var(--muted); }
+  .jy-ramt { margin-left: auto; font-size: 15px; font-weight: 600; font-stretch: 92%; }
+  .jy-rbar { display: flex; align-items: center; gap: 8px; margin-top: 7px; padding-left: 28px; }
+  .jy-rfill { height: 8px; border-radius: 4px; }
+  .jy-rpct { font-size: 12px; color: var(--muted); }
+
+  /* accounts */
+  .jy-acctlist { padding: 8px 20px 0; margin-top: 14px; }
+  .jy-acct { display: grid; grid-template-columns: 28px 1fr auto; column-gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--hair); align-items: start; }
+  .jy-acct > svg { color: var(--muted); margin-top: 1px; }
+  .jy-aname { font-size: 16px; font-weight: 500; }
+  .jy-atype { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .jy-abar { height: 6px; border-radius: 3px; background: var(--text); opacity: .5; margin-top: 10px; }
+  .jy-abar.debt { background: transparent; border: 1.5px solid var(--text); opacity: .7; }
+  .jy-abal { text-align: right; font-size: 16px; font-weight: 600; font-stretch: 92%; }
+  .jy-debt { font-size: 12px; color: var(--muted); text-align: right; margin-top: 3px; }
+  .jy-local { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); padding: 20px 20px 24px; }
+
+  /* settings */
+  .jy-group { margin: 18px 16px 0; background: var(--surface); border-radius: 14px; overflow: hidden; }
+  .jy-set { display: flex; align-items: center; min-height: 52px; padding: 0 14px; font-size: 16px; border-bottom: 1px solid var(--hair); width: 100%; text-align: left; }
+  .jy-set:last-child { border-bottom: 0; }
+  .jy-set .r { margin-left: auto; color: var(--muted); font-size: 15px; display: flex; align-items: center; gap: 4px; }
+  .jy-setfoot { font-size: 13px; color: var(--muted); padding: 10px 30px 0; line-height: 1.6; }
+
+  /* ---------- board ---------- */
+  .bd { position: relative; width: 1600px; height: 2110px; background: #0A1220; color: #E8ECF3; overflow: hidden; }
+  .bd-head { position: absolute; left: 64px; top: 52px; width: 760px; }
+  .bd-kick { font-size: 15px; color: #A9B4C7; }
+  .bd-titlerow { display: flex; align-items: flex-end; gap: 20px; margin-top: 10px; }
+  .bd-title { font-size: 84px; font-weight: 700; line-height: 1; }
+  .bd-mark { display: flex; align-items: flex-start; gap: 7px; height: 84px; padding-top: 6px; }
+  .bd-mark i { display: block; width: 14px; border-radius: 7px; background: #FF9F45; }
+  .bd-lede { font-size: 18px; line-height: 1.75; color: #C9D1DE; max-width: 640px; margin-top: 18px; }
+  .bd-right { position: absolute; right: 64px; top: 52px; width: 470px; display: flex; flex-direction: column; align-items: flex-end; gap: 22px; }
+  .bd-toggle { display: flex; background: #16213A; border-radius: 14px; padding: 4px; }
+  .bd-toggle button { height: 44px; min-width: 76px; padding: 0 16px; border-radius: 10px; font-size: 15px; color: #A9B4C7; }
+  .bd-toggle button.on { background: #ECEFF5; color: #0A1220; font-weight: 600; }
+  .bd-src { font-size: 14px; line-height: 1.7; color: #A9B4C7; text-align: left; width: 100%; }
+  .bd-src b { color: #E8ECF3; font-weight: 600; }
+  .bd-lab { font-size: 17px; font-weight: 700; color: #E8ECF3; }
+  .bd-note { font-size: 14px; color: #A9B4C7; margin-top: 3px; line-height: 1.5; }
+  .bd-via { position: absolute; font-size: 14px; color: #D3DAE6; line-height: 1.55; }
+  .bd-via b { color: #FFB066; font-weight: 600; }
+  .bd-panel { position: absolute; background: #111B2D; border-radius: 22px; padding: 26px 28px; }
+  .bd-ptitle { font-size: 20px; font-weight: 700; }
+  .bd-ptext { font-size: 14px; line-height: 1.7; color: #B9C3D4; margin-top: 8px; }
+  .bd-specs { display: flex; align-items: flex-start; gap: 22px; margin-top: 20px; height: 200px; }
+  .bd-spec { display: flex; flex-direction: column; align-items: center; width: 74px; }
+  .bd-spec i { display: block; width: 20px; border-radius: 10px; background: #FF9F45; }
+  .bd-spec .a { font-size: 14px; font-weight: 600; margin-top: 10px; font-stretch: 90%; white-space: nowrap; }
+  .bd-spec .w { font-size: 12px; color: #A9B4C7; margin-top: 2px; text-align: center; line-height: 1.4; }
+  .bd-specline { position: relative; }
+  .bd-legend { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; color: #C9D1DE; }
+  .bd-legend div { display: flex; align-items: center; gap: 12px; }
+  .bd-legend i { display: block; width: 12px; height: 26px; border-radius: 6px; flex: none; }
+  .bd-foot { position: absolute; left: 64px; bottom: 30px; font-size: 13px; color: #8D99AE; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo, useRef } = React;
+
+/* ===== IosFrame (verbatim from huashu-design assets/ios_frame.jsx) ===== */
+const iosFrameStyles = {
+  wrapper: {
+    display: 'inline-block',
+    padding: 12,
+    background: '#000',
+    borderRadius: 60,
+    boxShadow: '0 0 0 2px #1f2937, 0 20px 60px rgba(0,0,0,0.3)',
+    position: 'relative',
+  },
+  screen: {
+    position: 'relative',
+    borderRadius: 48,
+    overflow: 'hidden',
+    background: '#fff',
+  },
+  statusBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 54,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '0 32px 0 32px',
+    fontSize: 16,
+    fontWeight: 600,
+    fontFamily: '-apple-system, "SF Pro Text", sans-serif',
+    zIndex: 20,
+    pointerEvents: 'none',
+  },
+  dynamicIsland: {
+    position: 'absolute',
+    top: 12,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: 124,
+    height: 36,
+    background: '#000',
+    borderRadius: 999,
+    zIndex: 30,
+  },
+  statusIcons: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+  },
+  signalIcon: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: 2,
+    height: 12,
+  },
+  signalBar: {
+    width: 3,
+    background: 'currentColor',
+    borderRadius: 1,
+  },
+  wifiIcon: {
+    width: 16,
+    height: 12,
+    position: 'relative',
+  },
+  batteryIcon: {
+    width: 26,
+    height: 12,
+    border: '1.5px solid currentColor',
+    borderRadius: 3,
+    padding: 1,
+    position: 'relative',
+    opacity: 0.8,
+  },
+  batteryCap: {
+    position: 'absolute',
+    top: 3,
+    right: -3,
+    width: 2,
+    height: 6,
+    background: 'currentColor',
+    borderRadius: '0 1px 1px 0',
+  },
+  content: {
+    position: 'absolute',
+    top: 54,
+    left: 0,
+    right: 0,
+    bottom: 34,
+    overflow: 'auto',
+  },
+  homeIndicator: {
+    position: 'absolute',
+    bottom: 10,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: 140,
+    height: 5,
+    background: 'rgba(0,0,0,0.3)',
+    borderRadius: 999,
+    zIndex: 10,
+  },
+  homeIndicatorDark: {
+    background: 'rgba(255,255,255,0.5)',
+  },
+};
+
+function IosFrame({
+  children,
+  width = 393,
+  height = 852,
+  time = '9:41',
+  battery = 100,
+  darkMode = false,
+  showStatusBar = true,
+  showDynamicIsland = true,
+  showHomeIndicator = true,
+  screenBg,
+}) {
+  const textColor = darkMode ? '#fff' : '#000';
+
+  return (
+    <div style={iosFrameStyles.wrapper}>
+      <div style={{
+        ...iosFrameStyles.screen,
+        width,
+        height,
+        background: screenBg || (darkMode ? '#000' : '#fff'),
+      }}>
+        {showStatusBar && (
+          <div data-lint-skip="" style={{ ...iosFrameStyles.statusBar, color: textColor }}>
+            <span>{time}</span>
+            <div style={iosFrameStyles.statusIcons}>
+              <div style={iosFrameStyles.signalIcon}>
+                <div style={{ ...iosFrameStyles.signalBar, height: 4 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 6 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 9 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 11 }} />
+              </div>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style={{ color: textColor }}>
+                <path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor" />
+                <path d="M3 7.5a7 7 0 0110 0" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+                <path d="M1 4.5a11 11 0 0114 0" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" opacity="0.7" />
+              </svg>
+              <div style={iosFrameStyles.batteryIcon}>
+                <div style={{
+                  width: `${battery}%`,
+                  height: '100%',
+                  background: 'currentColor',
+                  borderRadius: 1,
+                  opacity: 0.9,
+                }} />
+                <div style={iosFrameStyles.batteryCap} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showDynamicIsland && <div style={iosFrameStyles.dynamicIsland} />}
+
+        <div style={iosFrameStyles.content}>
+          {children}
+        </div>
+
+        {showHomeIndicator && (
+          <div style={{
+            ...iosFrameStyles.homeIndicator,
+            ...(darkMode ? iosFrameStyles.homeIndicatorDark : {}),
+          }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ===== data (all from design/spec.md) ===== */
+const MINUS = '\u2212';
+const NBSP = '\u00A0';
+const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = (v) => nf2.format(Math.abs(v));
+const money = (v) => 'RM' + NBSP + num(v);
+const signed = (type, v) => (type === 'out' ? MINUS + money(v) : type === 'in' ? '+' + money(v) : money(v));
+const r2 = (v) => Math.round(v * 100) / 100;
+
+const BASE_SPENT = 3412.65;
+const BASE_INCOME = 6800.0;
+const REF_LABEL = '11 月全月';
+const REF_VALUE = 3895.2;
+const DAYS_PASSED = 21, DAYS_IN_MONTH = 31;
+
+const CATS_OUT = ['餐饮', '交通', '买菜', '购物', '娱乐', '通讯', '住房', '水电燃气', '医疗', '教育', '其他'];
+const CATS_IN = ['工资', '奖金', '理财', '其他'];
+const ACCTS = [
+  { short: '现金', name: '现金', type: '现金', bal: 230.5, icon: 'cash' },
+  { short: '借记卡', name: 'Maybank 借记卡', type: '借记卡', bal: 4820.15, icon: 'debit' },
+  { short: '信用卡', name: 'Maybank 信用卡', type: '信用卡', bal: -1245.3, icon: 'credit' },
+  { short: "Touch 'n Go", name: "Touch 'n Go", type: '电子钱包', bal: 56.8, icon: 'ewallet' },
+];
+const BASE_CATS = [
+  ['住房', 1500.0, 1], ['餐饮', 742.3, 38], ['买菜', 486.2, 6], ['交通', 168.0, 11],
+  ['水电燃气', 142.35, 1], ['娱乐', 136.0, 3], ['通讯', 129.0, 1], ['购物', 108.8, 4],
+];
+const MONTHS = [['7 月', 3980.0, 6500], ['8 月', 4215.4, 6500], ['9 月', 3760.1, 6500], ['10 月', 4402.75, 7100], ['11 月', 3895.2, 6500]];
+const DAYS = [
+  { title: '今天', sub: '12 月 21 日 周一', items: [
+    { t: '12:15', name: '午餐 椰浆饭', cat: '餐饮', acct: '现金', type: 'out', amt: 9.5 },
+    { t: '08:40', name: 'Grab 上班', cat: '交通', acct: "Touch 'n Go", type: 'out', amt: 18.0 },
+  ] },
+  { title: '12 月 20 日', sub: '周日', items: [
+    { t: '19:30', name: '电影《长夜》', cat: '娱乐', acct: '信用卡', type: 'out', amt: 36.0 },
+    { t: '16:05', name: "Lotus's 买菜", cat: '买菜', acct: '借记卡', type: 'out', amt: 126.4 },
+    { t: '09:10', name: '早餐 Roti canai', cat: '餐饮', acct: '现金', type: 'out', amt: 6.5 },
+  ] },
+  { title: '12 月 19 日', sub: '周六', items: [
+    { t: '20:20', name: '晚餐 火锅', cat: '餐饮', acct: '信用卡', type: 'out', amt: 88.0 },
+    { t: '15:45', name: '7-Eleven 零食', cat: '购物', acct: "Touch 'n Go", type: 'out', amt: 12.8 },
+  ] },
+  { title: '12 月 18 日', sub: '周五', items: [
+    { t: '18:00', name: 'Unifi 宽带', cat: '通讯', acct: '借记卡', type: 'out', amt: 129.0 },
+    { t: '08:30', name: '咖啡', cat: '餐饮', acct: "Touch 'n Go", type: 'out', amt: 12.9 },
+  ] },
+];
+
+/* capsule height: log scale, so RM 1,500 rent does not flatten a RM 6.50 breakfast */
+const CAP_PER_DECADE = 46;
+const capH = (a) => Math.max(30, Math.min(200, 4 + CAP_PER_DECADE * Math.log10(Math.max(a, 1))));
+
+/* orange shades for categories (one hue, no rainbow) */
+function mix(a, b, t) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v * t + pb[i] * (1 - t)).toString(16).padStart(2, '0')).join('');
+}
+const SHADE_T = [1, 0.86, 0.74, 0.64, 0.56, 0.49, 0.43, 0.38, 0.34, 0.3, 0.27];
+const shade = (i, dark) => (dark ? mix('#FF9F45', '#0E1626', SHADE_T[i] || 0.27) : mix('#E0640A', '#FFFFFF', SHADE_T[i] || 0.27));
+
+function derive(added) {
+  const outs = added.filter((e) => e.type === 'out');
+  const ins = added.filter((e) => e.type === 'in');
+  const spent = r2(BASE_SPENT + outs.reduce((s, e) => s + e.amt, 0));
+  const income = r2(BASE_INCOME + ins.reduce((s, e) => s + e.amt, 0));
+  const days = DAYS.map((d, i) => (i === 0 ? { ...d, items: [...added, ...d.items] } : d));
+  const catMap = new Map(BASE_CATS.map(([c, v, n]) => [c, { cat: c, v, n }]));
+  outs.forEach((e) => {
+    const cur = catMap.get(e.cat) || { cat: e.cat, v: 0, n: 0 };
+    catMap.set(e.cat, { ...cur, v: r2(cur.v + e.amt), n: cur.n + 1 });
+  });
+  const cats = [...catMap.values()].sort((a, b) => b.v - a.v);
+  const accts = ACCTS.map((a) => {
+    let bal = a.bal;
+    added.forEach((e) => {
+      if (e.type === 'out' && e.acct === a.short) bal -= e.amt;
+      if (e.type === 'in' && e.acct === a.short) bal += e.amt;
+      if (e.type === 'move' && e.from === a.short) bal -= e.amt;
+      if (e.type === 'move' && e.to === a.short) bal += e.amt;
+    });
+    return { ...a, bal: r2(bal) };
+  });
+  const net = r2(accts.reduce((s, a) => s + a.bal, 0));
+  return { spent, income, balance: r2(income - spent), days, cats, accts, net };
+}
+
+/* ===== line icons (24 grid, stroke only) ===== */
+const ICONS = {
+  '餐饮': ['M3.5 11.5h17c0 4.4-3.8 8-8.5 8s-8.5-3.6-8.5-8z', 'M9 8.5c-.8-1 .8-2 0-3.5', 'M13 8.5c-.8-1 .8-2 0-3.5'],
+  '买菜': ['M4 10h16l-1.6 8.4a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6z', 'M8.5 10 11 4.5', 'M15.5 10 13 4.5', 'M9.5 13.5v3', 'M14.5 13.5v3'],
+  '交通': ['M4 12.5l1.9-5A2 2 0 0 1 7.8 6h8.4a2 2 0 0 1 1.9 1.5l1.9 5v4.5H4z', 'M7 17v2', 'M17 17v2', 'M4 12.5h16', 'M7.5 14.8h.01', 'M16.5 14.8h.01'],
+  '购物': ['M5.5 8h13l-1 12h-11z', 'M9 10V7a3 3 0 0 1 6 0v3'],
+  '住房': ['M4 11 12 4.5 20 11', 'M6 9.5V20h12V9.5', 'M10 20v-5h4v5'],
+  '水电燃气': ['M13 3 5.5 13.5H12L11 21l7.5-10.5H12z'],
+  '娱乐': ['M4 7h16v3.2a1.8 1.8 0 0 0 0 3.6V17H4v-3.2a1.8 1.8 0 0 0 0-3.6z', 'M14 8v2', 'M14 11.5v1', 'M14 14v2'],
+  '医疗': ['M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z', 'M12 8.5v7', 'M8.5 12h7'],
+  '教育': ['M4 5.5c2.7-.9 5.3-.6 8 1.2 2.7-1.8 5.3-2.1 8-1.2V19c-2.7-.9-5.3-.6-8 1.2-2.7-1.8-5.3-2.1-8-1.2z', 'M12 6.7v13.5'],
+  '通讯': ['M4 9.5a11.5 11.5 0 0 1 16 0', 'M7 12.8a7 7 0 0 1 10 0', 'M10 16a2.8 2.8 0 0 1 4 0', 'M12 19h.01'],
+  '其他': ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M8.5 12h.01', 'M12 12h.01', 'M15.5 12h.01'],
+  '工资': ['M4 8h16v11H4z', 'M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2', 'M4 13h16'],
+  '奖金': ['M4.5 10h15v10h-15z', 'M3.5 7h17v3h-17z', 'M12 7v13', 'M12 7c-1-2.5-4.5-3.5-4.5-1.2C7.5 7 12 7 12 7z', 'M12 7c1-2.5 4.5-3.5 4.5-1.2C16.5 7 12 7 12 7z'],
+  '理财': ['M4 18l5-5 3.5 3L20 8.5', 'M15 8.5h5v5'],
+  '转账': ['M5 8.5h13', 'M15 5.5l3 3-3 3', 'M19 15.5H6', 'M9 12.5l-3 3 3 3'],
+  cash: ['M3 7h18v10H3z', 'M12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z', 'M6 10v4', 'M18 10v4'],
+  debit: ['M3 6.5h18v11H3z', 'M3 10h18', 'M6.5 14.5h4'],
+  credit: ['M3 6.5h18v11H3z', 'M6 9.5h3.5V12H6z', 'M6 15h7'],
+  ewallet: ['M7.5 3h9A1.5 1.5 0 0 1 18 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3z', 'M10.5 18h3'],
+  tabBill: ['M5 3.5v17', 'M10 5h7.5a1.75 1.75 0 0 1 0 3.5H10a1.75 1.75 0 0 1 0-3.5z', 'M10 11h4a1.75 1.75 0 0 1 0 3.5h-4a1.75 1.75 0 0 1 0-3.5z', 'M10 17h6a1.75 1.75 0 0 1 0 3.5h-6a1.75 1.75 0 0 1 0-3.5z'],
+  tabStats: ['M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z', 'M15 3.9A8.5 8.5 0 0 1 20.1 9H15z'],
+  tabAccts: ['M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z', 'M4 7.5 15.5 4.2a1 1 0 0 1 1.3 1v2.3', 'M16 13.75h.01'],
+  tabSet: ['M4 7h10', 'M18 7h2', 'M4 17h4', 'M12 17h8', 'M16 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z', 'M10 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  del: ['M9 5.5h10.5A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5H9L3.5 12z', 'M12 9.5l5 5', 'M17 9.5l-5 5'],
+  lock: ['M6 11h12v9H6z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  chev: ['M10 6l6 6-6 6'],
+  clock: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M12 7.5V12l3 2'],
+};
+function Ic({ n, s = 22, sw = 1.7 }) {
+  const d = ICONS[n] || ICONS['其他'];
+  return (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {d.map((p, i) => <path key={i} d={p} />)}
+    </svg>
+  );
+}
+const acctIcon = (short) => (ACCTS.find((a) => a.short === short) || ACCTS[0]).icon;
+
+/* ===== screens ===== */
+function BillScreen({ d, fresh, onAdd }) {
+  const pct = Math.min(d.spent / REF_VALUE, 1);
+  return (
+    <>
+      <div className="jy-scroll" data-screen="bill">
+        <div className="jy-billtop">
+          <div className="jy-topbar">
+            <span className="jy-month">12 月</span>
+            <span className="jy-m13">今天 21 日 周一</span>
+          </div>
+          <div className="jy-biglabel">本月已花</div>
+          <div className="jy-bigline">
+            <span className="jy-bigrm">RM</span>
+            <span className="jy-big n" data-big="">{num(d.spent)}</span>
+            <span className="jy-ref"><span>/ {REF_LABEL}</span><span className="n">{money(REF_VALUE)}</span></span>
+          </div>
+          <div className="jy-prog" aria-label="本月已花与上月全月的比例">
+            <div className="jy-prog-fill" style={{ width: pct * 100 + '%' }} />
+            <div className="jy-prog-tick" style={{ left: (DAYS_PASSED / DAYS_IN_MONTH) * 100 + '%' }} />
+          </div>
+          <div className="jy-proglab">
+            <span>花到 11 月全月的 <span className="n">{Math.round((d.spent / REF_VALUE) * 100)}%</span></span>
+            <span><i className="jy-tickglyph" />12 月过了 <span className="n">{DAYS_PASSED} / {DAYS_IN_MONTH}</span> 天</span>
+          </div>
+          <div className="jy-inout">
+            <div><span className="jy-lab">收入</span><span className="jy-v15 jy-mint n">+{money(d.income)}</span></div>
+            <div><span className="jy-lab">结余</span><span className="jy-v15 n">{money(d.balance)}</span></div>
+          </div>
+        </div>
+
+        <div className="jy-tl">
+          <div className="jy-rail" />
+          {d.days.map((day) => {
+            const sub = r2(day.items.filter((e) => e.type === 'out').reduce((s, e) => s + e.amt, 0));
+            return (
+              <div key={day.title} data-day={day.title}>
+                <div className="jy-dayh">
+                  <span />
+                  <span className="jy-node" />
+                  <span className="jy-dayt">{day.title}<span className="jy-days">{day.sub}</span></span>
+                  <span className="jy-dsum"><span className="jy-lab">支出</span><span className="jy-v15 n" data-daysum="">{money(sub)}</span></span>
+                </div>
+                {day.items.map((e, i) => {
+                  const h = capH(e.amt);
+                  const isFresh = fresh && e.id === fresh;
+                  return (
+                    <div className="jy-row" key={e.id || i} style={{ minHeight: h + 12 }} data-entry="">
+                      <span className="jy-time n">{e.t}</span>
+                      <span className={'jy-cap ' + e.type + (isFresh ? ' fresh' : '')} style={{ height: h }} />
+                      <div>
+                        <div className="jy-name">{e.name}{isFresh && <span className="jy-fresh">刚记下</span>}</div>
+                        <div className="jy-meta">
+                          <Ic n={e.cat} s={15} sw={1.8} />
+                          <span>{e.type === 'move' ? '转账' : e.cat}</span>
+                          <span className="jy-acc">{e.type === 'move' ? e.from + ' 转到 ' + e.to : e.acct}</span>
+                        </div>
+                      </div>
+                      <span className={'jy-amt n ' + e.type} data-amt="">{signed(e.type, e.amt)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+          <div className="jy-more">往前还有 12 月 1 日至 17 日</div>
+        </div>
+      </div>
+      <button className="jy-add" data-action="add" onClick={onAdd}><Ic n="plus" s={20} sw={2.2} />记一笔</button>
+    </>
+  );
+}
+
+function StatsScreen({ d, dark }) {
+  const total = d.spent;
+  const R = 79, SW = 24, C = 2 * Math.PI * R, GAP = 2.5;
+  let acc = 0;
+  const months = [...MONTHS, ['12 月', d.spent, d.income]];
+  const maxV = Math.max(...months.map((m) => Math.max(m[1], m[2])));
+  return (
+    <div className="jy-scroll" data-screen="stats">
+      <div className="jy-pad">
+        <div className="jy-h1">统计</div>
+        <div className="jy-sub">12 月 1 日至 21 日</div>
+        <div className="jy-ringrow">
+          <div className="jy-ringc">
+            <svg width="184" height="184" viewBox="0 0 184 184" aria-label="本月支出分类占比">
+              <g transform="rotate(-90 92 92)">
+                {d.cats.map((c, i) => {
+                  const len = (c.v / total) * C;
+                  const el = (
+                    <circle key={c.cat} cx="92" cy="92" r={R} fill="none" style={{ stroke: shade(i, dark) }} strokeWidth={SW}
+                      strokeDasharray={`${Math.max(len - GAP, 0.8)} ${C}`} strokeDashoffset={-acc} />
+                  );
+                  acc += len;
+                  return el;
+                })}
+              </g>
+            </svg>
+            <div className="jy-ringmid">
+              <span className="jy-lab">本月支出</span>
+              <span className="jy-ringv n">{num(total)}</span>
+              <span className="jy-lab">RM</span>
+            </div>
+          </div>
+          <div className="jy-kv">
+            <div><div className="jy-lab">收入</div><div className="v jy-mint n">+{money(d.income)}</div></div>
+            <div><div className="jy-lab">支出</div><div className="v n">{money(d.spent)}</div></div>
+            <div><div className="jy-lab">结余</div><div className="v n">{money(d.balance)}</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="jy-sec">
+        <div className="jy-sech">
+          <span className="jy-sect">近 6 个月</span>
+          <span className="jy-legend"><span><i className="jy-sw o" />支出</span><span><i className="jy-sw i" />收入</span></span>
+        </div>
+        <div className="jy-bars">
+          {months.map(([m, o, inc]) => (
+            <div className="jy-barcol" key={m}>
+              <div className="jy-barpair">
+                <div className="jy-bar o" style={{ height: (o / maxV) * 120 }} />
+                <div className="jy-bar i" style={{ height: (inc / maxV) * 120 }} />
+              </div>
+              <div className="jy-barm">{m}</div>
+              <div className="jy-barv n">{nf2.format(o)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="jy-sub" style={{ marginTop: 8 }}>12 月只算到 21 日。</div>
+      </div>
+
+      <div className="jy-sec" style={{ paddingBottom: 24 }}>
+        <div className="jy-sech"><span className="jy-sect">分类排行</span><span className="jy-lab">本月支出</span></div>
+        {d.cats.map((c, i) => (
+          <div className="jy-rank" key={c.cat}>
+            <div className="jy-rtop">
+              <Ic n={c.cat} s={20} />
+              <span className="jy-rname">{c.cat}</span>
+              <span className="jy-rcnt n">{c.n} 笔</span>
+              <span className="jy-ramt n">{money(c.v)}</span>
+            </div>
+            <div className="jy-rbar">
+              <div className="jy-rfill" style={{ width: `calc(${(c.v / total) * 100}% * 0.9)`, background: shade(i, dark) }} />
+              <span className="jy-rpct n">{Math.round((c.v / total) * 100)}%</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AcctsScreen({ d }) {
+  const maxAbs = Math.max(...d.accts.map((a) => Math.abs(a.bal)));
+  return (
+    <div className="jy-scroll" data-screen="accts">
+      <div className="jy-pad">
+        <div className="jy-h1">账户</div>
+        <div className="jy-biglabel" style={{ marginTop: 14 }}>净额</div>
+        <div className="jy-bigline">
+          <span className="jy-bigrm">RM</span>
+          <span className="jy-big n">{num(d.net)}</span>
+        </div>
+        <div className="jy-sub" style={{ marginTop: 8 }}>现金、借记卡、电子钱包加起来，减去信用卡欠款。</div>
+      </div>
+      <div className="jy-acctlist">
+        {d.accts.map((a) => (
+          <div className="jy-acct" key={a.short}>
+            <Ic n={a.icon} s={24} />
+            <div>
+              <div className="jy-aname">{a.name}</div>
+              <div className="jy-atype">{a.type}</div>
+              <div className={'jy-abar' + (a.bal < 0 ? ' debt' : '')} style={{ width: Math.max((Math.abs(a.bal) / maxAbs) * 100, 3) + '%' }} />
+            </div>
+            <div>
+              <div className="jy-abal n">{a.bal < 0 ? MINUS + money(a.bal) : money(a.bal)}</div>
+              {a.bal < 0 && <div className="jy-debt">欠款</div>}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="jy-local"><Ic n="lock" s={16} />这些数字只存在这台 iPhone 里，不上传。</div>
+    </div>
+  );
+}
+
+function SettingsScreen() {
+  const rows1 = [['默认账户', '现金'], ['币种', '马币 RM'], ['外观', '跟随系统']];
+  const rows2 = [['导出数据', 'CSV 文件'], ['数据存放', '只在这台 iPhone'], ['版本', '0.1']];
+  return (
+    <div className="jy-scroll" data-screen="settings">
+      <div className="jy-pad"><div className="jy-h1">设置</div></div>
+      {[rows1, rows2].map((rows, gi) => (
+        <div className="jy-group" key={gi}>
+          {rows.map(([k, v]) => (
+            <button className="jy-set" key={k}><span>{k}</span><span className="r">{v}<Ic n="chev" s={16} /></span></button>
+          ))}
+        </div>
+      ))}
+      <div className="jy-setfoot">账本存在这台手机的浏览器里。换手机前先导出一份。</div>
+    </div>
+  );
+}
+
+function TabBar({ tab, onTab }) {
+  const tabs = [['bill', '账单', 'tabBill'], ['stats', '统计', 'tabStats'], ['accts', '账户', 'tabAccts'], ['settings', '设置', 'tabSet']];
+  return (
+    <nav className="jy-tabs">
+      {tabs.map(([id, label, icon]) => (
+        <button key={id} className={'jy-tab' + (tab === id ? ' on' : '')} data-tab={id} onClick={() => onTab(id)}>
+          <Ic n={icon} s={24} sw={tab === id ? 2 : 1.6} />{label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/* ===== 记一笔 sheet ===== */
+function typeKey(cur, k) {
+  if (k === 'del') return cur.slice(0, -1);
+  if (k === '.') return cur.includes('.') ? cur : cur === '' ? '0.' : cur + '.';
+  if (cur.includes('.')) return cur.split('.')[1].length >= 2 ? cur : cur + k;
+  if (cur === '0') return k;
+  if (cur.length >= 7) return cur;
+  return cur + k;
+}
+function showTyping(s) {
+  if (s === '') return '0';
+  const [i, dpart] = s.split('.');
+  const int = Number(i || '0').toLocaleString('en-US');
+  return s.includes('.') ? int + '.' + dpart : int;
+}
+const newDraft = () => ({ type: 'out', amount: '', cat: '餐饮', acct: '现金', from: '借记卡', to: "Touch 'n Go", note: '' });
+const SHORTS = ACCTS.map((a) => a.short);
+const nextAcct = (cur, skip) => {
+  let i = SHORTS.indexOf(cur);
+  do { i = (i + 1) % SHORTS.length; } while (SHORTS[i] === skip);
+  return SHORTS[i];
+};
+
+function Sheet({ open, draft, setDraft, onClose, onSave }) {
+  const { type, amount, cat, acct, from, to, note } = draft;
+  const amt = parseFloat(amount) || 0;
+  const can = amt > 0;
+  const press = (k) => setDraft((d) => ({ ...d, amount: typeKey(d.amount, k) }));
+  const setType = (t) => setDraft((d) => ({
+    ...d, type: t,
+    cat: t === 'in' ? (CATS_IN.includes(d.cat) ? d.cat : '工资') : t === 'out' ? (CATS_OUT.includes(d.cat) ? d.cat : '餐饮') : d.cat,
+  }));
+  const cats = type === 'in' ? CATS_IN : CATS_OUT;
+  const amtLabel = type === 'out' ? '花了多少' : type === 'in' ? '进账多少' : '转多少';
+  const previewH = amt > 0 ? capH(amt) * 0.72 : 10;
+  const keys = ['1', '2', '3', 'del', '4', '5', '6', 'save', '7', '8', '9', '0', '.'];
+  return (
+    <>
+      <div className={'jy-scrim' + (open ? ' on' : '')} onClick={onClose} />
+      <div className={'jy-sheet' + (open ? ' on' : '')} data-sheet={open ? 'open' : 'closed'} aria-hidden={!open}>
+        <div className="jy-grab" />
+        <div className="jy-shead">
+          <button className="jy-cancel" onClick={onClose}>取消</button>
+          <div className="jy-seg" role="tablist">
+            {[['out', '支出'], ['in', '收入'], ['move', '转账']].map(([t, l]) => (
+              <button key={t} className={type === t ? 'on' : ''} data-type={t} onClick={() => setType(t)}><span>{l}</span></button>
+            ))}
+          </div>
+          <span style={{ width: 60 }} />
+        </div>
+
+        <div className="jy-amtwrap">
+          <div className={'jy-amtcap ' + type} style={{ height: previewH }} />
+          <div>
+            <div className="jy-amtlab">{amtLabel}</div>
+            <div className="jy-amtline">
+              <span className="jy-amtrm">RM</span>
+              <span className={'jy-amtnum n' + (amount === '' ? ' empty' : '')} data-amount={amount}>{showTyping(amount)}</span>
+              <span className="jy-caret" />
+            </div>
+          </div>
+        </div>
+
+        <div className="jy-catarea">
+          {type === 'move' ? (
+            <div className="jy-move">
+              <button className="jy-moverow" onClick={() => setDraft((d) => ({ ...d, from: nextAcct(d.from, d.to) }))}>
+                <span className="k">从</span><Ic n={acctIcon(from)} s={22} />{from}<span className="chev"><Ic n="chev" s={16} /></span>
+              </button>
+              <button className="jy-moverow" onClick={() => setDraft((d) => ({ ...d, to: nextAcct(d.to, d.from) }))}>
+                <span className="k">到</span><Ic n={acctIcon(to)} s={22} />{to}<span className="chev"><Ic n="chev" s={16} /></span>
+              </button>
+              <div className="jy-movenote">转账只是钱换了个地方，不算进「本月已花」。</div>
+            </div>
+          ) : (
+            <div className="jy-cats">
+              {cats.map((c) => (
+                <button key={c} className={'jy-cat' + (cat === c ? ' on' : '')} data-cat={c} onClick={() => setDraft((d) => ({ ...d, cat: c }))}>
+                  <Ic n={c} s={22} />{c}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="jy-metarow">
+          {type !== 'move' && (
+            <button className="jy-chip" data-acct="" onClick={() => setDraft((d) => ({ ...d, acct: nextAcct(d.acct) }))}>
+              <Ic n={acctIcon(acct)} s={18} />{acct}
+            </button>
+          )}
+          <span className="jy-chip"><Ic n="clock" s={18} />今天 12:40</span>
+          <input className="jy-note" placeholder="备注，可不填" value={note} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} />
+        </div>
+
+        <div className="jy-keys">
+          {keys.map((k) => {
+            if (k === 'save') return <button key={k} className="jy-save" data-key="save" disabled={!can} onClick={onSave}>记下</button>;
+            if (k === 'del') return <button key={k} className="jy-key" data-key="del" aria-label="删除" onClick={() => press('del')}><Ic n="del" s={26} sw={1.6} /></button>;
+            return (
+              <button key={k} className={'jy-key n' + (k === '0' ? ' jy-zero' : '')} data-key={k === '.' ? 'dot' : k} onClick={() => press(k)}>{k}</button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ===== one phone = one state machine ===== */
+const SCREEN_BG = { light: '#F2F4F7', dark: '#0E1626' };
+const SHEET_BG = {
+  light: 'linear-gradient(#8F939A 0 60px, #FFFFFF 60px)',
+  dark: 'linear-gradient(#060A11 0 60px, #172236 60px)',
+};
+
+function Phone({ id, dark, initialTab = 'bill', initialSheet = null, initialAdded = [], initialFresh = null }) {
+  const [tab, setTab] = useState(initialTab);
+  const [sheetOpen, setSheetOpen] = useState(!!initialSheet);
+  const [draft, setDraft] = useState(initialSheet || newDraft());
+  const [added, setAdded] = useState(initialAdded);
+  const [fresh, setFresh] = useState(initialFresh);
+  const seq = useRef(1);
+  const d = useMemo(() => derive(added), [added]);
+  const mode = dark ? 'dark' : 'light';
+
+  const openSheet = () => { setDraft(newDraft()); setSheetOpen(true); };
+  const save = () => {
+    const amt = r2(parseFloat(draft.amount) || 0);
+    if (!(amt > 0)) return;
+    const eid = id + '-' + seq.current++;
+    const base = draft.type === 'move' ? '转账' : draft.cat;
+    const e = {
+      id: eid, t: '12:40', type: draft.type, amt,
+      cat: draft.type === 'move' ? '转账' : draft.cat,
+      name: draft.note.trim() || base,
+      acct: draft.acct, from: draft.from, to: draft.to,
+    };
+    setAdded((a) => [e, ...a]);
+    setFresh(eid);
+    setSheetOpen(false);
+    setTab('bill');
+  };
+
+  return (
+    <div data-phone={id}>
+      <IosFrame time="12:40" battery={82} darkMode={dark} screenBg={sheetOpen ? SHEET_BG[mode] : SCREEN_BG[mode]}>
+        <div className={'jy' + (dark ? ' dark' : '')}>
+          {tab === 'bill' && <BillScreen d={d} fresh={fresh} onAdd={openSheet} />}
+          {tab === 'stats' && <StatsScreen d={d} dark={dark} />}
+          {tab === 'accts' && <AcctsScreen d={d} />}
+          {tab === 'settings' && <SettingsScreen />}
+          <TabBar tab={tab} onTab={(t) => { setTab(t); setFresh(null); }} />
+          <Sheet open={sheetOpen} draft={draft} setDraft={setDraft} onClose={() => setSheetOpen(false)} onSave={save} />
+        </div>
+      </IosFrame>
+    </div>
+  );
+}
+
+/* ===== board ===== */
+const SC = 0.8, PW = 417 * SC, PH = 876 * SC, LAB = 54;
+
+function BoardPhone({ x, y, label, note, children }) {
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, width: PW }}>
+      <div style={{ height: LAB }}>
+        <div className="bd-lab">{label}</div>
+        <div className="bd-note">{note}</div>
+      </div>
+      <div style={{ width: PW, height: PH }}>
+        <div style={{ transform: `scale(${SC})`, transformOrigin: '0 0', width: 417 }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Via({ x, y, w = 170, children }) {
+  return <div className="bd-via" style={{ left: x, top: y, width: w }}>{children}</div>;
+}
+
+const SAVED_SAMPLE = [{ id: 'after-0', t: '12:40', type: 'out', amt: 12.5, cat: '餐饮', name: '餐饮', acct: '现金', from: '借记卡', to: "Touch 'n Go" }];
+
+function Board() {
+  const initialDark = new URLSearchParams(location.search).get('theme') === 'dark';
+  const [dark, setDark] = useState(initialDark);
+  const P = {
+    a: { x: 64, y: 268 }, b: { x: 600, y: 308 }, c: { x: 1136, y: 348 },
+    s: { x: 64, y: 1196 }, acc: { x: 600, y: 1236 },
+  };
+  const top = (p) => p.y + LAB;
+  // connector anchors (board px)
+  const L1 = { x1: P.a.x + PW, y1: top(P.a) + 590, x2: P.b.x, y2: top(P.b) + 150 };
+  const L2 = { x1: P.b.x + PW, y1: top(P.b) + 600, x2: P.c.x, y2: top(P.c) + 330 };
+  const L3 = { x1: P.c.x + 0.8 * (12 + 147), y1: top(P.c) + PH + 4, x2: P.s.x + PW / 2, y2: P.s.y - 10 };
+  const L4 = { x1: P.s.x + PW, y1: top(P.s) + 380, x2: P.acc.x, y2: top(P.acc) + 380 };
+  const curve = (l) => {
+    const mx = (l.x1 + l.x2) / 2;
+    return `M${l.x1},${l.y1} C${mx},${l.y1} ${mx},${l.y2} ${l.x2},${l.y2}`;
+  };
+  const wrapCurve = (l) => `M${l.x1},${l.y1} C${l.x1},${l.y1 + 60} ${l.x2},${l.y2 - 60} ${l.x2},${l.y2}`;
+  const specs = [[6.5, '早餐 Roti canai'], [18, 'Grab 上班'], [126.4, "Lotus's 买菜"], [1500, '住房']];
+
+  return (
+    <div className="bd" data-board="">
+      <div className="bd-head">
+        <div className="bd-kick">方向三「钱有形状」</div>
+        <div className="bd-titlerow">
+          <div className="bd-title">记一笔</div>
+          <div className="bd-mark" aria-hidden="true"><i style={{ height: 38 }} /><i style={{ height: 70 }} /><i style={{ height: 50 }} /></div>
+        </div>
+        <div className="bd-lede">钱是一笔一笔流出去的，有大有小。每一笔是挂在当天竖线上的一颗胶囊：形状给你感觉，旁边的数字给你准数。打开就看到这个月已经花了多少。</div>
+      </div>
+
+      <div className="bd-right">
+        <div className="bd-toggle" role="group" aria-label="外观">
+          <button className={!dark ? 'on' : ''} data-theme-btn="light" onClick={() => setDark(false)}>浅色</button>
+          <button className={dark ? 'on' : ''} data-theme-btn="dark" onClick={() => setDark(true)}>深色</button>
+        </div>
+        <div className="bd-src">
+          <div>借来的只有两条机制，颜色、字和图标都是自己的。</div>
+          <div><b>Structured</b>：一天一条竖线，每件事按量长成胶囊。</div>
+          <div><b>GO Club</b>：一个大数，跟一个小的参照值，下面一条实心胶囊。</div>
+        </div>
+      </div>
+
+      <svg width="1600" height="2110" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+        {[L1, L2, L4].map((l, i) => (
+          <g key={i}>
+            <path d={curve(l)} fill="none" stroke="#4C5D7C" strokeWidth="1.5" />
+            <circle cx={l.x1} cy={l.y1} r="4" fill="#0A1220" stroke="#8D99AE" strokeWidth="1.5" />
+            <circle cx={l.x2} cy={l.y2} r="4" fill="#8D99AE" />
+          </g>
+        ))}
+        <path d={wrapCurve(L3)} fill="none" stroke="#4C5D7C" strokeWidth="1.5" />
+        <circle cx={L3.x1} cy={L3.y1} r="4" fill="#0A1220" stroke="#8D99AE" strokeWidth="1.5" />
+        <circle cx={L3.x2} cy={L3.y2} r="4" fill="#8D99AE" />
+      </svg>
+
+      <Via x={L1.x1 + 22} y={L1.y1 + 16} w={170}>点「记一笔」<br />面板从底下升上来，<br />键盘就在拇指下面。</Via>
+      <Via x={L2.x1 + 22} y={L2.y1 + 16} w={170}>按 1、2、.、5，<br />选「餐饮」，点「记下」。</Via>
+      <Via x={(L3.x1 + L3.x2) / 2 - 60} y={(L3.y1 + L3.y2) / 2 - 46} w={220}>点底部「统计」</Via>
+      <Via x={L4.x1 + 22} y={L4.y1 - 34} w={170}>点底部「账户」</Via>
+
+      <BoardPhone x={P.a.x} y={P.a.y} label="账单" note="打开就是本月已花多少，今天哪笔最大。">
+        <Phone id="bill" dark={dark} />
+      </BoardPhone>
+      <BoardPhone x={P.b.x} y={P.b.y} label="记一笔" note="正在输入 12.5，分类「餐饮」，账户「现金」。">
+        <Phone id="sheet" dark={dark} initialSheet={{ ...newDraft(), amount: '12.5' }} />
+      </BoardPhone>
+      <BoardPhone x={P.c.x} y={P.c.y} label="记下之后" note="这笔挂到今天最上面，小计和大数跟着变。">
+        <Phone id="after" dark={dark} initialAdded={SAVED_SAMPLE} initialFresh="after-0" />
+      </BoardPhone>
+      <BoardPhone x={P.s.x} y={P.s.y} label="统计" note="粗环看分类，胶囊柱看 6 个月。">
+        <Phone id="stats" dark={dark} initialTab="stats" />
+      </BoardPhone>
+      <BoardPhone x={P.acc.x} y={P.acc.y} label="账户" note="4 个账户，信用卡欠款单独标出。">
+        <Phone id="accts" dark={dark} initialTab="accts" />
+      </BoardPhone>
+
+      <div className="bd-panel" style={{ left: 1136, top: 1290, width: 400 }}>
+        <div className="bd-ptitle">胶囊怎么量</div>
+        <div className="bd-ptext">胶囊高度按金额的对数长：金额每大 10 倍，胶囊高 {CAP_PER_DECADE}px。1,500 的房租不会把 6.50 的早餐压成一条缝。准数永远写在胶囊旁边。</div>
+        <div className="bd-specs">
+          {specs.map(([a, w]) => (
+            <div className="bd-spec" key={w}>
+              <i style={{ height: capH(a) }} />
+              <span className="a n">{money(a)}</span>
+              <span className="w">{w}</span>
+            </div>
+          ))}
+        </div>
+        <div className="bd-ptext">金额差 {Math.round(1500 / 6.5)} 倍，胶囊高度差 {(capH(1500) / capH(6.5)).toFixed(1)} 倍。</div>
+        <div className="bd-legend">
+          <div><i style={{ background: '#FF9F45' }} />暖橙只给「花出去的量」：胶囊、进度、分类。</div>
+          <div><i style={{ border: '2px solid #5ED6A6' }} />薄荷绿只给进账，数字前永远带 +。</div>
+          <div><i style={{ background: '#0E1626', border: '1px solid #2E3E5A' }} />其余都是墨蓝和它的明暗。</div>
+        </div>
+      </div>
+
+      <div className="bd-foot">数字用 Archivo（等宽数字，窄宽度做大数），中文用苹方，Windows 预览回落 Noto Sans SC。所有效果都是 CSS 与 SVG。</div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Board />);
+</script>
+</body>
+</html>

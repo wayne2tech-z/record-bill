@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>记一笔｜方向二「红格账簿」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #E8DFCA; }
+  body {
+    font-family: "PingFang SC", "Noto Sans SC", sans-serif;
+    font-synthesis: none;
+    line-break: strict;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: default; }
+  input { font: inherit; color: inherit; background: none; border: 0; outline: none; }
+  .note::placeholder { color: var(--ph); opacity: 1; }
+  .scrolly { overflow-y: auto; scrollbar-width: none; }
+  .scrolly::-webkit-scrollbar { display: none; }
+  .tnum { font-variant-numeric: lining-nums tabular-nums; }
+  .key { transition: transform .08s ease, filter .08s ease; }
+  .key:active:not(:disabled) { transform: scale(.97); filter: brightness(.93); }
+  @keyframes sheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes sheetOut { from { transform: translateY(0); } to { transform: translateY(100%); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes stamp {
+    0%   { transform: scale(1.9) rotate(-14deg); opacity: 0; }
+    55%  { transform: scale(.92) rotate(-5deg); opacity: 1; }
+    75%  { transform: scale(1.03) rotate(-6deg); }
+    100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+  }
+  @keyframes fresh { from { background: var(--fresh); } to { background: transparent; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+/* ===== ios_frame.jsx (verbatim from huashu-design/assets) ===== */
+const iosFrameStyles = {
+  wrapper: {
+    display: 'inline-block',
+    padding: 12,
+    background: '#000',
+    borderRadius: 60,
+    boxShadow: '0 0 0 2px #1f2937, 0 20px 60px rgba(0,0,0,0.3)',
+    position: 'relative',
+  },
+  screen: {
+    position: 'relative',
+    borderRadius: 48,
+    overflow: 'hidden',
+    background: '#fff',
+  },
+  statusBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 54,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '0 32px 0 32px',
+    fontSize: 16,
+    fontWeight: 600,
+    fontFamily: '-apple-system, "SF Pro Text", sans-serif',
+    zIndex: 20,
+    pointerEvents: 'none',
+  },
+  dynamicIsland: {
+    position: 'absolute',
+    top: 12,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: 124,
+    height: 36,
+    background: '#000',
+    borderRadius: 999,
+    zIndex: 30,
+  },
+  statusIcons: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+  },
+  signalIcon: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: 2,
+    height: 12,
+  },
+  signalBar: {
+    width: 3,
+    background: 'currentColor',
+    borderRadius: 1,
+  },
+  wifiIcon: {
+    width: 16,
+    height: 12,
+    position: 'relative',
+  },
+  batteryIcon: {
+    width: 26,
+    height: 12,
+    border: '1.5px solid currentColor',
+    borderRadius: 3,
+    padding: 1,
+    position: 'relative',
+    opacity: 0.8,
+  },
+  batteryCap: {
+    position: 'absolute',
+    top: 3,
+    right: -3,
+    width: 2,
+    height: 6,
+    background: 'currentColor',
+    borderRadius: '0 1px 1px 0',
+  },
+  content: {
+    position: 'absolute',
+    top: 54,
+    left: 0,
+    right: 0,
+    bottom: 34,
+    overflow: 'auto',
+  },
+  homeIndicator: {
+    position: 'absolute',
+    bottom: 10,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: 140,
+    height: 5,
+    background: 'rgba(0,0,0,0.3)',
+    borderRadius: 999,
+    zIndex: 10,
+  },
+  homeIndicatorDark: {
+    background: 'rgba(255,255,255,0.5)',
+  },
+};
+
+function IosFrame({
+  children,
+  width = 393,
+  height = 852,
+  time = '9:41',
+  battery = 100,
+  darkMode = false,
+  showStatusBar = true,
+  showDynamicIsland = true,
+  showHomeIndicator = true,
+  screenBg,
+}) {
+  const textColor = darkMode ? '#fff' : '#000';
+
+  return (
+    <div style={iosFrameStyles.wrapper}>
+      <div style={{
+        ...iosFrameStyles.screen,
+        width,
+        height,
+        background: screenBg || (darkMode ? '#000' : '#fff'),
+      }}>
+        {showStatusBar && (
+          <div data-lint-skip="" style={{ ...iosFrameStyles.statusBar, color: textColor }}>
+            <span>{time}</span>
+            <div style={iosFrameStyles.statusIcons}>
+              <div style={iosFrameStyles.signalIcon}>
+                <div style={{ ...iosFrameStyles.signalBar, height: 4 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 6 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 9 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 11 }} />
+              </div>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style={{ color: textColor }}>
+                <path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor" />
+                <path d="M3 7.5a7 7 0 0110 0" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+                <path d="M1 4.5a11 11 0 0114 0" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" opacity="0.7" />
+              </svg>
+              <div style={iosFrameStyles.batteryIcon}>
+                <div style={{
+                  width: `${battery}%`,
+                  height: '100%',
+                  background: 'currentColor',
+                  borderRadius: 1,
+                  opacity: 0.9,
+                }} />
+                <div style={iosFrameStyles.batteryCap} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showDynamicIsland && <div style={iosFrameStyles.dynamicIsland} />}
+
+        <div style={iosFrameStyles.content}>
+          {children}
+        </div>
+
+        {showHomeIndicator && (
+          <div style={{
+            ...iosFrameStyles.homeIndicator,
+            ...(darkMode ? iosFrameStyles.homeIndicatorDark : {}),
+          }} />
+        )}
+      </div>
+    </div>
+  );
+}
+/* ===== end ios_frame.jsx ===== */
+
+/* ===== 字与色 ===== */
+// 标题与金额：一款西文数字字体在前（只接住拉丁字母和数字），汉字落到 iPhone 自带宋体；Windows 预览落到思源宋体。
+const NUM = '"Source Serif 4", "Songti SC", "Noto Serif SC", serif';
+// 小字：苹方，Windows 预览落到思源黑体。
+const SANS = '"PingFang SC", "Noto Sans SC", sans-serif';
+
+const LIGHT = {
+  name: 'light',
+  board: '#E8DFCA', paper: '#F7F1E4', sheet: '#F7F1E4',
+  ink: '#2B2520', ink2: '#655A4F', ghost: 'rgba(43,37,32,0.30)',
+  rule: 'rgba(190,58,44,0.55)', ruleSoft: 'rgba(190,58,44,0.30)',
+  verm: '#BE3A2C', onVerm: '#FAF2E3',
+  inc: '#1C6670',
+  fill: '#2B2520', onFill: '#F7F1E4',
+  key: 'rgba(43,37,32,0.055)', hair: 'rgba(43,37,32,0.14)',
+  dim: [30, 24, 18, 0.42], fresh: 'rgba(28,102,112,0.12)',
+  shadow: '0 -8px 28px rgba(30,24,18,0.16)',
+};
+const DARK = {
+  name: 'dark',
+  board: '#13110E', paper: '#1C1814', sheet: '#25201A',
+  ink: '#ECE3D1', ink2: '#AEA28F', ghost: 'rgba(236,227,209,0.28)',
+  rule: 'rgba(214,98,78,0.55)', ruleSoft: 'rgba(214,98,78,0.30)',
+  verm: '#B23828', onVerm: '#F6EBD8',
+  inc: '#7FC1C8',
+  fill: '#E7DDC8', onFill: '#1C1814',
+  key: 'rgba(236,227,209,0.07)', hair: 'rgba(236,227,209,0.13)',
+  dim: [0, 0, 0, 0.55], fresh: 'rgba(127,193,200,0.14)',
+  shadow: '0 -8px 28px rgba(0,0,0,0.5)',
+};
+function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function dimmedPaper(t) {
+  const [r, g, b] = hexToRgb(t.paper); const [dr, dg, db, a] = t.dim;
+  return `rgb(${Math.round(r * (1 - a) + dr * a)},${Math.round(g * (1 - a) + dg * a)},${Math.round(b * (1 - a) + db * a)})`;
+}
+
+/* ===== 钱 ===== */
+const NB = '\u00a0';
+const MINUS = '\u2212';
+const fmt = (cents) => (Math.abs(cents) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (cents, sign = '') => `${sign}RM${NB}${fmt(cents)}`;
+
+/* ===== 线性图标（手写 path，24 网格，1.6 线宽） ===== */
+const ICONS = {
+  food: 'M3.5 11.5h17 M5 11.5a7 7 0 0 0 14 0 M9 20h6 M9.5 3.5l1.5 6 M15 3.5l-1.5 6',
+  grocery: 'M4 9h16l-1.6 10.5H5.6z M8 9l3-5 M16 9l-3-5 M9 12.5v4 M12 12.5v4 M15 12.5v4',
+  car: 'M4 12.5l2-5.5h12l2 5.5v4.5H4z M4 12.5h16 M7 17v2.5 M17 17v2.5 M7.5 14.8h1.5 M15 14.8h1.5',
+  bag: 'M5 8h14l-1 12.5H6z M9 8V6.5a3 3 0 0 1 6 0V8',
+  home: 'M3.5 11l8.5-7 8.5 7 M6 9.3v10.2h12V9.3 M10 19.5v-5h4v5',
+  bolt: 'M13.5 3L6 13.5h5.5L10.5 21 18 10.5h-5.5z',
+  ticket: 'M3.5 7h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z M14.5 7v2 M14.5 11v2 M14.5 15v2',
+  med: 'M4.5 4.5h15v15h-15z M12 8.5v7 M8.5 12h7',
+  book: 'M3.5 5.5c3.2-1.2 5.8-1 8.5 1 2.7-2 5.3-2.2 8.5-1V19c-3.2-1.2-5.8-1-8.5 1-2.7-2-5.3-2.2-8.5-1z M12 6.5V20',
+  wifi: 'M3.5 9.8a12 12 0 0 1 17 0 M6.8 13.2a7.4 7.4 0 0 1 10.4 0 M9.9 16.5a3 3 0 0 1 4.2 0 M12 19.6h.01',
+  dots: 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M8 12h.01 M12 12h.01 M16 12h.01',
+  briefcase: 'M3.5 8h17v11.5h-17z M9 8V5h6v3 M3.5 13h17 M11 13v2h2v-2',
+  gift: 'M3.5 9.5h17v3.5h-17z M5 13v7h14v-7 M12 9.5V20 M12 9.5C11 6 7 5 7 7.3s5 2.2 5 2.2z M12 9.5C13 6 17 5 17 7.3s-5 2.2-5 2.2z',
+  trend: 'M3.5 19.5h17 M5 15.5l4.5-4.5 3 3L19 7.5 M15 7.5h4v4',
+  cash: 'M3 6.5h18v11H3z M12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M6.5 10v4 M17.5 10v4',
+  card: 'M3 6h18v12H3z M3 10h18 M6.5 14.5h4',
+  credit: 'M3 6h18v12H3z M3 9.2h18 M3 11.8h18 M14 15h3.5',
+  wallet: 'M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v10H5.5A1.5 1.5 0 0 1 4 17.5z M4 7.5V6.5A1.5 1.5 0 0 1 5.5 5H16 M15 13.2h2.5',
+  more: 'M5 5h5v5H5z M14 5h5v5h-5z M5 14h5v5H5z M14 14h5v5h-5z',
+  fold: 'M6 15l6-6 6 6',
+  pen: 'M4 20l1.2-4.2L16 5l3 3L8.2 18.8z M14 7l3 3 M4 20h16',
+  del: 'M9 5.5h11.5v13H9l-5.5-6.5z M12.5 9.5l5 5 M17.5 9.5l-5 5',
+  tabBill: 'M5.5 3.5h13v17h-13z M9 3.5v17 M11.5 8h4.5 M11.5 11.5h4.5 M11.5 15h4.5',
+  tabStat: 'M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z M15 3.2a8.5 8.5 0 0 1 5.8 5.8H15z',
+  tabAcct: 'M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v10H5.5A1.5 1.5 0 0 1 4 17.5z M4 7.5V6.5A1.5 1.5 0 0 1 5.5 5H16 M15 13.2h2.5',
+  tabSet: 'M4 7h9 M17 7h3 M15 4.8v4.4 M4 12h3 M11 12h9 M9 9.8v4.4 M4 17h11 M19 17h1 M17 14.8v4.4',
+  chev: 'M9.5 6l6 6-6 6',
+};
+function Icon({ name, size = 20, color = 'currentColor', sw = 1.6 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+const CAT_ICON = {
+  '餐饮': 'food', '买菜': 'grocery', '交通': 'car', '购物': 'bag', '住房': 'home', '水电燃气': 'bolt',
+  '娱乐': 'ticket', '医疗': 'med', '教育': 'book', '通讯': 'wifi', '其他': 'dots',
+  '工资': 'briefcase', '奖金': 'gift', '理财': 'trend', '转账': 'cash',
+};
+
+/* ===== 真实内容（spec） ===== */
+const EXP_RECENT = ['餐饮', '交通', '买菜', '购物', '娱乐', '通讯', '住房', '水电燃气', '医疗', '教育', '其他'];
+const INC_CATS = ['工资', '奖金', '理财', '其他'];
+const ACCTS = [
+  { short: '现金', name: '现金', type: '现金', icon: 'cash', bal: 23050 },
+  { short: '借记卡', name: 'Maybank 借记卡', type: '借记卡', icon: 'card', bal: 482015 },
+  { short: '信用卡', name: 'Maybank 信用卡', type: '信用卡', icon: 'credit', bal: -124530 },
+  { short: "Touch 'n Go", name: "Touch 'n Go", type: '电子钱包', icon: 'wallet', bal: 5680 },
+];
+const INITIAL_DAYS = [
+  { key: 21, cn: '二十一', wk: '周一', label: '12月21日', rel: '今天', items: [
+    { id: 'a1', time: '12:15', title: '午餐 椰浆饭', cat: '餐饮', acct: '现金', kind: 'exp', cents: 950 },
+    { id: 'a2', time: '08:40', title: 'Grab 上班', cat: '交通', acct: "Touch 'n Go", kind: 'exp', cents: 1800 },
+  ] },
+  { key: 20, cn: '二十', wk: '周日', label: '12月20日', rel: '昨天', items: [
+    { id: 'b1', time: '19:30', title: '电影《长夜》', cat: '娱乐', acct: '信用卡', kind: 'exp', cents: 3600 },
+    { id: 'b2', time: '16:05', title: "Lotus's 买菜", cat: '买菜', acct: '借记卡', kind: 'exp', cents: 12640 },
+    { id: 'b3', time: '09:10', title: '早餐 Roti canai', cat: '餐饮', acct: '现金', kind: 'exp', cents: 650 },
+  ] },
+  { key: 19, cn: '十九', wk: '周六', label: '12月19日', items: [
+    { id: 'c1', time: '20:20', title: '晚餐 火锅', cat: '餐饮', acct: '信用卡', kind: 'exp', cents: 8800 },
+    { id: 'c2', time: '15:45', title: '7-Eleven 零食', cat: '购物', acct: "Touch 'n Go", kind: 'exp', cents: 1280 },
+  ] },
+  { key: 18, cn: '十八', wk: '周五', label: '12月18日', items: [
+    { id: 'd1', time: '18:00', title: 'Unifi 宽带', cat: '通讯', acct: '借记卡', kind: 'exp', cents: 12900 },
+    { id: 'd2', time: '08:30', title: '咖啡', cat: '餐饮', acct: "Touch 'n Go", kind: 'exp', cents: 1290 },
+  ] },
+];
+const MONTH_EXP = 341265, MONTH_INC = 680000;
+const CAT_STATS = [
+  { cat: '住房', c: 150000, n: 1 }, { cat: '餐饮', c: 74230, n: 38 }, { cat: '买菜', c: 48620, n: 6 },
+  { cat: '交通', c: 16800, n: 11 }, { cat: '水电燃气', c: 14235, n: 1 }, { cat: '娱乐', c: 13600, n: 3 },
+  { cat: '通讯', c: 12900, n: 1 }, { cat: '购物', c: 10880, n: 4 },
+];
+const SHADES = [0.92, 0.72, 0.56, 0.44, 0.35, 0.28, 0.22, 0.17];
+const MONTHS = [
+  { m: '7月', e: 398000, i: 650000 }, { m: '8月', e: 421540, i: 650000 }, { m: '9月', e: 376010, i: 650000 },
+  { m: '10月', e: 440275, i: 710000 }, { m: '11月', e: 389520, i: 650000 }, { m: '12月', e: 341265, i: 680000, partial: true },
+];
+
+/* ===== 签名控件：按位对齐的金额 + 位线 ===== */
+// 每个数字占一格 D，逗号和小数点占窄格 P；格式固定两位小数，所以千百十元角分的位置从右边量是固定的。
+function placeCenters(D, P) {
+  return [['分', D / 2], ['角', 1.5 * D], ['元', 2.5 * D + P], ['十', 3.5 * D + P], ['百', 4.5 * D + P], ['千', 5.5 * D + 2 * P]];
+}
+function PlaceAmount({ cents, sign = '', size = 18, D, P, color, prefixColor }) {
+  const s = fmt(cents);
+  return (
+    <span className="tnum" style={{ display: 'inline-flex', alignItems: 'baseline', fontFamily: NUM, fontSize: size, color, lineHeight: 1, whiteSpace: 'nowrap' }}>
+      <span style={{ fontSize: '0.78em', marginRight: 1, color: prefixColor || color }}>{sign}RM{NB}</span>
+      {s.split('').map((ch, i) => (
+        <span key={i} style={{ display: 'inline-block', width: /\d/.test(ch) ? D : P, textAlign: 'center' }}>{ch}</span>
+      ))}
+    </span>
+  );
+}
+function PlaceTicks({ D, P, right, color, h = 5 }) {
+  const xs = [[D, h], [2 * D + P / 2, h * 1.9], [3 * D + P, h], [4 * D + P, h], [5 * D + 1.5 * P, h * 1.4], [6 * D + 2 * P, h]];
+  return xs.map(([x, hh], i) => (
+    <span key={i} aria-hidden="true" style={{ position: 'absolute', bottom: 0, right: right + x - 0.5, width: 1, height: hh, background: color }} />
+  ));
+}
+function PlaceHead({ D, P, right, color, top = 0, size = 12 }) {
+  return placeCenters(D, P).map(([ch, x]) => (
+    <span key={ch} aria-hidden="true" style={{ position: 'absolute', top, right: right + x, transform: 'translateX(50%)', fontSize: size, color, lineHeight: 1 }}>{ch}</span>
+  ));
+}
+function Seal({ t, size = 46 }) {
+  return (
+    <span aria-label="已记下" style={{
+      width: size, height: size, background: t.verm, borderRadius: 5, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: `inset 0 0 0 3px ${t.verm}, inset 0 0 0 4.5px ${t.onVerm}`,
+    }}>
+      <span style={{ fontFamily: NUM, fontWeight: 700, fontSize: size * 0.6, color: t.onVerm, lineHeight: 1 }}>记</span>
+    </span>
+  );
+}
+
+/* ===== 账簿列宽 ===== */
+const L = { SIDE: 46, AMT: 138, D: 12.5, P: 5, AF: 19, RP: 12 };
+
+function ColHead({ t, side = '日', main = '摘要' }) {
+  return (
+    <div style={{ position: 'sticky', top: 0, zIndex: 3, background: t.paper, display: 'flex', height: 32, borderTop: `1px solid ${t.rule}`, borderBottom: `3px double ${t.rule}` }}>
+      <div style={{ width: L.SIDE, flex: 'none', borderRight: `1px solid ${t.rule}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: t.ink2 }}>{side}</div>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingLeft: 12, fontSize: 12, color: t.ink2 }}>{main}</div>
+      <div style={{ width: L.AMT, flex: 'none', borderLeft: `1px solid ${t.rule}`, position: 'relative' }}>
+        <PlaceHead D={L.D} P={L.P} right={L.RP} color={t.ink2} top={10} />
+      </div>
+    </div>
+  );
+}
+
+function EntryRow({ t, e, first, fresh }) {
+  const color = e.kind === 'inc' ? t.inc : e.kind === 'xfer' ? t.ink2 : t.ink;
+  const sign = e.kind === 'inc' ? '+' : e.kind === 'exp' ? MINUS : '';
+  return (
+    <div data-entry={e.id} style={{ display: 'flex', minHeight: 58, borderTop: first ? 'none' : `1px solid ${t.ruleSoft}`, '--fresh': t.fresh, animation: fresh ? 'fresh 2.6s ease-out' : 'none' }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '9px 6px 9px 12px' }}>
+        <Icon name={CAT_ICON[e.cat] || 'dots'} size={20} color={t.ink2} />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 16, color: t.ink, lineHeight: 1.35, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.title}</div>
+          <div className="tnum" style={{ fontSize: 12.5, color: t.ink2, lineHeight: 1.4, marginTop: 2, display: 'flex', gap: 9, whiteSpace: 'nowrap' }}>
+            <span>{e.time}</span><span>{e.cat}</span><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.acct}</span>
+          </div>
+        </div>
+      </div>
+      <div className="amt" style={{ width: L.AMT, flex: 'none', borderLeft: `1px solid ${t.rule}`, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: L.RP }}>
+        <PlaceAmount cents={e.cents} sign={sign} size={L.AF} D={L.D} P={L.P} color={color} />
+        <PlaceTicks D={L.D} P={L.P} right={L.RP} color={t.ruleSoft} />
+      </div>
+    </div>
+  );
+}
+
+function DayGroup({ t, day, freshId }) {
+  const sub = day.items.filter((e) => e.kind === 'exp').reduce((s, e) => s + e.cents, 0);
+  return (
+    <section data-day={day.key} style={{ display: 'flex', borderBottom: `3px double ${t.rule}` }}>
+      <div style={{ width: L.SIDE, flex: 'none', borderRight: `1px solid ${t.rule}`, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 12, gap: 10 }}>
+        <span style={{ writingMode: 'vertical-rl', fontFamily: NUM, fontSize: 19, fontWeight: 600, color: t.ink, letterSpacing: '0.04em', lineHeight: 1 }}>{day.cn}</span>
+        <span style={{ writingMode: 'vertical-rl', fontSize: 12, color: t.ink2, letterSpacing: '0.08em', lineHeight: 1 }}>{day.wk}</span>
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', height: 34, borderBottom: `1px solid ${t.ruleSoft}` }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 12, fontSize: 13, color: t.ink2 }}>
+            <span>{day.label}</span>
+            {day.rel && <span style={{ color: t.ink, fontWeight: 600 }}>{day.rel}</span>}
+          </div>
+          <div data-subtotal="" className="tnum" style={{ width: L.AMT, flex: 'none', borderLeft: `1px solid ${t.rule}`, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: L.RP, fontSize: 13, color: t.ink2, gap: 5 }}>
+            <span>支出</span><span style={{ fontFamily: NUM, fontSize: 14 }}>{money(sub)}</span>
+          </div>
+        </div>
+        {day.items.map((e, i) => <EntryRow key={e.id} t={t} e={e} first={i === 0} fresh={e.id === freshId} />)}
+      </div>
+    </section>
+  );
+}
+
+function BillScreen({ t, days, exp, inc, onOpen, freshId }) {
+  const cells = [['支出', money(exp), t.ink], ['收入', money(inc), t.inc], ['结余', money(inc - exp), t.ink]];
+  return (
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <div className="scrolly" style={{ flex: 1, minHeight: 0 }}>
+        <header style={{ padding: '6px 0 16px' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 20px 12px' }}>
+            <h1 style={{ fontFamily: NUM, fontSize: 30, fontWeight: 600, color: t.ink, lineHeight: 1.2 }}>十二月</h1>
+            <span className="tnum" style={{ fontFamily: NUM, fontSize: 15, color: t.ink2 }}>2026</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', margin: '0 16px', borderTop: `1px solid ${t.rule}`, borderBottom: `1px solid ${t.rule}` }}>
+            {cells.map(([k, v, c], i) => (
+              <div key={k} style={{ padding: '9px 8px 10px', borderLeft: i ? `1px solid ${t.ruleSoft}` : 'none' }}>
+                <div style={{ fontSize: 12, color: t.ink2, lineHeight: 1.3 }}>{k}</div>
+                <div data-month={k} className="tnum" style={{ fontFamily: NUM, fontSize: 16, color: c, marginTop: 4, whiteSpace: 'nowrap', lineHeight: 1.2 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </header>
+        <ColHead t={t} />
+        {days.map((d) => <DayGroup key={d.key} t={t} day={d} freshId={freshId} />)}
+        <div style={{ padding: '14px 0 18px', textAlign: 'center', fontSize: 12, color: t.ink2 }}>往前翻，还有 12 月 1 日至 17 日</div>
+      </div>
+      <div style={{ padding: '8px 16px 8px', borderTop: `1px solid ${t.hair}`, background: t.paper }}>
+        <button data-action="open-sheet" className="key" onClick={onOpen} style={{
+          width: '100%', height: 50, borderRadius: 10, background: t.fill, color: t.onFill, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          fontFamily: NUM, fontSize: 18, fontWeight: 600, letterSpacing: '0.06em',
+        }}>
+          <Icon name="pen" size={19} color={t.onFill} />记一笔
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SectionTitle({ t, children, right }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 20px', marginBottom: 10 }}>
+      <h2 style={{ fontFamily: NUM, fontSize: 18, fontWeight: 600, color: t.ink }}>{children}</h2>
+      {right}
+    </div>
+  );
+}
+
+function Donut({ t }) {
+  const R = 74, SW = 24, C = 2 * Math.PI * R, total = MONTH_EXP, CX = 176, CY = 112;
+  let acc = 0;
+  const segs = CAT_STATS.map((s, i) => {
+    const len = (s.c / total) * C;
+    const seg = { len, off: acc, mid: (acc + len / 2) / C, i, s };
+    acc += len; return seg;
+  });
+  const callouts = segs.slice(0, 3).map(({ mid, s }) => {
+    const a = mid * 2 * Math.PI - Math.PI / 2, rr = R + SW / 2 + 16;
+    return { x: CX + Math.cos(a) * rr, y: CY + Math.sin(a) * rr, s, right: Math.cos(a) >= 0 };
+  });
+  return (
+    <svg width="353" height="224" viewBox="0 0 353 224" style={{ display: 'block', margin: '0 auto' }} role="img" aria-label="本月支出分类占比">
+      {segs.map(({ len, off, i }) => (
+        <circle key={i} r={R} cx={CX} cy={CY} fill="none" stroke={t.ink} strokeOpacity={SHADES[i]} strokeWidth={SW}
+          strokeDasharray={`${Math.max(len - 2, 0.6)} ${C}`} strokeDashoffset={-off} transform={`rotate(-90 ${CX} ${CY})`} />
+      ))}
+      {callouts.map(({ x, y, s, right }) => (
+        <text key={s.cat} x={x} y={y + 4} textAnchor={right ? 'start' : 'end'} fontSize="12" fill={t.ink2} fontFamily={SANS}>
+          {s.cat} {Math.round((s.c / total) * 100)}%
+        </text>
+      ))}
+      <text x={CX} y={CY - 8} textAnchor="middle" fontSize="12" fill={t.ink2} fontFamily={SANS}>本月支出</text>
+      <text x={CX} y={CY + 16} textAnchor="middle" fontSize="19" fill={t.ink} fontFamily={NUM} style={{ fontVariantNumeric: 'tabular-nums' }}>{money(MONTH_EXP)}</text>
+    </svg>
+  );
+}
+
+function Bars({ t }) {
+  const W = 353, H = 150, top = 8, base = 120, max = 720000, gw = W / 6, bw = 13;
+  const y = (c) => base - ((base - top) * c) / max;
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block', margin: '0 auto' }} role="img" aria-label="近六个月收支">
+      {[200000, 400000, 600000].map((v) => (
+        <g key={v}>
+          <line x1="0" x2={W} y1={y(v)} y2={y(v)} stroke={t.hair} strokeWidth="1" />
+          <text x={W} y={y(v) - 4} textAnchor="end" fontSize="12" fill={t.ink2} fontFamily={NUM} style={{ fontVariantNumeric: 'tabular-nums' }}>{v / 100000}k</text>
+        </g>
+      ))}
+      <line x1="0" x2={W} y1={base} y2={base} stroke={t.ink2} strokeWidth="1" />
+      {MONTHS.map((m, i) => {
+        const cx = gw * i + gw / 2 - 12;
+        return (
+          <g key={m.m}>
+            <rect x={cx - bw - 1.5} y={y(m.e)} width={bw} height={base - y(m.e)} fill={t.ink} />
+            <rect x={cx + 1.5} y={y(m.i)} width={bw} height={base - y(m.i)} fill={t.inc} />
+            <text x={cx} y={base + 18} textAnchor="middle" fontSize="12" fill={m.partial ? t.ink : t.ink2} fontWeight={m.partial ? 600 : 400} fontFamily={SANS}>{m.m}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function StatsScreen({ t }) {
+  const SW = 26;
+  return (
+    <div className="scrolly" style={{ flex: 1, minHeight: 0 }}>
+      <header style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '6px 20px 4px' }}>
+        <h1 style={{ fontFamily: NUM, fontSize: 30, fontWeight: 600, lineHeight: 1.2 }}>月结</h1>
+        <span className="tnum" style={{ fontSize: 13, color: t.ink2 }}>12月1日至21日</span>
+      </header>
+      <Donut t={t} />
+      <div style={{ borderTop: `1px solid ${t.hair}`, margin: '6px 20px 14px' }} />
+      <SectionTitle t={t} right={
+        <span style={{ display: 'flex', gap: 12, fontSize: 12, color: t.ink2, alignItems: 'center' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><i style={{ width: 9, height: 9, background: t.ink, display: 'inline-block' }} />支出</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><i style={{ width: 9, height: 9, background: t.inc, display: 'inline-block' }} />收入</span>
+        </span>
+      }>近六个月</SectionTitle>
+      <Bars t={t} />
+      <p className="tnum" style={{ fontSize: 13, color: t.ink2, padding: '4px 20px 18px', lineHeight: 1.6 }}>
+        前五个月平均每月支出 <span style={{ fontFamily: NUM, color: t.ink }}>{money(405069)}</span>，本月到今天 <span style={{ fontFamily: NUM, color: t.ink }}>{money(MONTH_EXP)}</span>。
+      </p>
+      <SectionTitle t={t}>分类排行</SectionTitle>
+      <div style={{ display: 'flex', height: 32, borderTop: `1px solid ${t.rule}`, borderBottom: `3px double ${t.rule}` }}>
+        <div style={{ width: SW, flex: 'none', borderRight: `1px solid ${t.rule}` }} />
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingLeft: 12, fontSize: 12, color: t.ink2 }}>分类</div>
+        <div style={{ width: L.AMT, flex: 'none', borderLeft: `1px solid ${t.rule}`, position: 'relative' }}>
+          <PlaceHead D={L.D} P={L.P} right={L.RP} color={t.ink2} top={10} />
+        </div>
+      </div>
+      {CAT_STATS.map((s, i) => (
+        <div key={s.cat} style={{ display: 'flex', minHeight: 50, borderTop: i ? `1px solid ${t.ruleSoft}` : 'none' }}>
+          <div style={{ width: SW, flex: 'none', borderRight: `1px solid ${t.rule}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <i style={{ width: 10, height: 10, background: t.ink, opacity: SHADES[i], display: 'block' }} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 9, paddingLeft: 12 }}>
+            <span style={{ fontSize: 15, color: t.ink, whiteSpace: 'nowrap' }}>{s.cat}</span>
+            <span className="tnum" style={{ fontSize: 12.5, color: t.ink2, whiteSpace: 'nowrap' }}>{s.n} 笔　{(s.c / MONTH_EXP * 100).toFixed(1)}%</span>
+          </div>
+          <div style={{ width: L.AMT, flex: 'none', borderLeft: `1px solid ${t.rule}`, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: L.RP }}>
+            <PlaceAmount cents={s.c} size={18} D={L.D} P={L.P} color={t.ink} />
+            <PlaceTicks D={L.D} P={L.P} right={L.RP} color={t.ruleSoft} />
+          </div>
+        </div>
+      ))}
+      <div style={{ display: 'flex', minHeight: 50, borderTop: `3px double ${t.rule}`, borderBottom: `1px solid ${t.rule}` }}>
+        <div style={{ width: SW, flex: 'none', borderRight: `1px solid ${t.rule}` }} />
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingLeft: 12, fontFamily: NUM, fontSize: 16, fontWeight: 600 }}>合计</div>
+        <div style={{ width: L.AMT, flex: 'none', borderLeft: `1px solid ${t.rule}`, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: L.RP }}>
+          <PlaceAmount cents={MONTH_EXP} size={18} D={L.D} P={L.P} color={t.ink} />
+        </div>
+      </div>
+      <div style={{ height: 24 }} />
+    </div>
+  );
+}
+
+function AcctScreen({ t }) {
+  const net = ACCTS.reduce((s, a) => s + a.bal, 0);
+  const assets = ACCTS.filter((a) => a.bal > 0).reduce((s, a) => s + a.bal, 0);
+  return (
+    <div className="scrolly" style={{ flex: 1, minHeight: 0 }}>
+      <header style={{ padding: '6px 20px 18px' }}>
+        <h1 style={{ fontFamily: NUM, fontSize: 30, fontWeight: 600, lineHeight: 1.2 }}>账户</h1>
+        <div style={{ fontSize: 13, color: t.ink2, marginTop: 16 }}>净额</div>
+        <div className="tnum" style={{ fontFamily: NUM, fontSize: 36, color: t.ink, lineHeight: 1.2, marginTop: 2 }}>{money(net)}</div>
+        <p className="tnum" style={{ fontSize: 13, color: t.ink2, marginTop: 8, lineHeight: 1.6 }}>
+          手上和卡里共 <span style={{ fontFamily: NUM, color: t.ink }}>{money(assets)}</span>，信用卡欠 <span style={{ fontFamily: NUM, color: t.ink }}>{money(124530)}</span>。
+        </p>
+      </header>
+      <ColHead t={t} side="" main="账户" />
+      {ACCTS.map((a, i) => (
+        <div key={a.name} style={{ display: 'flex', minHeight: 64, borderTop: i ? `1px solid ${t.ruleSoft}` : 'none' }}>
+          <div style={{ width: L.SIDE, flex: 'none', borderRight: `1px solid ${t.rule}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={a.icon} size={22} color={t.ink2} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0, padding: '10px 6px 10px 12px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ fontSize: 16, color: t.ink, lineHeight: 1.35, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name}</div>
+            <div style={{ fontSize: 12.5, color: t.ink2, marginTop: 2 }}>{a.type}{a.bal < 0 ? '　欠款' : ''}</div>
+          </div>
+          <div style={{ width: L.AMT, flex: 'none', borderLeft: `1px solid ${t.rule}`, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: L.RP }}>
+            <PlaceAmount cents={a.bal} sign={a.bal < 0 ? MINUS : ''} size={L.AF} D={L.D} P={L.P} color={t.ink} />
+            <PlaceTicks D={L.D} P={L.P} right={L.RP} color={t.ruleSoft} />
+          </div>
+        </div>
+      ))}
+      <div style={{ borderTop: `3px double ${t.rule}` }} />
+      <button className="key" style={{ display: 'flex', alignItems: 'center', minHeight: 48, padding: '0 20px', fontSize: 15, color: t.ink, width: '100%' }}>添加账户</button>
+      <p style={{ fontSize: 13, color: t.ink2, padding: '16px 20px 24px', lineHeight: 1.7, borderTop: `1px solid ${t.hair}`, margin: '0 0' }}>
+        账本只存在这台 iPhone 上，不上传。换手机之前，在设置里导出一份。
+      </p>
+    </div>
+  );
+}
+
+function SettingsScreen({ t }) {
+  const rows = [['币种', '马币 RM'], ['分类', '15 个'], ['外观', '跟随系统'], ['导出账本', 'CSV 文件'], ['关于「记一笔」', '0.1']];
+  return (
+    <div className="scrolly" style={{ flex: 1, minHeight: 0 }}>
+      <header style={{ padding: '6px 20px 18px' }}>
+        <h1 style={{ fontFamily: NUM, fontSize: 30, fontWeight: 600, lineHeight: 1.2 }}>设置</h1>
+      </header>
+      <div style={{ borderTop: `1px solid ${t.rule}`, borderBottom: `1px solid ${t.rule}` }}>
+        {rows.map(([k, v], i) => (
+          <button key={k} className="key" style={{ width: '100%', display: 'flex', alignItems: 'center', minHeight: 52, padding: '0 14px 0 20px', borderTop: i ? `1px solid ${t.ruleSoft}` : 'none', textAlign: 'left' }}>
+            <span style={{ flex: 1, fontSize: 16, color: t.ink }}>{k}</span>
+            <span style={{ fontSize: 15, color: t.ink2, marginRight: 4 }}>{v}</span>
+            <Icon name="chev" size={18} color={t.ink2} />
+          </button>
+        ))}
+      </div>
+      <p style={{ fontSize: 13, color: t.ink2, padding: '14px 20px', lineHeight: 1.7 }}>数据只在这台手机上。导出的文件可以用表格软件打开。</p>
+    </div>
+  );
+}
+
+/* ===== 记一笔 面板 ===== */
+function toCents(input) {
+  if (!input) return 0;
+  const [i, d = ''] = input.split('.');
+  return parseInt(i || '0', 10) * 100 + parseInt((d + '00').slice(0, 2), 10);
+}
+
+function AmountInput({ t, input, type, stamping }) {
+  const D = 27, P = 11, RP = 20, size = 44;
+  const hasDot = input.includes('.');
+  const [ip, dp = ''] = input.split('.');
+  const ghostInt = input === '';
+  const intStr = ip === '' ? '0' : Number(ip).toLocaleString('en-US');
+  const color = type === 'inc' ? t.inc : t.ink;
+  const sign = type === 'inc' ? '+' : type === 'exp' ? MINUS : '';
+  const chars = [];
+  intStr.split('').forEach((c) => chars.push([c, ghostInt]));
+  chars.push(['.', !hasDot]);
+  dp.split('').forEach((c) => chars.push([c, false]));
+  for (let k = dp.length; k < 2; k++) chars.push(['0', true]);
+  return (
+    <div data-amount-display="" style={{ position: 'relative', height: 104, margin: '0 16px', borderBottom: `1px solid ${t.rule}` }}>
+      <PlaceHead D={D} P={P} right={RP} color={t.ink2} top={12} />
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 14, display: 'flex', justifyContent: 'flex-end', alignItems: 'baseline', paddingRight: RP }}>
+        <span style={{ position: 'relative', width: 0, height: 0, alignSelf: 'center' }}>
+          {stamping && (
+            <span data-seal="" style={{ position: 'absolute', right: 12, top: -26, animation: 'stamp .42s cubic-bezier(.3,.7,.3,1) forwards' }}>
+              <Seal t={t} size={50} />
+            </span>
+          )}
+        </span>
+        <span className="tnum" style={{ fontFamily: NUM, fontSize: size, color, lineHeight: 1, display: 'inline-flex', alignItems: 'baseline', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: '0.5em', marginRight: 4, color: type === 'xfer' ? t.ink2 : color }}>{sign}RM</span>
+          {chars.map(([c, g], i) => (
+            <span key={i} style={{ display: 'inline-block', width: /\d/.test(c) ? D : P, textAlign: 'center', color: g ? t.ghost : undefined }}>{c}</span>
+          ))}
+        </span>
+      </div>
+      <PlaceTicks D={D} P={P} right={RP} color={t.rule} h={7} />
+    </div>
+  );
+}
+
+function Chip({ t, sel, onClick, children, data }) {
+  return (
+    <button {...data} className="key" onClick={onClick} style={{
+      minHeight: 44, padding: '0 12px', borderRadius: 8, fontSize: 15, whiteSpace: 'nowrap',
+      border: `1.5px solid ${sel ? t.ink : 'transparent'}`, background: sel ? 'transparent' : t.key, color: sel ? t.ink : t.ink2, fontWeight: sel ? 600 : 400,
+    }}>{children}</button>
+  );
+}
+
+function Sheet({ t, init, closing, onClose, onCommit }) {
+  const [type, setType] = useState('exp');
+  const [input, setInput] = useState(init.input);
+  const [cat, setCat] = useState(init.cat);
+  const [acct, setAcct] = useState(0);
+  const [toAcct, setToAcct] = useState(3);
+  const [note, setNote] = useState('');
+  const [more, setMore] = useState(false);
+  const [stamping, setStamping] = useState(false);
+  const cents = toCents(input);
+  const canSave = cents > 0 && !stamping && (type !== 'xfer' || acct !== toAcct);
+
+  const press = (k) => {
+    if (stamping) return;
+    setInput((v) => {
+      if (k === 'del') return v.slice(0, -1);
+      if (k === '.') return v.includes('.') ? v : (v === '' ? '0.' : v + '.');
+      if (v.includes('.')) return v.split('.')[1].length >= 2 ? v : v + k;
+      if (v === '0') return k;
+      if (v.length >= 6) return v;
+      return v + k;
+    });
+  };
+  const switchType = (ty) => { setType(ty); setCat(ty === 'inc' ? '工资' : '餐饮'); setMore(false); };
+  const save = () => {
+    if (!canSave) return;
+    setStamping(true);
+    const now = Date.now();
+    const entry = type === 'xfer'
+      ? { id: 'n' + now, time: '12:40', title: note || `转到 ${ACCTS[toAcct].short}`, cat: '转账', acct: ACCTS[acct].short, kind: 'xfer', cents }
+      : { id: 'n' + now, time: '12:40', title: note || cat, cat, acct: ACCTS[acct].short, kind: type, cents };
+    setTimeout(() => { onCommit(entry); onClose(); }, 760);
+  };
+
+  const cats = type === 'inc' ? INC_CATS : (more ? EXP_RECENT : EXP_RECENT.slice(0, 7));
+  const keyBase = { borderRadius: 8, background: t.key, display: 'flex', alignItems: 'center', justifyContent: 'center', color: t.ink };
+
+  return (
+    <div style={{ position: 'absolute', inset: 0, zIndex: 40 }}>
+      <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: `rgba(${t.dim.join(',')})`, animation: closing ? 'fadeOut .26s forwards' : 'fadeIn .22s' }} />
+      <div data-sheet="" role="dialog" aria-label="记一笔" style={{
+        position: 'absolute', left: 0, right: 0, bottom: 0, background: t.sheet, borderRadius: '14px 14px 0 0', boxShadow: t.shadow,
+        animation: closing ? 'sheetOut .26s ease-in forwards' : 'sheetIn .32s cubic-bezier(.2,.8,.2,1)',
+      }}>
+        <div style={{ width: 36, height: 5, borderRadius: 3, background: t.hair, margin: '7px auto 0' }} />
+        <div style={{ display: 'flex', alignItems: 'center', padding: '2px 8px 0' }}>
+          <button onClick={onClose} style={{ width: 64, minHeight: 44, fontSize: 15, color: t.ink2, textAlign: 'left', paddingLeft: 8 }}>收起</button>
+          <div role="tablist" style={{ flex: 1, display: 'flex', justifyContent: 'center', gap: 4 }}>
+            {[['exp', '支出'], ['inc', '收入'], ['xfer', '转账']].map(([k, lab]) => (
+              <button key={k} role="tab" aria-selected={type === k} data-type={k} onClick={() => switchType(k)} style={{
+                minWidth: 56, minHeight: 44, fontSize: 16, color: type === k ? (k === 'inc' ? t.inc : t.ink) : t.ink2, fontWeight: type === k ? 600 : 400,
+                fontFamily: NUM, boxShadow: type === k ? `inset 0 -2px 0 ${k === 'inc' ? t.inc : t.ink}` : 'none',
+              }}>{lab}</button>
+            ))}
+          </div>
+          <div style={{ width: 64 }} />
+        </div>
+
+        <AmountInput t={t} input={input} type={type} stamping={stamping} />
+
+        {type !== 'xfer' ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, padding: '12px 16px 0' }}>
+            {cats.map((c) => {
+              const sel = c === cat;
+              return (
+                <button key={c} data-cat={c} className="key" onClick={() => setCat(c)} aria-pressed={sel} style={{
+                  height: 58, borderRadius: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
+                  border: `1.5px solid ${sel ? (type === 'inc' ? t.inc : t.ink) : 'transparent'}`, background: sel ? 'transparent' : t.key,
+                  color: sel ? (type === 'inc' ? t.inc : t.ink) : t.ink2,
+                }}>
+                  <Icon name={CAT_ICON[c]} size={21} sw={sel ? 1.8 : 1.5} />
+                  <span style={{ fontSize: 13, fontWeight: sel ? 600 : 400, lineHeight: 1.2 }}>{c}</span>
+                </button>
+              );
+            })}
+            {type === 'exp' && (
+              <button className="key" onClick={() => setMore((m) => !m)} style={{ height: 58, borderRadius: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, color: t.ink2, border: `1px dashed ${t.hair}` }}>
+                <Icon name={more ? 'fold' : 'more'} size={21} sw={1.5} />
+                <span style={{ fontSize: 13, lineHeight: 1.2 }}>{more ? '收起' : '更多'}</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div style={{ padding: '10px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {[['从', acct, setAcct], ['到', toAcct, setToAcct]].map(([lab, v, set]) => (
+              <div key={lab} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 22, fontSize: 13, color: t.ink2 }}>{lab}</span>
+                {ACCTS.map((a, i) => <Chip key={a.short} t={t} sel={v === i} onClick={() => set(i)}>{a.short}</Chip>)}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div style={{ display: 'flex', margin: '12px 16px 0', borderTop: `1px solid ${t.hair}`, borderBottom: `1px solid ${t.hair}`, height: 46 }}>
+          {type !== 'xfer' && (
+            <button data-action="acct" onClick={() => setAcct((a) => (a + 1) % ACCTS.length)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 12px 0 2px', fontSize: 15, color: t.ink, whiteSpace: 'nowrap' }}>
+              <Icon name={ACCTS[acct].icon} size={18} color={t.ink2} />{ACCTS[acct].short}
+            </button>
+          )}
+          <div className="tnum" style={{ display: 'flex', alignItems: 'center', padding: '0 12px', borderLeft: type !== 'xfer' ? `1px solid ${t.hair}` : 'none', fontSize: 15, color: t.ink2, whiteSpace: 'nowrap' }}>今天 12:40</div>
+          <input className="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="备注，可不填" aria-label="备注"
+            style={{ flex: 1, minWidth: 0, borderLeft: `1px solid ${t.hair}`, padding: '0 12px', fontSize: 15, color: t.ink, '--ph': t.ink2 }} />
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1.1fr', gridTemplateRows: 'repeat(4, 50px)', gap: 6, padding: '10px 12px 10px' }}>
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k, i) => (
+            <button key={k} data-key={k} className="key" onClick={() => press(k)} style={{ ...keyBase, gridColumn: (i % 3) + 1, gridRow: Math.floor(i / 3) + 1, fontFamily: NUM, fontSize: 25 }}>{k}</button>
+          ))}
+          <button data-key="0" className="key" onClick={() => press('0')} style={{ ...keyBase, gridColumn: '1 / 3', gridRow: 4, fontFamily: NUM, fontSize: 25 }}>0</button>
+          <button data-key="." className="key" onClick={() => press('.')} style={{ ...keyBase, gridColumn: 3, gridRow: 4, fontFamily: NUM, fontSize: 28 }} aria-label="小数点">.</button>
+          <button data-key="del" className="key" onClick={() => press('del')} style={{ ...keyBase, gridColumn: 4, gridRow: 1 }} aria-label="删一位"><Icon name="del" size={24} color={t.ink} /></button>
+          <button data-action="save" className="key" onClick={save} disabled={!canSave} style={{
+            ...keyBase, gridColumn: 4, gridRow: '2 / 5', background: canSave || stamping ? t.fill : t.key, color: canSave || stamping ? t.onFill : t.ink2,
+            fontFamily: NUM, fontSize: 21, fontWeight: 600,
+          }}>
+            <span style={{ writingMode: 'vertical-rl', letterSpacing: '0.3em' }}>记下</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ===== 一台手机 = 一个状态机 ===== */
+const TABS = [['bill', '账单', 'tabBill'], ['stats', '统计', 'tabStat'], ['acct', '账户', 'tabAcct'], ['set', '设置', 'tabSet']];
+
+function LedgerPhone({ t, initialTab, initialSheet }) {
+  const [tab, setTab] = useState(initialTab);
+  const [days, setDays] = useState(INITIAL_DAYS);
+  const [sheet, setSheet] = useState(initialSheet ? { input: '12.5', cat: '餐饮' } : null);
+  const [closing, setClosing] = useState(false);
+  const [freshId, setFreshId] = useState(null);
+  const [added, setAdded] = useState({ exp: 0, inc: 0 });
+
+  const open = () => { setClosing(false); setSheet({ input: '', cat: '餐饮' }); };
+  const close = () => { setClosing(true); setTimeout(() => { setSheet(null); setClosing(false); }, 260); };
+  const commit = (e) => {
+    setDays((ds) => ds.map((d, i) => (i === 0 ? { ...d, items: [e, ...d.items] } : d)));
+    if (e.kind === 'exp' || e.kind === 'inc') setAdded((a) => ({ ...a, [e.kind]: a[e.kind] + e.cents }));
+    setFreshId(e.id); setTab('bill');
+  };
+  const sheetUp = sheet && !closing;
+  const screenBg = sheetUp ? `linear-gradient(${dimmedPaper(t)} 0 54px, ${t.sheet} 54px)` : t.paper;
+
+  return (
+    <IosFrame time="12:40" battery={76} darkMode={t.name === 'dark'} screenBg={screenBg}>
+      <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', background: t.paper, color: t.ink, fontFamily: SANS }}>
+        {tab === 'bill' && <BillScreen t={t} days={days} exp={MONTH_EXP + added.exp} inc={MONTH_INC + added.inc} onOpen={open} freshId={freshId} />}
+        {tab === 'stats' && <StatsScreen t={t} />}
+        {tab === 'acct' && <AcctScreen t={t} />}
+        {tab === 'set' && <SettingsScreen t={t} />}
+        <nav style={{ display: 'flex', height: 56, flex: 'none', borderTop: `1px solid ${t.hair}`, background: t.paper }}>
+          {TABS.map(([k, lab, ic]) => {
+            const on = tab === k;
+            return (
+              <button key={k} data-tab={k} aria-current={on ? 'page' : undefined} onClick={() => setTab(k)} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, color: on ? t.ink : t.ink2 }}>
+                <Icon name={ic} size={23} sw={on ? 1.9 : 1.5} />
+                <span style={{ fontSize: 12, fontWeight: on ? 600 : 400, lineHeight: 1 }}>{lab}</span>
+              </button>
+            );
+          })}
+        </nav>
+        {sheet && <Sheet key={JSON.stringify(sheet)} t={t} init={sheet} closing={closing} onClose={close} onCommit={commit} />}
+      </div>
+    </IosFrame>
+  );
+}
+
+/* ===== 展示板 ===== */
+const FW = 417, FH = 876;
+function Placed({ t, id, x, y, s, label, note, children }) {
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, width: FW * s }}>
+      <div style={{ height: 74 }}>
+        <div style={{ fontFamily: NUM, fontSize: 21, fontWeight: 600, color: t.ink, lineHeight: 1.3 }}>{label}</div>
+        <div style={{ fontSize: 13, color: t.ink2, lineHeight: 1.6, marginTop: 3 }}>{note}</div>
+      </div>
+      <div data-phone={id} style={{ width: FW * s, height: FH * s }}>
+        <div style={{ transform: `scale(${s})`, transformOrigin: '0 0', width: FW }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Board() {
+  const [dark, setDark] = useState(() => new URLSearchParams(location.search).get('theme') === 'dark');
+  const t = dark ? DARK : LIGHT;
+  useEffect(() => { document.documentElement.style.background = t.board; document.body.style.background = t.board; }, [t]);
+  const S = 0.73, M = 0.95;
+  return (
+    <div data-showboard="hero" style={{ position: 'relative', width: 1600, height: 1080, margin: '0 auto', background: t.board, color: t.ink, overflow: 'hidden' }}>
+      {/* 账簿的旁注线：板面左侧一道朱红双线，标题竖排在线外 */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: 158, top: 0, bottom: 0, width: 4, borderLeft: `1px solid ${t.rule}`, borderRight: `1px solid ${t.rule}` }} />
+      {/* 竖排标题：普通块级元素在 vertical-rl 里从右往左排成列（不能用 flex，flex 主轴会变成竖向） */}
+      <div style={{ position: 'absolute', left: 20, top: 56, width: 126, height: 600, writingMode: 'vertical-rl' }}>
+        <h1 style={{ fontFamily: NUM, fontSize: 58, fontWeight: 700, letterSpacing: '0.08em', lineHeight: 1, color: t.ink, marginLeft: 16 }}>记一笔</h1>
+        <p style={{ fontFamily: NUM, fontSize: 18, lineHeight: 1.4, color: t.ink, letterSpacing: '0.14em', marginLeft: 8, paddingTop: 4 }}>装在手机里的一本红格账簿</p>
+        <p style={{ fontSize: 14, lineHeight: 1.4, color: t.ink2, letterSpacing: '0.12em', paddingTop: 4 }}>按位记数，记下就盖一枚印</p>
+      </div>
+      <div style={{ position: 'absolute', left: 30, bottom: 60, width: 112 }}>
+        <Seal t={t} size={48} />
+        <div style={{ fontSize: 13, color: t.ink2, lineHeight: 1.6, marginTop: 10 }}>整个 App 唯一一处朱色块面</div>
+        <div style={{ marginTop: 18, display: 'grid', gap: 8, fontSize: 13, color: t.ink2 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}><i style={{ width: 16, height: 0, borderTop: `1px solid ${t.rule}`, display: 'inline-block' }} />格线</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}><i style={{ width: 10, height: 10, background: t.ink, display: 'inline-block' }} />墨　支出 {MINUS}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}><i style={{ width: 10, height: 10, background: t.inc, display: 'inline-block' }} />石青 收入 +</span>
+        </div>
+      </div>
+
+      <div style={{ position: 'absolute', right: 36, top: 28, display: 'flex', alignItems: 'center', gap: 16 }}>
+        <span style={{ fontSize: 14, color: t.ink2 }}>方向二「红格账簿」</span>
+        <div role="group" aria-label="浅色或深色" style={{ display: 'flex', border: `1px solid ${t.hair}`, borderRadius: 8, overflow: 'hidden' }}>
+          {[[false, '浅色'], [true, '深色']].map(([v, lab]) => (
+            <button key={lab} data-theme-btn={v ? 'dark' : 'light'} onClick={() => setDark(v)} aria-pressed={dark === v} style={{
+              minWidth: 64, height: 44, fontSize: 14, background: dark === v ? t.fill : 'transparent', color: dark === v ? t.onFill : t.ink2, fontWeight: dark === v ? 600 : 400,
+            }}>{lab}</button>
+          ))}
+        </div>
+      </div>
+
+      <Placed t={t} id="sheet" x={176} y={236} s={S} label="记一笔" note="金额按位落在朱线上；点「记下」，金额旁盖一枚「记」字印。">
+        <LedgerPhone t={t} initialTab="bill" initialSheet />
+      </Placed>
+      <Placed t={t} id="bill" x={508} y={72} s={M} label="账单" note="左栏竖排日期，右栏流水；金额按千百十元角分对齐，大小一眼分得出量级。">
+        <LedgerPhone t={t} initialTab="bill" />
+      </Placed>
+      <Placed t={t} id="stats" x={934} y={168} s={S} label="月结" note="本月花在哪几类，和前五个月比怎样。">
+        <LedgerPhone t={t} initialTab="stats" />
+      </Placed>
+      <Placed t={t} id="acct" x={1262} y={300} s={S} label="账户" note="四个账户各剩多少，信用卡记作欠款。">
+        <LedgerPhone t={t} initialTab="acct" />
+      </Placed>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Board />);
+</script>
+</body>
+</html>

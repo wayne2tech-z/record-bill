@@ -1,0 +1,366 @@
+/* 记一笔 sheet. Sizes follow design/design-demos/dir-3.html; fonts scale with Dynamic Type via var(--u). */
+
+.cmp-modal {
+  --background: var(--app-surface);
+}
+
+.cmp-content {
+  --background: var(--app-surface);
+}
+
+.cmp {
+  --cmp-amount-size: min(calc(60 * var(--u)), 72px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 16px max(10px, env(safe-area-inset-bottom));
+  color: var(--app-text);
+}
+
+/* ---- header: 取消 + 支出/收入/转账 ---- */
+.cmp-head {
+  display: grid;
+  grid-template-columns: 64px 1fr 64px;
+  align-items: center;
+  min-height: 56px;
+  flex: none;
+}
+.cmp-cancel {
+  min-width: var(--app-min-target);
+  min-height: var(--app-min-target);
+  text-align: left;
+  background: none;
+  color: var(--app-muted);
+  font-size: calc(16 * var(--u));
+  font-family: inherit;
+}
+.cmp-seg {
+  justify-self: center;
+  width: 100%;
+  max-width: 240px;
+  --background: var(--app-surface2);
+}
+.cmp-seg ion-segment-button {
+  --indicator-color: var(--app-seg-on);
+  --color: var(--app-muted);
+  --color-checked: var(--app-text);
+  min-height: var(--app-min-target);
+  font-size: calc(15 * var(--u));
+}
+
+/* ---- amount: capsule preview + RM + big number ---- */
+.cmp-amount {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  min-height: 104px;
+  padding: 0 4px 10px;
+  flex: none;
+}
+.cmp-amount-capsule {
+  width: 18px;
+  border-radius: 9px;
+  flex: none;
+  transition:
+    height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.2s;
+}
+.cmp-amount-capsule.out {
+  background: var(--app-orange);
+}
+.cmp-amount-capsule.in {
+  background: var(--app-mint);
+}
+.cmp-amount-capsule.move {
+  border: 2px solid var(--app-muted);
+}
+.cmp-amount-text {
+  min-width: 0;
+}
+.cmp-amount-label {
+  font-size: calc(13 * var(--u));
+  color: var(--app-muted);
+  margin-bottom: 4px;
+}
+.cmp-amount-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.cmp-amount-rm {
+  font-size: calc(22 * var(--u));
+  font-weight: 600;
+  font-stretch: 85%;
+  padding-bottom: 0.35em;
+}
+.cmp-amount-num {
+  /* size set inline by fitFigure from --cmp-amount-size */
+  line-height: 1;
+  font-weight: 700;
+  font-stretch: 78%;
+  white-space: nowrap;
+}
+.cmp-amount-num.empty {
+  color: var(--app-muted);
+}
+.cmp-caret {
+  width: 3px;
+  height: min(calc(46 * var(--u)), 56px);
+  margin-bottom: 6px;
+  border-radius: 2px;
+  background: var(--app-text);
+  animation: cmp-blink 1.1s steps(1) infinite;
+}
+@keyframes cmp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-caret {
+    animation: none;
+  }
+}
+
+/* ---- middle: categories, or transfer accounts. Shrinks (and scrolls) on short screens. ---- */
+.cmp-middle {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 8px;
+}
+.cmp-cats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.cmp-cat {
+  min-height: 58px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: none;
+  color: var(--app-muted);
+  font-family: inherit;
+  font-size: calc(13 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.cmp-cat ion-icon {
+  font-size: 22px;
+}
+.cmp-cat.on {
+  background: var(--app-surface2);
+  border-color: var(--app-text);
+  color: var(--app-text);
+  font-weight: 600;
+}
+.cmp-move {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cmp-move-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--app-surface2);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(16 * var(--u));
+  text-align: left;
+}
+.cmp-move-row ion-icon {
+  font-size: 22px;
+  flex: none;
+}
+.cmp-move-k {
+  width: 1.2em;
+  color: var(--app-muted);
+  font-size: calc(13 * var(--u));
+}
+.cmp-move-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmp-move-row:disabled {
+  color: var(--app-muted);
+}
+.cmp-move-chev {
+  color: var(--app-muted);
+  font-size: 16px;
+}
+.cmp-move-note {
+  margin: 4px 4px 0;
+  font-size: calc(13 * var(--u));
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+
+/* ---- account / time / note ---- */
+.cmp-meta {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  /* Whatever height the keypad does not take sits above this row, never below the keys. */
+  margin-top: auto;
+}
+.cmp-chip {
+  min-height: var(--app-min-target);
+  max-width: 40%;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--app-surface2);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(14 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex: none;
+}
+.cmp-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmp-chip ion-icon {
+  color: var(--app-muted);
+  font-size: 18px;
+  flex: none;
+}
+.cmp-chip .cmp-chip-chev {
+  font-size: 12px;
+}
+.cmp-note {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--app-min-target);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--app-surface2);
+  color: var(--app-text);
+  font-family: inherit;
+  /* 16px+ stops iOS Safari from zooming the page when the field gets focus. */
+  font-size: max(16px, calc(15 * var(--u)));
+  outline: none;
+}
+.cmp-note::placeholder {
+  color: var(--app-muted);
+}
+
+/* ---- keypad: digits light, delete and dot mid, 记下 the one dark key ---- */
+.cmp-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  /* Keys grow with the screen (taller phones, home-screen mode) up to 72px: easier one-handed. */
+  grid-template-rows: repeat(4, minmax(56px, 1fr));
+  gap: 7px;
+  margin-top: 10px;
+  flex: 1 0 auto;
+  max-height: calc(4 * 72px + 3 * 7px);
+}
+.cmp-key {
+  border-radius: 13px;
+  background: var(--app-key);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: min(calc(26 * var(--u)), 32px);
+  font-weight: 500;
+  font-stretch: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s;
+}
+.cmp-key:active {
+  transform: translateY(1px);
+  filter: brightness(0.92);
+}
+.cmp-key ion-icon {
+  font-size: 26px;
+}
+.cmp-key.zero {
+  grid-column: span 2;
+}
+.cmp-save {
+  grid-column: 4;
+  grid-row: 2 / span 3;
+  border-radius: 13px;
+  background: var(--app-inv-bg);
+  color: var(--app-inv-text);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.cmp-save-label {
+  font-size: min(calc(18 * var(--u)), 24px);
+  font-weight: 600;
+}
+.cmp-save-hint {
+  font-size: calc(12 * var(--u));
+  line-height: 1.3;
+  padding: 0 4px;
+  text-align: center;
+}
+.cmp-save:disabled {
+  background: var(--app-key);
+  color: var(--app-muted);
+}
+
+/* time picker sheet */
+.cmp-time-modal {
+  --height: auto;
+}
+.cmp-time-modal ion-datetime {
+  margin: 0 auto;
+  --background: var(--app-surface);
+}
+
+/* Short screens (Safari tab on iPhone 15 is 659pt tall, iPhone SE 667pt): tighten the
+   fixed parts so all 11 expense categories stay visible without hidden scrolling. */
+@media (max-height: 760px) {
+  .cmp-head {
+    min-height: 50px;
+  }
+  .cmp-amount {
+    min-height: 76px;
+    padding-bottom: 6px;
+  }
+  .cmp {
+    --cmp-amount-size: min(calc(48 * var(--u)), 60px);
+  }
+  .cmp-caret {
+    height: min(calc(36 * var(--u)), 46px);
+    margin-bottom: 4px;
+  }
+  .cmp-cats {
+    gap: 4px;
+  }
+  .cmp-cat {
+    min-height: 50px;
+    padding: 4px 2px;
+    gap: 2px;
+  }
+  .cmp-cat ion-icon {
+    font-size: 20px;
+  }
+  .cmp-keys {
+    grid-template-rows: repeat(4, minmax(50px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+}

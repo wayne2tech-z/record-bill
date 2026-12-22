@@ -1,0 +1,72 @@
+# Publishes the app to GitHub Pages on every push to main.
+# One-time setup in the repository: Settings > Pages > Source: "GitHub Actions".
+#
+# The full end-to-end suite (npm run check) runs locally before pushing: it is tuned for
+# WebKit with the iPhone's fonts, which a Linux runner does not have. Here we run the fast
+# checks, then build for the Pages address and smoke-test that build as an iPhone.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push replaces a queued one, but a running deploy finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint, typecheck, unit tests
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+
+      # A project site lives at https://<user>.github.io/<repo>/; a <user>.github.io repo lives at /.
+      - name: Work out the base path
+        id: base
+        run: |
+          repo="${{ github.event.repository.name }}"
+          if [[ "$repo" == *.github.io ]]; then echo "path=/" >> "$GITHUB_OUTPUT"; else echo "path=/$repo/" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build
+        run: npx vite build
+        env:
+          APP_BASE: ${{ steps.base.outputs.path }}
+
+      - name: Smoke-test the build as an iPhone
+        run: |
+          npx playwright install --with-deps webkit
+          node tests/deploy/subpath-smoke.mjs "${{ steps.base.outputs.path }}"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

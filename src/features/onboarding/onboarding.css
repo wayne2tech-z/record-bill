@@ -1,0 +1,104 @@
+/* First-launch notice and install guide: a centred card, not a full-screen sheet. */
+.onb-modal {
+  --width: min(92vw, 420px);
+  --height: auto;
+  --max-height: 90vh;
+  --border-radius: 22px;
+  --background: var(--app-surface);
+}
+.onb {
+  padding: 24px 22px 20px;
+  color: var(--app-text);
+}
+.onb-title {
+  margin: 0 0 16px;
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  line-height: 1.35;
+}
+.onb-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.onb-list li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  align-items: start;
+  font-size: calc(16 * var(--u));
+  line-height: 1.5;
+}
+.onb-list ion-icon {
+  margin-top: 1px;
+  font-size: 24px;
+  color: var(--app-text);
+}
+.onb-warn {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--app-surface2);
+  font-size: calc(14 * var(--u));
+  line-height: 1.6;
+  color: var(--app-text);
+}
+.onb-ok {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 20px;
+  border-radius: 14px;
+  background: var(--app-inv-bg);
+  color: var(--app-inv-text);
+  font-family: inherit;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+}
+
+/* Slim banners at the top of 账单 (browser mode, backup reminder). */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 16px 0;
+  padding: 10px 6px 10px 14px;
+  border-radius: 14px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: calc(14 * var(--u));
+  line-height: 1.5;
+}
+.banner > ion-icon {
+  flex: none;
+  font-size: 20px;
+  color: var(--app-muted);
+}
+.banner-text {
+  flex: 1;
+  min-width: 0;
+}
+.banner-action {
+  flex: none;
+  min-height: var(--app-min-target);
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--app-surface2);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+}
+.banner-close {
+  flex: none;
+  min-width: var(--app-min-target);
+  min-height: var(--app-min-target);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--app-muted);
+  font-size: 20px;
+}
