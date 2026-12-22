@@ -10,6 +10,7 @@ interface FilterSheetProps {
   isOpen: boolean;
   filter: EntryFilter;
   categories: readonly Category[];
+  /** Empty (accounts off, see accountsEnabled) leaves the 账户 section out. */
   accounts: readonly Account[];
   digits: number;
   onApply: (filter: EntryFilter) => void;
@@ -110,20 +111,24 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
           )}
         </div>
 
-        <h3 className="flt-sec">{t.filter.accounts}</h3>
-        <div className="flt-chips">
-          {accounts.map((a) =>
-            chip(
-              accountIds.includes(a.id),
-              () => {
-                setAccountIds((ids) => toggle(ids, a.id));
-              },
-              accountIcon(a.type),
-              a.isArchived ? `${a.name}（${t.filter.archived}）` : a.name,
-              a.id,
-            ),
-          )}
-        </div>
+        {accounts.length > 0 && (
+          <>
+            <h3 className="flt-sec">{t.filter.accounts}</h3>
+            <div className="flt-chips">
+              {accounts.map((a) =>
+                chip(
+                  accountIds.includes(a.id),
+                  () => {
+                    setAccountIds((ids) => toggle(ids, a.id));
+                  },
+                  accountIcon(a.type),
+                  a.isArchived ? `${a.name}（${t.filter.archived}）` : a.name,
+                  a.id,
+                ),
+              )}
+            </div>
+          </>
+        )}
 
         <h3 className="flt-sec">{t.filter.amount}</h3>
         <div className="flt-range">

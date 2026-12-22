@@ -1,7 +1,8 @@
-import { IonContent, IonIcon, IonItem, IonPage } from '@ionic/react';
-import { chevronForward, pricetagsOutline } from 'ionicons/icons';
+import { IonContent, IonIcon, IonItem, IonPage, IonToggle } from '@ionic/react';
+import { chevronForward, pricetagsOutline, walletOutline } from 'ionicons/icons';
 import { useServices } from '../../app/services';
 import { useCategories } from '../../shared/data';
+import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { t } from '../../shared/i18n';
 import { DataSection } from './DataSection';
 import { ProfileSection, SampleDataSection } from './MoreSections';
@@ -9,7 +10,8 @@ import './settings.css';
 
 /** Settings list. Each row is added in the step that builds its feature; no placeholders. */
 export function SettingsPage() {
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, prefs, personalLedger: ledger } = useServices();
+  const accountsOn = useAccountsEnabled();
   const categories = useCategories(ctx, ledger.id) ?? [];
   const expense = categories.filter((c) => c.kind === 'expense').length;
   const income = categories.filter((c) => c.kind === 'income').length;
@@ -33,7 +35,22 @@ export function SettingsPage() {
               <IonIcon icon={chevronForward} className="set-chev" aria-hidden="true" />
             </div>
           </IonItem>
+          <IonItem lines="none" className="set-item">
+            <div className="set-row">
+              <IonIcon icon={walletOutline} className="set-icon" aria-hidden="true" />
+              <IonToggle
+                className="set-toggle"
+                checked={accountsOn}
+                onIonChange={(e) => {
+                  prefs.update({ multiAccount: e.detail.checked });
+                }}
+              >
+                {t.settings.multiAccount}
+              </IonToggle>
+            </div>
+          </IonItem>
         </div>
+        <p className="set-foot">{t.settings.multiAccountHint}</p>
 
         <DataSection />
         <SampleDataSection />

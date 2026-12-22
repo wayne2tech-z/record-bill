@@ -80,6 +80,17 @@
   font-size: calc(14 * var(--u));
   color: var(--app-muted);
 }
+/* A switch row: the toggle's own label is the row text, so the whole row is one target. */
+.set-toggle {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  font-size: calc(16 * var(--u));
+  /* The default off-track nearly vanishes on the dark surface. */
+  --track-background: var(--app-rail);
+  --track-background-checked: var(--app-inv-bg);
+  --handle-background-checked: var(--app-inv-text);
+}
 .set-chev {
   flex: none;
   font-size: 16px;

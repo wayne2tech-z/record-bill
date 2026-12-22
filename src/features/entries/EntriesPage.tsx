@@ -13,6 +13,7 @@ import { EmptyState } from '../../shared/EmptyState';
 import { monthLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
+import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { BackupReminder, BrowserBanner } from './Banners';
 import { FilterSheet } from './FilterSheet';
 import { Timeline } from './Timeline';
@@ -31,6 +32,7 @@ export function EntriesPage() {
   const { ctx, personalLedger: ledger } = useServices();
   const categories = useCategories(ctx, ledger.id);
   const accounts = useAccounts(ctx, ledger.id);
+  const accountsOn = useAccountsEnabled();
   // State, not a ref: the card modal needs the page element as a render-time prop.
   const [page, setPage] = useState<HTMLElement | null>(null);
 
@@ -85,7 +87,7 @@ export function EntriesPage() {
             {searchOpen ? (
               <IonSearchbar
                 className="bill-search"
-                placeholder={t.entries.searchPlaceholder}
+                placeholder={accountsOn ? t.entries.searchPlaceholder : t.entries.searchPlaceholderNoAccounts}
                 value={filter.query ?? ''}
                 // No debounce: filtering is instant, and a delayed input event would re-apply
                 // the query after 取消 cleared it.
@@ -187,6 +189,7 @@ export function EntriesPage() {
             accounts={accountById}
             categories={categoryById}
             freshId={freshId}
+            showAccounts={accountsOn}
             onEdit={actions.openEdit}
             onDelete={actions.remove}
           />
@@ -225,7 +228,7 @@ export function EntriesPage() {
         isOpen={filterOpen}
         filter={filter}
         categories={categories ?? []}
-        accounts={accounts ?? []}
+        accounts={accountsOn ? (accounts ?? []) : []}
         digits={digits}
         onApply={setFilter}
         onClose={() => {

@@ -44,6 +44,7 @@ export const zhCN = {
     restored: '已撤销',
     search: '搜索',
     searchPlaceholder: '搜备注或账户',
+    searchPlaceholderNoAccounts: '搜备注',
     filter: '筛选',
     filterOn: (n: number) => `筛选（${String(n)}）`,
     results: (n: number) => `找到 ${String(n)} 笔`,
@@ -170,6 +171,9 @@ export const zhCN = {
     ledgerGroup: '账本',
     categories: '分类',
     categoriesHint: (expense: number, income: number) => `支出 ${String(expense)} 个，收入 ${String(income)} 个`,
+    multiAccount: '使用多个账户',
+    multiAccountHint:
+      '打开后可以分开记现金、银行卡、信用卡和电子钱包，也能在账户之间转账。关掉时账单都记在「现金」里，底部不显示「账户」。已有的账户和账单不会删除。',
     dataGroup: '数据',
     exportBackup: '导出完整备份',
     exportBackupHint: 'JSON，可以用来恢复',

@@ -19,6 +19,11 @@ export interface Preferences {
   firstLaunchNoticeSeen: boolean;
   /** Ids of records created by "加载示例数据", so they can be removed exactly. */
   sampleDataIds: UUID[];
+  /**
+   * 「使用多个账户」: show the 账户 tab, the account picker and 转账. null = automatic: on
+   * once the ledger has more than one active account (sample data, a restored backup).
+   */
+  multiAccount: boolean | null;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -31,6 +36,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   backupReminderDismissedAt: null,
   firstLaunchNoticeSeen: false,
   sampleDataIds: [],
+  multiAccount: null,
 };
 
 const STORAGE_KEY = 'record-bill.preferences.v1';
@@ -85,6 +91,7 @@ export function parsePreferences(json: string | null): Preferences {
     backupReminderDismissedAt: pick(raw, 'backupReminderDismissedAt', isStringOrNull),
     firstLaunchNoticeSeen: pick(raw, 'firstLaunchNoticeSeen', (v) => typeof v === 'boolean'),
     sampleDataIds: pick(raw, 'sampleDataIds', (v) => Array.isArray(v) && v.every(isString)),
+    multiAccount: pick(raw, 'multiAccount', (v) => v === null || typeof v === 'boolean'),
   };
 }
 

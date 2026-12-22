@@ -21,6 +21,7 @@ export default defineConfig({
       use: {
         ...devices['iPhone 15'],
         // Past the first-launch notice, so it does not cover every test; onboarding.spec.ts starts empty.
+        // Accounts switched on, so tests can reach them; accountsSwitch.spec.ts covers them off.
         storageState: 'tests/e2e/state.json',
       },
     },

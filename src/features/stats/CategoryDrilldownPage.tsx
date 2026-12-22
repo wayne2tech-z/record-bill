@@ -8,6 +8,7 @@ import { indexById } from '../../domain/names';
 import { entriesInMonth, groupByDay } from '../../domain/stats';
 import { APP_TIME_ZONE, localDateKey } from '../../domain/time';
 import { useAccounts, useCategories, useLedgerEntries } from '../../shared/data';
+import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
 import { categoryIcon } from '../../shared/icons';
@@ -24,6 +25,7 @@ export function CategoryDrilldownPage() {
   const entries = useLedgerEntries(ctx, ledger.id);
   const categories = useCategories(ctx, ledger.id);
   const accounts = useAccounts(ctx, ledger.id);
+  const accountsOn = useAccountsEnabled();
   const [page, setPage] = useState<HTMLElement | null>(null);
   const actions = useEntryActions({ page });
 
@@ -65,6 +67,7 @@ export function CategoryDrilldownPage() {
           categories={indexById(categories ?? [])}
           freshId={null}
           contextCategoryId={categoryId}
+          showAccounts={accountsOn}
           onEdit={actions.openEdit}
           onDelete={actions.remove}
         />

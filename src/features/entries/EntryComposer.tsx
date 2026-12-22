@@ -21,6 +21,7 @@ import { addEntry, updateEntry } from '../../persistence/entryRepository';
 import { capsuleHeight } from '../../shared/capsule';
 import { fitFigure } from '../../shared/fit';
 import { useAccounts, useAllEntries, useCategories } from '../../shared/data';
+import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { whenLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
 import { accountIcon, categoryIcon } from '../../shared/icons';
@@ -90,6 +91,9 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
   const digits = currencyDigits(ledger.baseCurrency);
   const categories = useCategories(ctx, ledger.id);
   const allEntries = useAllEntries(ctx);
+  // With accounts off there is no picker, so a new entry goes on the default account (现金),
+  // not on whichever account was used last while they were on.
+  const accountsOn = useAccountsEnabled();
 
   const [effective, dispatch] = useReducer(
     (state: ComposerDraft, action: ComposerAction) => composerReducer(state, action, digits),
@@ -97,7 +101,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
     () =>
       editing
         ? draftFromEntry(editing, digits)
-        : applyPreset(newDraft(ctx.now(), accounts, prefs.read().lastAccountId), preset ?? {}, accounts, digits),
+        : applyPreset(newDraft(ctx.now(), accounts, accountsOn ? prefs.read().lastAccountId : null), preset ?? {}, accounts, digits),
   );
 
   const [picker, setPicker] = useState<'account' | 'toAccount' | 'time' | null>(null);
@@ -158,7 +162,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
               if (value) dispatch({ kind: 'type', type: value, accounts });
             }}
           >
-            {(['expense', 'income', 'transfer'] as const).map((type) => (
+            {(accountsOn || editing?.type === 'transfer' ? (['expense', 'income', 'transfer'] as const) : (['expense', 'income'] as const)).map((type) => (
               <IonSegmentButton key={type} value={type}>
                 {t.composer.types[type]}
               </IonSegmentButton>
@@ -239,7 +243,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
         </div>
 
         <div className="cmp-meta">
-          {effective.type !== 'transfer' && (
+          {effective.type !== 'transfer' && accountsOn && (
             <button
               type="button"
               className="cmp-chip"

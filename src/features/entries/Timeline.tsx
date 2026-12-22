@@ -33,6 +33,8 @@ interface TimelineProps {
   contextAccountId?: UUID;
   /** On a category's drill-down: the category name is implied, so rows omit it. */
   contextCategoryId?: UUID;
+  /** False with 「使用多个账户」 off: rows leave out the account name. Default true. */
+  showAccounts?: boolean;
   onEdit: (entry: Entry) => void;
   onDelete: (entry: Entry) => void;
 }
@@ -51,6 +53,7 @@ export function Timeline({
   freshId,
   contextAccountId,
   contextCategoryId,
+  showAccounts = true,
   onEdit,
   onDelete,
 }: TimelineProps) {
@@ -112,6 +115,7 @@ export function Timeline({
               fresh={entry.id === freshId}
               contextAccountId={contextAccountId}
               contextCategoryId={contextCategoryId}
+              showAccounts={showAccounts}
               onEdit={onEdit}
               onDelete={onDelete}
             />
@@ -134,11 +138,13 @@ function Row({
   fresh,
   contextAccountId,
   contextCategoryId,
+  showAccounts,
   onEdit,
   onDelete,
 }: {
   contextAccountId?: UUID;
   contextCategoryId?: UUID;
+  showAccounts: boolean;
   entry: Entry;
   currency: string;
   accounts: ReadonlyMap<UUID, Account>;
@@ -175,13 +181,11 @@ function Row({
   const from = accountName(entry, accounts);
   const to = toAccountName(entry, accounts);
   const height = capsuleHeight(entry.amountMinor);
-  // Untitled entry on its own account's page: the title already says the category and the
-  // account is implied, so the meta line would hold a lone icon. Leave it out.
-  const showMeta = !(
-    entry.type !== "transfer" &&
-    !entry.note &&
-    entry.accountId === contextAccountId
-  );
+  const showCategory = !!entry.note && entry.categoryId !== contextCategoryId;
+  const showAccount = showAccounts && entry.accountId !== contextAccountId;
+  // Without a category name or an account to show, the meta line would hold a lone icon
+  // (an untitled entry on its own account's page, or any untitled entry with accounts off).
+  const showMeta = entry.type === "transfer" || showCategory || showAccount;
 
   return (
     <IonItemSliding className="tl-slide">
@@ -236,19 +240,13 @@ function Row({
                       aria-hidden="true"
                     />
                     {/* Without a note the title already is the category; do not say it twice. */}
-                    {entry.note && entry.categoryId !== contextCategoryId && (
+                    {showCategory && (
                       <span className="tl-cat">
                         {categoryName(entry, categories)}
                       </span>
                     )}
-                    {entry.accountId !== contextAccountId && (
-                      <span
-                        className={
-                          entry.note && entry.categoryId !== contextCategoryId
-                            ? "tl-acc"
-                            : "tl-acc solo"
-                        }
-                      >
+                    {showAccount && (
+                      <span className={showCategory ? "tl-acc" : "tl-acc solo"}>
                         {from}
                       </span>
                     )}

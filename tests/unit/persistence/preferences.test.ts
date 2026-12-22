@@ -33,6 +33,13 @@ describe('preferences', () => {
     expect(parsed).toEqual({ ...DEFAULT_PREFERENCES, firstLaunchNoticeSeen: true });
   });
 
+  it('keeps 使用多个账户 as on, off or automatic (null), and nothing else', () => {
+    expect(DEFAULT_PREFERENCES.multiAccount).toBeNull();
+    expect(parsePreferences('{"multiAccount":true}').multiAccount).toBe(true);
+    expect(parsePreferences('{"multiAccount":false}').multiAccount).toBe(false);
+    expect(parsePreferences('{"multiAccount":"yes"}').multiAccount).toBeNull();
+  });
+
   it('notifies subscribers after updates until they unsubscribe', () => {
     const store = new PreferenceStore(new MemoryStorage());
     let calls = 0;

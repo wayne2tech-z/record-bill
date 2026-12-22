@@ -12,6 +12,7 @@ import { pieChart, pieChartOutline, receipt, receiptOutline, settings, settingsO
 import { Navigate, Route } from 'react-router-dom';
 import { AccountDetailPage } from '../features/accounts/AccountDetailPage';
 import { AccountsPage } from '../features/accounts/AccountsPage';
+import { useAccountsEnabled } from '../features/accounts/accountsEnabled';
 import { CategoriesPage } from '../features/categories/CategoriesPage';
 import { EntriesPage } from '../features/entries/EntriesPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -49,6 +50,7 @@ export function App() {
 }
 
 function AppRoutes() {
+  const accountsOn = useAccountsEnabled();
   return (
       <IonReactHashRouter>
         <IonTabs>
@@ -72,10 +74,13 @@ function AppRoutes() {
               <TabIcon on={pieChart} off={pieChartOutline} />
               <IonLabel>{t.tabs.stats}</IonLabel>
             </IonTabButton>
-            <IonTabButton tab="accounts" href="/accounts">
-              <TabIcon on={wallet} off={walletOutline} />
-              <IonLabel>{t.tabs.accounts}</IonLabel>
-            </IonTabButton>
+            {/* Hidden with 「使用多个账户」 off (Settings); the pages stay reachable by link. */}
+            {accountsOn && (
+              <IonTabButton tab="accounts" href="/accounts">
+                <TabIcon on={wallet} off={walletOutline} />
+                <IonLabel>{t.tabs.accounts}</IonLabel>
+              </IonTabButton>
+            )}
             <IonTabButton tab="settings" href="/settings">
               <TabIcon on={settings} off={settingsOutline} />
               <IonLabel>{t.tabs.settings}</IonLabel>
