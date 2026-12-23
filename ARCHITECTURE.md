@@ -52,7 +52,7 @@
 | 界面 | 代码 | 样式前缀 | 注意 |
 |---|---|---|---|
 | 账单（一笔账） | `Entry` | `entry-` | |
-| 账单页 | `EntriesPage` | 手机 `entries-`，电脑 `desk-` | |
+| 账单页 | `EntriesPage` | 手机 `entries-`，电脑 `desk-` | 数据在 `useEntriesView`，两种屏幕分别是 `EntriesPhone`、`EntriesDesktop`，两边都用的部分在 `EntriesParts` |
 | 固定账单 | `Recurring`，到期的叫 `DueRecurring` | `recurring-`，账单页上的到期卡片 `recurring-due-` | 代码注释里的 bill 指固定账单 |
 | 记一笔面板 | `EntryComposer` | `composer-` | 预算面板也用它的键盘和样式 |
 | 日历页（手机） | `CalendarPage` | `calendar-` | |
@@ -71,7 +71,7 @@
 - **iPhone 和电脑用的路由不一样**（`App.tsx`）。iPhone 上用内存路由，因为系统的边缘滑动会在浏览历史里来回跳；电脑上用 `#` 地址，后退键才有用。
 - **电脑版（宽 1024px 以上）没有日历标签和加号标签**，这两样都在账单页里。判断用 `useWide()`；CSS 里也写了同样的 1024px，要一起改。
 - **每个有账单列表的页面都自己挂了一个记一笔面板**（`useEntryActions`），标签栏的加号另有一个（`NewEntry.tsx`）。Ionic 会让切走的页面留在 DOM 里，所以测试选元素时要加 `visible: true`。
-- **账单页启动时只读本月和上个月**，翻到更早的月份或搜索时才读全部。`EntriesPage` 里的 `wantAll` 和 `shownMonth` 是为这个服务的，去掉的话账单多了启动会变慢（可用 `tests/perf/startup.mjs` 量）。
+- **账单页启动时只读本月和上个月**，翻到更早的月份或搜索时才读全部。`useEntriesView.ts` 里的 `wantAll` 和 `shownMonth` 是为这个服务的，去掉的话账单多了启动会变慢（可用 `tests/perf/startup.mjs` 量）。
 - **预算会一直往后沿用**，直到后面某个月另设。金额 0 的意思是「从这个月起不设」，不是「预算为零」。
 - **固定账单记出来的账没有链接回去**。年度回顾靠「分类 + 备注」认出它们，所以改了备注就认不出来（`domain/year.ts`）。
 - **样式是全局的**，没有做隔离。新类名要带上功能的前缀。
