@@ -41,12 +41,7 @@ export function serializeBackup(backup: BackupFile): string {
 // ---------------------------------------------------------------------------
 // Parsing: everything from a file is untrusted. Check every field; say what is wrong.
 
-export type BackupProblem =
-  | 'not-json'
-  | 'not-a-backup'
-  | 'newer-version'
-  | 'bad-record'
-  | 'dangling-reference';
+export type BackupProblem = 'not-json' | 'not-a-backup' | 'newer-version' | 'bad-record' | 'dangling-reference';
 
 export class BackupError extends Error {
   constructor(
@@ -247,7 +242,8 @@ function readRecurring(raw: Raw, i: number): Recurring {
   const r = new Reader(raw, at);
   const pick = <T extends string>(field: string, allowed: readonly T[]): T => {
     const v = r.string(field);
-    if (!(allowed as readonly string[]).includes(v)) throw new BackupError('bad-record', `${at}.${field} should be one of ${allowed.join(', ')}`);
+    if (!(allowed as readonly string[]).includes(v))
+      throw new BackupError('bad-record', `${at}.${field} should be one of ${allowed.join(', ')}`);
     return v as T;
   };
   const day = (field: string, nullable: boolean): string | null => {

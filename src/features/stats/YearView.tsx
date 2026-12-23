@@ -121,7 +121,11 @@ export function YearView({ review, year, today, currency, categories, hasRecurri
                   .join(' · ')}
               />
             )}
-            <Fact name={y.days} value={y.daysValue(review.daysRecorded)} note={y.daysOf(review.daysElapsed, today.startsWith(String(year)))} />
+            <Fact
+              name={y.days}
+              value={y.daysValue(review.daysRecorded)}
+              note={y.daysOf(review.daysElapsed, today.startsWith(String(year)))}
+            />
           </dl>
         </section>
       </div>

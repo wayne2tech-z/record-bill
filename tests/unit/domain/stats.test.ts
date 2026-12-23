@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  categoriesByRecentUse,
-  categoryRanking,
-  groupByDay,
-  monthlyTrend,
-  monthTotals,
-} from '../../../src/domain/stats';
+import { categoriesByRecentUse, categoryRanking, groupByDay, monthlyTrend, monthTotals } from '../../../src/domain/stats';
 import { CATEGORIES, categoryId, DECEMBER, entry, TZ } from './fixtures';
 
 describe('month totals', () => {
@@ -89,9 +83,7 @@ describe('categoryRanking', () => {
   });
 
   it('handles equal thirds without losing a basis point', () => {
-    const thirds = ['dining', 'transport', 'shopping'].map((c) =>
-      entry('expense', 100, '2026-12-21 12:00', { category: c }),
-    );
+    const thirds = ['dining', 'transport', 'shopping'].map((c) => entry('expense', 100, '2026-12-21 12:00', { category: c }));
     const shares = categoryRanking(thirds, 'expense').map((r) => r.shareBp);
     expect(shares.reduce((a, b) => a + b, 0)).toBe(10000);
     expect(shares.sort()).toEqual([3333, 3333, 3334]);

@@ -53,9 +53,12 @@ test('swipe to delete, then undo brings it back', async ({ page }) => {
   await seed(page, { entries: [{ amountMinor: 950, occurredAt: at(today, '12:15'), note: '午餐' }] });
   await expect(page.getByTestId('month-spent')).toContainText('9.50');
 
-  await page.locator('ion-item-sliding').first().evaluate(async (el) => {
-    await (el as HTMLElement & { open: (side: string) => Promise<void> }).open('end');
-  });
+  await page
+    .locator('ion-item-sliding')
+    .first()
+    .evaluate(async (el) => {
+      await (el as HTMLElement & { open: (side: string) => Promise<void> }).open('end');
+    });
   await page.getByRole('button', { name: '删除' }).click();
   await expect(rows(page)).toHaveCount(0);
   await expect(page.getByTestId('month-spent')).toContainText('0.00');
@@ -72,7 +75,9 @@ test('tap an entry to edit it in place', async ({ page }) => {
   await expect(composer(page).getByTestId('composer-amount')).toContainText('9.5');
   for (let i = 0; i < 3; i++) await composer(page).getByRole('button', { name: '删除' }).click(); // 9.5 -> ''
   await typeAmount(page, '12');
-  await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await composer(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
   await expect(composer(page)).toBeHidden();
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toContainText('−RM\u00a012.00');
@@ -84,14 +89,14 @@ test('a new entry carries 「刚记下」', async ({ page }) => {
   await page.getByRole('button', { name: '记一笔' }).click();
   await typeAmount(page, '5');
   await composer(page).getByRole('radio', { name: '餐饮' }).click();
-  await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await composer(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
   await expect(rows(page).first()).toContainText('刚记下');
 });
 
 test('switches months, and cannot go past the current month', async ({ page }) => {
-  const lastMonthDay = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 15))
-    .toISOString()
-    .slice(0, 10);
+  const lastMonthDay = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 15)).toISOString().slice(0, 10);
   await seed(page, { entries: [{ amountMinor: 3000, occurredAt: at(lastMonthDay, '12:00'), note: '上个月的饭' }] });
 
   const label = page.getByTestId('month-label');
@@ -158,9 +163,7 @@ test('older months load on demand without flashing an empty month', async ({ pag
 });
 
 test('search finds entries by note across months', async ({ page }) => {
-  const lastMonthDay = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 15))
-    .toISOString()
-    .slice(0, 10);
+  const lastMonthDay = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 15)).toISOString().slice(0, 10);
   await seed(page, {
     entries: [
       { amountMinor: 1800, categoryId: SEED.transport, occurredAt: at(today, '08:40'), note: 'Grab 上班' },

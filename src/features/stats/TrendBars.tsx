@@ -4,7 +4,6 @@ import type { MonthKey } from '../../domain/time';
 import { t } from '../../shared/i18n';
 import { barHeight } from './chartMath';
 
-
 interface TrendBarsProps {
   months: MonthTotals[];
   /** Null when no month is picked (the year view). */

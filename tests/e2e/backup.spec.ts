@@ -19,7 +19,14 @@ async function seedLedger(page: Page) {
     accounts: [{ id: TNG, name: "Touch 'n Go", type: 'eWallet', initialBalanceMinor: 5000 }],
     entries: [
       { amountMinor: 950, categoryId: SEED.dining, occurredAt: at(today, '12:15'), note: '午餐, "椰浆饭"' },
-      { amountMinor: 1800, categoryId: SEED.transport, accountId: TNG, accountName: "Touch 'n Go", occurredAt: at(today, '08:40'), note: 'Grab' },
+      {
+        amountMinor: 1800,
+        categoryId: SEED.transport,
+        accountId: TNG,
+        accountName: "Touch 'n Go",
+        occurredAt: at(today, '08:40'),
+        note: 'Grab',
+      },
       { type: 'income', amountMinor: 650000, categoryId: SEED.salary, occurredAt: at(today, '09:00'), note: '工资' },
       { type: 'transfer', amountMinor: 2000, toAccountId: TNG, toAccountName: "Touch 'n Go", occurredAt: at(today, '07:00') },
     ],
@@ -76,7 +83,10 @@ test('export marks the backup time and writes a parsable file', async ({ page },
   await expect(page.getByTestId('last-backup')).toContainText('上次备份：今天');
 });
 
-test('a backup restored on a fresh phone gives back the same balances and entries; twice is the same as once', async ({ page, browser }, info) => {
+test('a backup restored on a fresh phone gives back the same balances and entries; twice is the same as once', async ({
+  page,
+  browser,
+}, info) => {
   test.slow(); // two phones, an export and two restores
   await seedLedger(page);
   const before = await readState(page);
@@ -110,7 +120,11 @@ test('restoring replaces what is there now', async ({ page }, info) => {
     await page.locator('ion-modal.cmp-modal').filter({ visible: true }).getByRole('button', { name: key, exact: true }).click();
   }
   await page.locator('ion-modal.cmp-modal').filter({ visible: true }).getByRole('radio', { name: '餐饮' }).click();
-  await page.locator('ion-modal.cmp-modal').filter({ visible: true }).getByRole('button', { name: /^记下 RM/ }).click();
+  await page
+    .locator('ion-modal.cmp-modal')
+    .filter({ visible: true })
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
   await expect(rows(page)).toHaveCount(before.entryTexts.length + 1);
 
   await restoreFrom(page, path);

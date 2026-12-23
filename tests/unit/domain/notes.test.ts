@@ -15,7 +15,12 @@ const ask = (entries: ReturnType<typeof entry>[], options: Partial<Parameters<ty
 
 describe('suggestNotes', () => {
   it('offers notes typed before, once each, trimmed, skipping empty ones', () => {
-    const entries = [lunch('2026-12-20 12:00'), lunch('2026-12-19 12:00', '  午餐 '), lunch('2026-12-18 12:00', null), lunch('2026-12-17 12:00', '   ')];
+    const entries = [
+      lunch('2026-12-20 12:00'),
+      lunch('2026-12-19 12:00', '  午餐 '),
+      lunch('2026-12-18 12:00', null),
+      lunch('2026-12-17 12:00', '   '),
+    ];
     expect(ask(entries)).toEqual(['午餐']);
   });
 
@@ -30,7 +35,9 @@ describe('suggestNotes', () => {
     const pay = entry('income', 650000, '2026-12-20 09:00', { category: 'salary', note: '工资' });
     const gone = { ...lunch('2026-12-20 12:00', '删掉的'), deletedAt: NOW };
     expect(ask([pay, gone])).toEqual([]);
-    expect(suggestNotes([pay], { type: 'income', categoryId: salary, query: '', now: NOW })).toEqual([{ note: '工资', categoryId: salary }]);
+    expect(suggestNotes([pay], { type: 'income', categoryId: salary, query: '', now: NOW })).toEqual([
+      { note: '工资', categoryId: salary },
+    ]);
   });
 
   it('ranks by use, with recent use weighing more than old use', () => {
@@ -49,9 +56,15 @@ describe('suggestNotes', () => {
     expect(ask(entries, { query: '午餐' })).toEqual([]);
   });
 
-  it("names the category a note is filed under most, so tapping it can pick that too", () => {
-    const entries = [grab('2026-12-20 08:40'), grab('2026-12-19 08:40'), entry('expense', 500, '2026-12-18 08:40', { category: 'other-expense', note: 'Grab 上班' })];
-    expect(suggestNotes(entries, { type: 'expense', categoryId: null, query: '', now: NOW })).toEqual([{ note: 'Grab 上班', categoryId: transport }]);
+  it('names the category a note is filed under most, so tapping it can pick that too', () => {
+    const entries = [
+      grab('2026-12-20 08:40'),
+      grab('2026-12-19 08:40'),
+      entry('expense', 500, '2026-12-18 08:40', { category: 'other-expense', note: 'Grab 上班' }),
+    ];
+    expect(suggestNotes(entries, { type: 'expense', categoryId: null, query: '', now: NOW })).toEqual([
+      { note: 'Grab 上班', categoryId: transport },
+    ]);
   });
 
   it('stops at the limit', () => {

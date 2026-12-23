@@ -50,8 +50,24 @@ export function sumMinor(values: Iterable<Minor>): Minor {
 
 /** ISO 4217 minor-unit digits for currencies we expect to meet; others ask Intl. */
 const KNOWN_DIGITS: Readonly<Record<string, number>> = {
-  MYR: 2, SGD: 2, USD: 2, EUR: 2, GBP: 2, CNY: 2, HKD: 2, TWD: 2, THB: 2, AUD: 2,
-  IDR: 2, PHP: 2, INR: 2, JPY: 0, KRW: 0, VND: 0, BHD: 3, KWD: 3,
+  MYR: 2,
+  SGD: 2,
+  USD: 2,
+  EUR: 2,
+  GBP: 2,
+  CNY: 2,
+  HKD: 2,
+  TWD: 2,
+  THB: 2,
+  AUD: 2,
+  IDR: 2,
+  PHP: 2,
+  INR: 2,
+  JPY: 0,
+  KRW: 0,
+  VND: 0,
+  BHD: 3,
+  KWD: 3,
 };
 
 export function currencyDigits(currency: string): number {

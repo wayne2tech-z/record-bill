@@ -1,16 +1,10 @@
-import {
-  IonAlert,
-  IonContent,
-  IonIcon,
-  IonModal,
-  IonToggle,
-} from "@ionic/react";
-import { useLiveQuery } from "dexie-react-hooks";
-import { arrowDown, arrowUp } from "ionicons/icons";
-import { useState } from "react";
-import { useServices } from "../../app/services";
-import { moveBy } from "../../domain/order";
-import type { Category, CategoryKind } from "../../domain/types";
+import { IonAlert, IonContent, IonIcon, IonModal, IonToggle } from '@ionic/react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { arrowDown, arrowUp } from 'ionicons/icons';
+import { useState } from 'react';
+import { useServices } from '../../app/services';
+import { moveBy } from '../../domain/order';
+import type { Category, CategoryKind } from '../../domain/types';
 import {
   addCategory,
   deleteCategory,
@@ -19,9 +13,9 @@ import {
   reorderCategories,
   setCategoryHidden,
   setCategoryIcon,
-} from "../../persistence/categoryRepository";
-import { t } from "../../shared/i18n";
-import { CATEGORY_ICON_KEYS, categoryIcon } from "../../shared/icons";
+} from '../../persistence/categoryRepository';
+import { t } from '../../shared/i18n';
+import { CATEGORY_ICON_KEYS, categoryIcon } from '../../shared/icons';
 
 interface CategoryEditorProps {
   isOpen: boolean;
@@ -42,33 +36,22 @@ export function CategoryEditor(props: CategoryEditorProps) {
       initialBreakpoint={1}
       breakpoints={[0, 1]}
       className="cat-editor-modal"
-      aria-label={
-        category ? t.categories.editor.titleEdit : t.categories.editor.titleNew
-      }
+      aria-label={category ? t.categories.editor.titleEdit : t.categories.editor.titleNew}
     >
       {isOpen && <EditorBody {...props} />}
     </IonModal>
   );
 }
 
-function EditorBody({
-  category,
-  kind,
-  siblings,
-  onClose,
-}: CategoryEditorProps) {
+function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) {
   const { ctx, personalLedger: ledger } = useServices();
   const e = t.categories.editor;
-  const [name, setName] = useState(category?.name ?? "");
-  const [icon, setIcon] = useState(category?.icon ?? "other");
+  const [name, setName] = useState(category?.name ?? '');
+  const [icon, setIcon] = useState(category?.icon ?? 'other');
   const [hidden, setHidden] = useState(category?.isHidden ?? false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
-  const inUse = useLiveQuery(
-    () =>
-      category ? isCategoryInUse(ctx, category.id) : Promise.resolve(false),
-    [ctx, category],
-  );
+  const inUse = useLiveQuery(() => (category ? isCategoryInUse(ctx, category.id) : Promise.resolve(false)), [ctx, category]);
 
   // Live from the list, so the place updates as soon as a move lands.
   const order = siblings.map((s) => s.id);
@@ -80,21 +63,16 @@ function EditorBody({
   };
 
   const trimmed = name.trim();
-  const taken = siblings.some(
-    (s) => s.id !== category?.id && s.name.trim() === trimmed,
-  );
-  const problem =
-    trimmed === "" ? e.nameRequired : taken ? e.nameTaken(trimmed) : null;
+  const taken = siblings.some((s) => s.id !== category?.id && s.name.trim() === trimmed);
+  const problem = trimmed === '' ? e.nameRequired : taken ? e.nameTaken(trimmed) : null;
 
   async function save() {
     if (problem || saving) return;
     setSaving(true);
     if (category) {
-      if (trimmed !== category.name)
-        await renameCategory(ctx, category.id, trimmed);
+      if (trimmed !== category.name) await renameCategory(ctx, category.id, trimmed);
       if (icon !== category.icon) await setCategoryIcon(ctx, category.id, icon);
-      if (hidden !== category.isHidden)
-        await setCategoryHidden(ctx, category.id, hidden);
+      if (hidden !== category.isHidden) await setCategoryHidden(ctx, category.id, hidden);
     } else {
       const created = await addCategory(ctx, {
         ledgerId: ledger.id,
@@ -121,11 +99,7 @@ function EditorBody({
             {t.common.cancel}
           </button>
           <h2 className="cated-title">{category ? e.titleEdit : e.titleNew}</h2>
-          <button
-            type="submit"
-            className="cated-link strong"
-            disabled={problem !== null || saving}
-          >
+          <button type="submit" className="cated-link strong" disabled={problem !== null || saving}>
             {e.save}
           </button>
         </div>
@@ -158,7 +132,7 @@ function EditorBody({
                 role="radio"
                 aria-checked={icon === key}
                 aria-label={t.categories.iconNames[key] ?? key}
-                className={`cated-icon${icon === key ? " on" : ""}`}
+                className={`cated-icon${icon === key ? ' on' : ''}`}
                 onClick={() => {
                   setIcon(key);
                 }}
@@ -240,10 +214,10 @@ function EditorBody({
           header={e.deleteConfirmTitle}
           message={e.deleteConfirmMessage}
           buttons={[
-            { text: t.common.cancel, role: "cancel" },
+            { text: t.common.cancel, role: 'cancel' },
             {
               text: t.entries.delete,
-              role: "destructive",
+              role: 'destructive',
               handler: () => {
                 void deleteCategory(ctx, category.id).then(onClose);
               },

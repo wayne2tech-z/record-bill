@@ -77,68 +77,68 @@ export function StatsPage() {
               <div className="st-topbar with-seg">
                 {seg}
                 <div className="st-nav">
-                    <button
-                      type="button"
-                      className="st-iconbtn"
-                      aria-label={t.stats.year.prev}
-                      disabled={year <= (firstYear(all, APP_TIME_ZONE) ?? currentYear)}
-                      onClick={() => {
-                        setYear((x) => x - 1);
-                      }}
-                    >
-                      <IonIcon icon={chevronBack} aria-hidden="true" />
-                    </button>
-                    <h1 className="st-month" data-testid="stats-year">
-                      {t.stats.year.label(year)}
-                    </h1>
-                    <button
-                      type="button"
-                      className="st-iconbtn"
-                      aria-label={t.stats.year.next}
-                      disabled={year >= currentYear}
-                      onClick={() => {
-                        setYear((x) => x + 1);
-                      }}
-                    >
-                      <IonIcon icon={chevronForward} aria-hidden="true" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className="st-iconbtn"
+                    aria-label={t.stats.year.prev}
+                    disabled={year <= (firstYear(all, APP_TIME_ZONE) ?? currentYear)}
+                    onClick={() => {
+                      setYear((x) => x - 1);
+                    }}
+                  >
+                    <IonIcon icon={chevronBack} aria-hidden="true" />
+                  </button>
+                  <h1 className="st-month" data-testid="stats-year">
+                    {t.stats.year.label(year)}
+                  </h1>
+                  <button
+                    type="button"
+                    className="st-iconbtn"
+                    aria-label={t.stats.year.next}
+                    disabled={year >= currentYear}
+                    onClick={() => {
+                      setYear((x) => x + 1);
+                    }}
+                  >
+                    <IonIcon icon={chevronForward} aria-hidden="true" />
+                  </button>
                 </div>
-              </header>
-              {entries && categories && recurring && (
-                <YearView
-                  review={yearReview(all, recurring, year, today, APP_TIME_ZONE)}
-                  year={year}
-                  today={today}
-                  currency={currency}
-                  categories={categoryById}
-                  hasRecurring={recurring.length > 0}
-                  onOpenMonth={(m) => {
-                    setMonth(m);
-                    setByYear(false);
-                  }}
-                />
-              )}
-            </div>
-          </IonContent>
-        </IonPage>
-      );
-    }
+              </div>
+            </header>
+            {entries && categories && recurring && (
+              <YearView
+                review={yearReview(all, recurring, year, today, APP_TIME_ZONE)}
+                year={year}
+                today={today}
+                currency={currency}
+                categories={categoryById}
+                hasRecurring={recurring.length > 0}
+                onOpenMonth={(m) => {
+                  setMonth(m);
+                  setByYear(false);
+                }}
+              />
+            )}
+          </div>
+        </IonContent>
+      </IonPage>
+    );
+  }
 
-    // Shade of each ranked category: the ring's colour for the top five, neutral for the grouped rest.
+  // Shade of each ranked category: the ring's colour for the top five, neutral for the grouped rest.
   // Rows grouped into the ring's 「其余」 get a mid grey: the ring's neutral is too close to the track.
   const rankColor = (rank: number) => {
-      const slice = slices[Math.min(rank, slices.length - 1)];
-      return slice && slice.categoryId !== null ? sliceColor(slice, slices.length) : 'var(--app-muted)';
-    };
+    const slice = slices[Math.min(rank, slices.length - 1)];
+    return slice && slice.categoryId !== null ? sliceColor(slice, slices.length) : 'var(--app-muted)';
+  };
 
-    return (
-      <IonPage>
-        <IonContent fullscreen>
-          <header className="st-top">
-            <div className="st-topbar with-seg">
-              {seg}
-              <div className="st-nav">
+  return (
+    <IonPage>
+      <IonContent fullscreen>
+        <header className="st-top">
+          <div className="st-topbar with-seg">
+            {seg}
+            <div className="st-nav">
               <button
                 type="button"
                 className="st-iconbtn"
@@ -196,9 +196,7 @@ export function StatsPage() {
           </dl>
         </section>
 
-        {entries && totals.expense === 0 && (
-          <EmptyState icon={pieChartOutline} title={t.stats.emptyTitle} message={t.stats.emptyMessage} />
-        )}
+        {entries && totals.expense === 0 && <EmptyState icon={pieChartOutline} title={t.stats.emptyTitle} message={t.stats.emptyMessage} />}
 
         <section className="st-sec">
           <div className="st-sech">

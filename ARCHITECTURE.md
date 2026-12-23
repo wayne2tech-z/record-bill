@@ -86,6 +86,7 @@
 | `npm run dev` | 本地开发 |
 | `npm test` | 单元测试，几秒 |
 | `npm run build && npm run e2e` | 端到端测试，约两分钟。测的是 `dist`，**改了代码要先构建** |
+| `npm run format` | 统一 TypeScript 代码格式，`npm run lint` 会检查 |
 | `npm run check` | 全部检查，推送前跑 |
 
 - 端到端测试用 WebKit 模拟 iPhone 15，只在本地跑。GitHub Actions 只跑 lint、类型检查、单元测试和一个冒烟测试。

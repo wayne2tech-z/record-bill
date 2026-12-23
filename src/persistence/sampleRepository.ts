@@ -56,9 +56,7 @@ export async function clearSampleData(ctx: RepoContext, ids: readonly UUID[]): P
     const kept: UUID[] = [];
     const removable: UUID[] = [];
     for (const id of accountIds) {
-      const used =
-
-        (await db.entries.where('accountId').equals(id).count()) + (await db.entries.where('toAccountId').equals(id).count());
+      const used = (await db.entries.where('accountId').equals(id).count()) + (await db.entries.where('toAccountId').equals(id).count());
       if (used > 0) kept.push(id);
       else removable.push(id);
     }

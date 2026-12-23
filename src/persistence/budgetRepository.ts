@@ -27,9 +27,7 @@ export async function setBudget(
       const category = await db.categories.get(categoryId);
       if (!category || category.ledgerId !== ledgerId) throw new RepoError('invalid-budget', ['category-missing']);
     }
-    const same = (await db.budgets.where('[ledgerId+month]').equals([ledgerId, month]).toArray()).find(
-      (b) => b.categoryId === categoryId,
-    );
+    const same = (await db.budgets.where('[ledgerId+month]').equals([ledgerId, month]).toArray()).find((b) => b.categoryId === categoryId);
     const now = ctx.now();
     if (same) {
       await db.budgets.update(same.id, { amountMinor, updatedAt: now });

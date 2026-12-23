@@ -40,10 +40,7 @@ export function occurrence(rule: Pick<Recurring, 'frequency' | 'startDate'>, n: 
 export const MAX_DUE = 60;
 
 /** Due days after `handledThrough`, up to and including `today` and the end date; oldest first. */
-export function dueOccurrences(
-  rule: Pick<Recurring, 'frequency' | 'startDate' | 'endDate' | 'handledThrough'>,
-  today: DateKey,
-): DateKey[] {
+export function dueOccurrences(rule: Pick<Recurring, 'frequency' | 'startDate' | 'endDate' | 'handledThrough'>, today: DateKey): DateKey[] {
   const due: DateKey[] = [];
   const last = rule.endDate !== null && rule.endDate < today ? rule.endDate : today;
   for (let n = 0; ; n++) {
@@ -58,7 +55,10 @@ export function dueOccurrences(
 }
 
 /** The next due day after today (or after what was handled), or null once the rule has ended. */
-export function nextOccurrence(rule: Pick<Recurring, 'frequency' | 'startDate' | 'endDate' | 'handledThrough'>, today: DateKey): DateKey | null {
+export function nextOccurrence(
+  rule: Pick<Recurring, 'frequency' | 'startDate' | 'endDate' | 'handledThrough'>,
+  today: DateKey,
+): DateKey | null {
   const after = rule.handledThrough !== null && rule.handledThrough > today ? rule.handledThrough : today;
   for (let n = 0; n < 100000; n++) {
     const date = occurrence(rule, n);
@@ -74,7 +74,11 @@ export function monthlyCost(rules: readonly Pick<Recurring, 'type' | 'amountMino
   for (const rule of rules) {
     if (rule.type !== 'expense') continue;
     const monthly =
-      rule.frequency === 'monthly' ? rule.amountMinor : rule.frequency === 'weekly' ? Math.round((rule.amountMinor * 52) / 12) : Math.round(rule.amountMinor / 12);
+      rule.frequency === 'monthly'
+        ? rule.amountMinor
+        : rule.frequency === 'weekly'
+          ? Math.round((rule.amountMinor * 52) / 12)
+          : Math.round(rule.amountMinor / 12);
     total = addMinor(total, monthly);
   }
   return total;

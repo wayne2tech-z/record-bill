@@ -9,7 +9,16 @@ import { filterEntries, isFilterEmpty, type EntryFilter } from '../../domain/fil
 import { currencyDigits, formatMinor, formatMinorParts, sumMinor, type Minor } from '../../domain/money';
 import { indexById } from '../../domain/names';
 import { entriesInMonth, groupByDay, monthTotals, type DayGroup } from '../../domain/stats';
-import { APP_TIME_ZONE, daysInMonth, localDateKey, localMonthKey, monthStartIso, shiftMonth, type DateKey, type MonthKey } from '../../domain/time';
+import {
+  APP_TIME_ZONE,
+  daysInMonth,
+  localDateKey,
+  localMonthKey,
+  monthStartIso,
+  shiftMonth,
+  type DateKey,
+  type MonthKey,
+} from '../../domain/time';
 import type { Category, Entry, UUID } from '../../domain/types';
 import { useAccounts, useBudgets, useCategories, useFirstEntryAt, useLedgerEntriesSince } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
@@ -38,7 +47,6 @@ function activeFilterCount(filter: EntryFilter): number {
     ((filter.minAmount ?? null) !== null || (filter.maxAmount ?? null) !== null ? 1 : 0)
   );
 }
-
 
 export function EntriesPage() {
   const { ctx, personalLedger: ledger } = useServices();
@@ -79,9 +87,7 @@ export function EntriesPage() {
   const all = loaded?.entries ?? [];
   const firstEntryAt = useFirstEntryAt(ctx, ledger.id) ?? null;
   const hasEntries = firstEntryAt !== null;
-  const shown = searching
-    ? ready ? filterEntries(all, filter) : []
-    : entriesInMonth(all, shownMonth, APP_TIME_ZONE);
+  const shown = searching ? (ready ? filterEntries(all, filter) : []) : entriesInMonth(all, shownMonth, APP_TIME_ZONE);
   const days = groupByDay(shown, APP_TIME_ZONE);
   const day = wide && !searching && pickedDay?.startsWith(shownMonth) ? pickedDay : null;
   const listDays = day ? days.filter((d) => d.date === day) : days;
@@ -299,41 +305,34 @@ export function EntriesPage() {
               <div className="desk-left">
                 {dueCard}
                 <section className="desk-list">
-                <div className="desk-lhead">
-                  {day ? (
-                    <>
-                      <button
-                        type="button"
-                        className="desk-daychip"
-                        aria-label={`${dateLabel(day, today)} ${weekdayLabel(day)}，${t.entries.backToMonth}`}
-                        onClick={() => {
-                          setPickedDay(null);
-                        }}
-                      >
-                        {`${dateLabel(day, today)} ${weekdayLabel(day)}`}
-                        <IonIcon icon={closeOutline} aria-hidden="true" />
-                      </button>
-                      <DaySummary day={listDays[0]} currency={currency} />
-                    </>
-                  ) : (
-                    <>
-                      <h2>{searching ? t.entries.allMonths : t.entries.monthBills(shownMonth === currentMonth ? null : monthNo)}</h2>
-                      <span className="desk-lright">{t.entries.newestFirst}</span>
-                    </>
-                  )}
-                </div>
-                {list}
+                  <div className="desk-lhead">
+                    {day ? (
+                      <>
+                        <button
+                          type="button"
+                          className="desk-daychip"
+                          aria-label={`${dateLabel(day, today)} ${weekdayLabel(day)}，${t.entries.backToMonth}`}
+                          onClick={() => {
+                            setPickedDay(null);
+                          }}
+                        >
+                          {`${dateLabel(day, today)} ${weekdayLabel(day)}`}
+                          <IonIcon icon={closeOutline} aria-hidden="true" />
+                        </button>
+                        <DaySummary day={listDays[0]} currency={currency} />
+                      </>
+                    ) : (
+                      <>
+                        <h2>{searching ? t.entries.allMonths : t.entries.monthBills(shownMonth === currentMonth ? null : monthNo)}</h2>
+                        <span className="desk-lright">{t.entries.newestFirst}</span>
+                      </>
+                    )}
+                  </div>
+                  {list}
                 </section>
               </div>
               {!searching && (
-                <MonthCalendar
-                  month={shownMonth}
-                  today={today}
-                  days={days}
-                  currency={currency}
-                  selected={day}
-                  onSelect={setPickedDay}
-                />
+                <MonthCalendar month={shownMonth} today={today} days={days} currency={currency} selected={day} onSelect={setPickedDay} />
               )}
             </div>
           </div>
@@ -369,7 +368,10 @@ export function EntriesPage() {
                   currency={currency}
                   budget={budget}
                   // Worked out as on the 日历 page, so both show the same average.
-                  perDay={calendarFacts(days, shownMonth, today, firstEntryAt === null ? null : localDateKey(firstEntryAt, APP_TIME_ZONE)).perDay ?? 0}
+                  perDay={
+                    calendarFacts(days, shownMonth, today, firstEntryAt === null ? null : localDateKey(firstEntryAt, APP_TIME_ZONE))
+                      .perDay ?? 0
+                  }
                   onBudget={openBudget}
                 />
               )}
@@ -423,7 +425,12 @@ function spendingFacts(entries: Entry[], month: MonthKey, today: string, budget:
     dayOfMonth,
     lastMonthNumber: Number(lastMonth.slice(5, 7)),
     hasReference,
-    spentPercent: budget !== null ? Math.round((totals.expense * 100) / budget) : hasReference ? Math.round((totals.expense * 100) / lastTotals.expense) : 0,
+    spentPercent:
+      budget !== null
+        ? Math.round((totals.expense * 100) / budget)
+        : hasReference
+          ? Math.round((totals.expense * 100) / lastTotals.expense)
+          : 0,
   };
 }
 
@@ -506,7 +513,11 @@ function MonthSummary({
       <div className="bill-cardtop">
         <div className="bill-cardmain">
           <div className="bill-biglabel">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
-          <div className="bill-bigline" data-testid="month-spent" aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}>
+          <div
+            className="bill-bigline"
+            data-testid="month-spent"
+            aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}
+          >
             <span className="bill-bigrm">{big.symbol}</span>
             {/* Beside the ring: the page and card edges, the ring, the gap and 「RM」 take about 200px. */}
             <span className="bill-big num" style={fitFigure(big.number, 'min(calc(46 * var(--u)), 56px)', '100vw - 200px')}>
@@ -535,7 +546,10 @@ function MonthSummary({
         ) : budget !== null ? (
           <Fact label={t.budget.of} value={formatMinor(budget, currency)} />
         ) : (
-          <Fact label={t.entries.perDay} value={perDay > 0 ? t.entries.roughly(formatRoughly(perDay, currency)) : formatMinor(0, currency)} />
+          <Fact
+            label={t.entries.perDay}
+            value={perDay > 0 ? t.entries.roughly(formatRoughly(perDay, currency)) : formatMinor(0, currency)}
+          />
         )}
       </div>
     </div>
@@ -582,7 +596,10 @@ function MonthCards({
     const name = (e.categoryId ? categories.get(e.categoryId)?.name : undefined) ?? '';
     if (name) byCategory.set(name, (byCategory.get(name) ?? 0) + e.amountMinor);
   }
-  const names = [...byCategory.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([name]) => name);
+  const names = [...byCategory.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([name]) => name);
 
   return (
     <div className="desk-cards">
@@ -591,7 +608,11 @@ function MonthCards({
           <div className="bill-lab">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
           <BudgetLink has={budget !== null} onClick={onBudget} />
         </div>
-        <div className="desk-v" data-testid="month-spent" aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}>
+        <div
+          className="desk-v"
+          data-testid="month-spent"
+          aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}
+        >
           <span className="desk-rm">{spent.symbol}</span>
           <span className="desk-n num">{spent.number}</span>
           {budget !== null && <span className="desk-of num">{`/ ${t.budget.of} ${formatMinor(budget, currency)}`}</span>}

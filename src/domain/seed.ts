@@ -59,21 +59,19 @@ export function buildPersonalSeed(now: IsoDateTime): PersonalSeed {
     createdAt: now,
     updatedAt: now,
   };
-  const categories = PRESET_CATEGORIES.map(
-    (preset, index): Category => ({
-      id: preset.id,
-      ledgerId: ledger.id,
-      kind: preset.kind,
-      presetKey: preset.presetKey,
-      name: preset.name,
-      icon: preset.icon,
-      colorHex: '',
-      sortOrder: index,
-      isHidden: false,
-      createdAt: now,
-      updatedAt: now,
-    }),
-  );
+  const categories = PRESET_CATEGORIES.map((preset, index): Category => ({
+    id: preset.id,
+    ledgerId: ledger.id,
+    kind: preset.kind,
+    presetKey: preset.presetKey,
+    name: preset.name,
+    icon: preset.icon,
+    colorHex: '',
+    sortOrder: index,
+    isHidden: false,
+    createdAt: now,
+    updatedAt: now,
+  }));
   const cash: Account = {
     id: SEED_CASH_ACCOUNT_ID,
     ledgerId: ledger.id,

@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DEFAULT_PREFERENCES,
-  MemoryStorage,
-  parsePreferences,
-  PreferenceStore,
-} from '../../../src/persistence/preferences';
+import { DEFAULT_PREFERENCES, MemoryStorage, parsePreferences, PreferenceStore } from '../../../src/persistence/preferences';
 
 describe('preferences', () => {
   it('starts from defaults', () => {

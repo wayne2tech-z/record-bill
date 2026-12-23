@@ -19,12 +19,30 @@ const BUDGETS: Budget[] = [
 ];
 const RECURRINGS: Recurring[] = [
   {
-    id: 'rec-1', ledgerId: LEDGER.id, type: 'expense', amountMinor: 12900, categoryId: categoryId('telecom'), accountId: CASH.id,
-    name: 'Unifi 宽带', frequency: 'monthly', startDate: '2026-11-18', endDate: null, mode: 'confirm', handledThrough: '2026-11-18',
-    createdAt: STAMP, updatedAt: STAMP,
+    id: 'rec-1',
+    ledgerId: LEDGER.id,
+    type: 'expense',
+    amountMinor: 12900,
+    categoryId: categoryId('telecom'),
+    accountId: CASH.id,
+    name: 'Unifi 宽带',
+    frequency: 'monthly',
+    startDate: '2026-11-18',
+    endDate: null,
+    mode: 'confirm',
+    handledThrough: '2026-11-18',
+    createdAt: STAMP,
+    updatedAt: STAMP,
   },
 ];
-const DATA: BackupData = { ledgers: [LEDGER], accounts: ACCOUNTS, categories: CATEGORIES, entries: DECEMBER, budgets: BUDGETS, recurrings: RECURRINGS };
+const DATA: BackupData = {
+  ledgers: [LEDGER],
+  accounts: ACCOUNTS,
+  categories: CATEGORIES,
+  entries: DECEMBER,
+  budgets: BUDGETS,
+  recurrings: RECURRINGS,
+};
 const EXPORTED = '2026-12-21T08:00:00.000Z';
 
 function fileWith(mutate: (json: Record<string, unknown>) => void): string {
@@ -133,7 +151,10 @@ describe('CSV export', () => {
     category: (id: string) => CATEGORIES.find((c) => c.id === id)?.name,
   };
   const csv = entriesToCsv(DECEMBER, names, TZ);
-  const lines = csv.replace(/^\uFEFF/, '').trimEnd().split('\r\n');
+  const lines = csv
+    .replace(/^\uFEFF/, '')
+    .trimEnd()
+    .split('\r\n');
 
   it('starts with a BOM and a Chinese header, one line per live entry, CRLF', () => {
     expect(csv.startsWith('\uFEFF')).toBe(true);
@@ -145,7 +166,7 @@ describe('CSV export', () => {
   it('lists oldest first with signed exact amounts', () => {
     expect(lines[1]).toBe('2026-12-01,09:00,收入,6500.00,MYR,工资,Maybank 借记卡,,工资');
     expect(lines.at(-1)).toBe('2026-12-21,12:15,支出,-9.50,MYR,餐饮,现金,,午餐 椰浆饭');
-    expect(lines.find((l) => l.includes('转账'))).toBe('2026-12-10,08:00,转账,100.00,MYR,,Maybank 借记卡,Touch \'n Go,TNG 充值');
+    expect(lines.find((l) => l.includes('转账'))).toBe("2026-12-10,08:00,转账,100.00,MYR,,Maybank 借记卡,Touch 'n Go,TNG 充值");
   });
 
   it('quotes commas and quotes, and defuses spreadsheet formulas', () => {

@@ -1,25 +1,14 @@
-import {
-  IonIcon,
-  IonItem,
-  IonItemOption,
-  IonItemOptions,
-  IonItemSliding,
-} from "@ionic/react";
-import { swapHorizontalOutline } from "ionicons/icons";
-import { formatMinor } from "../../domain/money";
-import {
-  accountName,
-  categoryName,
-  entryTitle,
-  toAccountName,
-} from "../../domain/names";
-import type { DayGroup } from "../../domain/stats";
-import { APP_TIME_ZONE, localTimeOfDay, type DateKey } from "../../domain/time";
-import type { Account, Category, Entry, UUID } from "../../domain/types";
-import { dateLabel, relativeDayLabel, weekdayLabel } from "../../shared/format";
-import { t } from "../../shared/i18n";
-import { categoryIcon, categoryTone } from "../../shared/icons";
-import "./entries.css";
+import { IonIcon, IonItem, IonItemOption, IonItemOptions, IonItemSliding } from '@ionic/react';
+import { swapHorizontalOutline } from 'ionicons/icons';
+import { formatMinor } from '../../domain/money';
+import { accountName, categoryName, entryTitle, toAccountName } from '../../domain/names';
+import type { DayGroup } from '../../domain/stats';
+import { APP_TIME_ZONE, localTimeOfDay, type DateKey } from '../../domain/time';
+import type { Account, Category, Entry, UUID } from '../../domain/types';
+import { dateLabel, relativeDayLabel, weekdayLabel } from '../../shared/format';
+import { t } from '../../shared/i18n';
+import { categoryIcon, categoryTone } from '../../shared/icons';
+import './entries.css';
 
 interface EntryListProps {
   days: DayGroup[];
@@ -63,11 +52,7 @@ export function EntryList({
         const relative = relativeDayLabel(day.date, today);
         const date = dateLabel(day.date, today);
         return (
-          <section
-            key={day.date}
-            className="el-day"
-            aria-label={`${relative} ${weekdayLabel(day.date)}`}
-          >
+          <section key={day.date} className="el-day" aria-label={`${relative} ${weekdayLabel(day.date)}`}>
             <header className="el-dayh">
               <h2 className="el-dayt">
                 <span className="el-date">{date}</span>
@@ -78,17 +63,13 @@ export function EntryList({
                 {day.income > 0 && (
                   <span className="el-dsum-item mint">
                     {t.entries.dayIncome}
-                    <span className="num">
-                      {formatMinor(day.income, currency, { sign: "always" })}
-                    </span>
+                    <span className="num">{formatMinor(day.income, currency, { sign: 'always' })}</span>
                   </span>
                 )}
                 {(day.expense > 0 || day.income === 0) && (
                   <span className="el-dsum-item">
                     {t.entries.daySpent}
-                    <span className="num">
-                      {formatMinor(day.expense, currency)}
-                    </span>
+                    <span className="num">{formatMinor(day.expense, currency)}</span>
                   </span>
                 )}
               </span>
@@ -138,30 +119,18 @@ function Row({
   onEdit: (entry: Entry) => void;
   onDelete: (entry: Entry) => void;
 }) {
-  const kind =
-    entry.type === "income" ? "in" : entry.type === "transfer" ? "move" : "out";
-  const category = entry.categoryId
-    ? categories.get(entry.categoryId)
-    : undefined;
+  const kind = entry.type === 'income' ? 'in' : entry.type === 'transfer' ? 'move' : 'out';
+  const category = entry.categoryId ? categories.get(entry.categoryId) : undefined;
   // On an account page a transfer has a direction: money left (-) or arrived (+).
-  const transferSign =
-    contextAccountId === undefined
-      ? 0
-      : entry.accountId === contextAccountId
-        ? -1
-        : 1;
+  const transferSign = contextAccountId === undefined ? 0 : entry.accountId === contextAccountId ? -1 : 1;
   const amountText =
-    entry.type === "transfer"
+    entry.type === 'transfer'
       ? transferSign === 0
         ? formatMinor(entry.amountMinor, currency)
         : formatMinor(transferSign * entry.amountMinor, currency, {
-            sign: "always",
+            sign: 'always',
           })
-      : formatMinor(
-          entry.type === "expense" ? -entry.amountMinor : entry.amountMinor,
-          currency,
-          { sign: "always" },
-        );
+      : formatMinor(entry.type === 'expense' ? -entry.amountMinor : entry.amountMinor, currency, { sign: 'always' });
   const title = entryTitle(entry, categories);
   const from = accountName(entry, accounts);
   const to = toAccountName(entry, accounts);
@@ -170,13 +139,9 @@ function Row({
   const showAccount = showAccounts && entry.accountId !== contextAccountId;
 
   const sub: string[] = [localTimeOfDay(entry.occurredAt, APP_TIME_ZONE)];
-  if (entry.type === "transfer") {
+  if (entry.type === 'transfer') {
     sub.push(
-      transferSign === 0
-        ? `${from} → ${to ?? ""}`
-        : transferSign < 0
-          ? t.entries.transferTo(to ?? "")
-          : t.entries.transferFrom(from),
+      transferSign === 0 ? `${from} → ${to ?? ''}` : transferSign < 0 ? t.entries.transferTo(to ?? '') : t.entries.transferFrom(from),
     );
   } else {
     const categoryText = showCategory ? categoryName(entry, categories) : null;
@@ -184,12 +149,8 @@ function Row({
     if (showAccount) sub.push(from);
   }
 
-  const icon =
-    entry.type === "transfer"
-      ? swapHorizontalOutline
-      : categoryIcon(category?.icon ?? "other");
-  const tone =
-    entry.type === "transfer" ? "slate" : categoryTone(category?.icon ?? "other");
+  const icon = entry.type === 'transfer' ? swapHorizontalOutline : categoryIcon(category?.icon ?? 'other');
+  const tone = entry.type === 'transfer' ? 'slate' : categoryTone(category?.icon ?? 'other');
 
   return (
     <IonItemSliding className="el-slide">
@@ -204,10 +165,7 @@ function Row({
         }}
       >
         <div className="el-row">
-          <span
-            className={`el-ic tone-${tone}${fresh ? " fresh" : ""}`}
-            aria-hidden="true"
-          >
+          <span className={`el-ic tone-${tone}${fresh ? ' fresh' : ''}`} aria-hidden="true">
             <IonIcon icon={icon} />
           </span>
           <span className="el-main">
@@ -215,7 +173,7 @@ function Row({
               <span className="el-title">{title}</span>
               {fresh && <span className="el-fresh">{t.entries.fresh}</span>}
             </span>
-            <span className="el-sub num">{sub.join(" · ")}</span>
+            <span className="el-sub num">{sub.join(' · ')}</span>
           </span>
           <span className={`el-amt num ${kind}`} data-testid="entry-amount">
             {amountText}

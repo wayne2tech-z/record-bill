@@ -100,7 +100,9 @@ test.describe('sample data and name', () => {
     await typeAmount(page, '7');
     await composer(page).getByRole('radio', { name: '餐饮' }).click();
     await composer(page).locator('.cmp-note').fill('我自己的一笔');
-    await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+    await composer(page)
+      .getByRole('button', { name: /^记下 RM/ })
+      .click();
 
     await page.getByRole('tab', { name: '设置' }).click();
     await page.getByTestId('load-sample').click();

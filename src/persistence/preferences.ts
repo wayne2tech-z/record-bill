@@ -56,11 +56,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function pick<K extends keyof Preferences>(
-  raw: Record<string, unknown>,
-  key: K,
-  valid: (v: unknown) => boolean,
-): Preferences[K] {
+function pick<K extends keyof Preferences>(raw: Record<string, unknown>, key: K, valid: (v: unknown) => boolean): Preferences[K] {
   const value = raw[key];
   return valid(value) ? (value as Preferences[K]) : defaults()[key];
 }
@@ -81,11 +77,7 @@ export function parsePreferences(json: string | null): Preferences {
     displayName: pick(raw, 'displayName', (v) => isString(v) && v.trim() !== ''),
     lastLedgerId: pick(raw, 'lastLedgerId', isStringOrNull),
     lastAccountId: pick(raw, 'lastAccountId', isStringOrNull),
-    categoryLedgerRules: pick(
-      raw,
-      'categoryLedgerRules',
-      (v) => isRecord(v) && Object.values(v).every(isString),
-    ),
+    categoryLedgerRules: pick(raw, 'categoryLedgerRules', (v) => isRecord(v) && Object.values(v).every(isString)),
     firstLaunchAt: pick(raw, 'firstLaunchAt', isStringOrNull),
     lastBackupAt: pick(raw, 'lastBackupAt', isStringOrNull),
     backupReminderDismissedAt: pick(raw, 'backupReminderDismissedAt', isStringOrNull),

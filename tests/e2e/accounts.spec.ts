@@ -46,7 +46,9 @@ test('balances update the moment an entry is recorded', async ({ page }) => {
   await composer(page).getByRole('radio', { name: '餐饮' }).click();
   await composer(page).getByRole('button', { name: /现金/ }).click();
   await page.locator('ion-action-sheet').getByRole('button', { name: 'Maybank 信用卡' }).click();
-  await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await composer(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
 
   await openAccounts(page);
   await expect(row(page, 'Maybank 信用卡').getByTestId('account-balance')).toHaveText('−RM\u00a0250.00');
@@ -63,7 +65,9 @@ test('转账 from the accounts page moves money without counting as spending', a
   await expect(rows.nth(0)).toContainText('Maybank 借记卡');
   await expect(rows.nth(1)).toContainText('现金');
   await typeAmount(page, '100');
-  await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await composer(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
   await expect(composer(page)).toBeHidden();
 
   await expect(row(page, 'Maybank 借记卡').getByTestId('account-balance')).toHaveText('RM\u00a0900.00');
@@ -95,7 +99,14 @@ test('the account page lists only that account’s entries, including transfers 
     accounts: [{ id: tng, name: "Touch 'n Go", type: 'eWallet' }],
     entries: [
       { amountMinor: 950, occurredAt: at(today, '12:15'), note: '现金午餐' },
-      { amountMinor: 1800, accountId: tng, accountName: "Touch 'n Go", categoryId: SEED.transport, occurredAt: at(today, '08:40'), note: 'Grab' },
+      {
+        amountMinor: 1800,
+        accountId: tng,
+        accountName: "Touch 'n Go",
+        categoryId: SEED.transport,
+        occurredAt: at(today, '08:40'),
+        note: 'Grab',
+      },
       { type: 'transfer', amountMinor: 5000, toAccountId: tng, toAccountName: "Touch 'n Go", occurredAt: at(today, '07:00'), note: '充值' },
     ],
   });

@@ -39,8 +39,7 @@ function lcg(seed: number) {
 export function buildSampleData(input: SampleInput): SampleData {
   const { ledgerId, currency, categories, cashAccount, now, timeZone, newId } = input;
   const random = lcg(20261221);
-  const pick = (min: number, max: number, step = 10) =>
-    min + Math.floor((random() * (max - min)) / step) * step;
+  const pick = (min: number, max: number, step = 10) => min + Math.floor((random() * (max - min)) / step) * step;
 
   const account = (name: string, type: AccountType, initialBalanceMinor: number, sortOrder: number): Account => ({
     id: newId(),

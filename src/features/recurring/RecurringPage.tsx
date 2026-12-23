@@ -166,7 +166,9 @@ function Row({
       </span>
       <span className="rec-right">
         <span className={`rec-amt num${rule.type === 'income' ? ' in' : ''}`}>{amount}</span>
-        <span className={`rec-mode${rule.mode === 'auto' ? ' auto' : ''}`}>{rule.mode === 'auto' ? t.recurring.modeAuto : t.recurring.modeConfirm}</span>
+        <span className={`rec-mode${rule.mode === 'auto' ? ' auto' : ''}`}>
+          {rule.mode === 'auto' ? t.recurring.modeAuto : t.recurring.modeConfirm}
+        </span>
       </span>
     </button>
   );

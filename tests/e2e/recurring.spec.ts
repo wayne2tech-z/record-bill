@@ -10,14 +10,20 @@ function editor(page: Page) {
 }
 
 /** Adds a bill due today from 设置 › 固定账单, then returns to 账单. */
-async function addBill(page: Page, { amount, name, category, auto = false }: { amount: string; name: string; category: string; auto?: boolean }) {
+async function addBill(
+  page: Page,
+  { amount, name, category, auto = false }: { amount: string; name: string; category: string; auto?: boolean },
+) {
   await page.getByRole('tab', { name: '设置' }).click();
   await page.getByText('固定账单', { exact: true }).click();
   await page.getByRole('button', { name: '加一笔固定账单' }).first().click();
   await editor(page).getByPlaceholder('0.00').fill(amount);
   await editor(page).getByPlaceholder('比如 房租、Unifi 宽带').fill(name);
   await editor(page).getByRole('radio', { name: category }).click();
-  if (auto) await editor(page).getByRole('radio', { name: /自动记下/ }).click();
+  if (auto)
+    await editor(page)
+      .getByRole('radio', { name: /自动记下/ })
+      .click();
   await editor(page).getByRole('button', { name: '保存' }).click();
   await expect(editor(page)).toBeHidden();
   await expect(page.getByTestId('recurring-row').filter({ hasText: name })).toBeVisible();
@@ -33,7 +39,9 @@ test('「提醒我」: the bill waits on 账单; 记下 opens the composer fille
   await due.getByRole('button', { name: /^记下/ }).click();
   await expect(composer(page).getByTestId('composer-amount')).toContainText('129');
   await expect(composer(page).getByRole('radio', { name: '通讯' })).toHaveAttribute('aria-checked', 'true');
-  await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await composer(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
 
   await expect(composer(page)).toBeHidden();
   await expect(rows(page).filter({ hasText: 'Unifi 宽带' })).toHaveCount(1);

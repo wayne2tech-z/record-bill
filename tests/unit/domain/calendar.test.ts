@@ -29,7 +29,13 @@ describe('spendLevels', () => {
 
   it('is 0 for a day with only income, and 1 when every day is alike', () => {
     expect(spendLevels(days).get('2026-12-12')).toBe(0);
-    const alike = groupByDay([entry('expense', 500, '2026-12-01 09:00', { category: 'dining' }), entry('expense', 500, '2026-12-02 09:00', { category: 'dining' })], TZ);
+    const alike = groupByDay(
+      [
+        entry('expense', 500, '2026-12-01 09:00', { category: 'dining' }),
+        entry('expense', 500, '2026-12-02 09:00', { category: 'dining' }),
+      ],
+      TZ,
+    );
     expect([...spendLevels(alike).values()]).toEqual([1, 1]);
   });
 });

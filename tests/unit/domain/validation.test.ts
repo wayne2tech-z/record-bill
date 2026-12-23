@@ -41,12 +41,8 @@ describe('validateEntryDraft', () => {
   it('requires a category of the matching kind', () => {
     expect(validateEntryDraft(draft({ categoryId: null }), ctx())).toContain('category-required');
     expect(validateEntryDraft(draft(), ctx({ category: undefined }))).toContain('category-missing');
-    expect(validateEntryDraft(draft({ categoryId: salary?.id ?? null }), ctx({ category: salary }))).toContain(
-      'category-wrong-kind',
-    );
-    expect(
-      validateEntryDraft(draft({ type: 'income', categoryId: salary?.id ?? null }), ctx({ category: salary })),
-    ).toEqual([]);
+    expect(validateEntryDraft(draft({ categoryId: salary?.id ?? null }), ctx({ category: salary }))).toContain('category-wrong-kind');
+    expect(validateEntryDraft(draft({ type: 'income', categoryId: salary?.id ?? null }), ctx({ category: salary }))).toEqual([]);
   });
 
   it('rejects archived accounts for new entries but allows keeping them on edit', () => {
@@ -58,9 +54,7 @@ describe('validateEntryDraft', () => {
   it('checks transfers', () => {
     const transfer = draft({ type: 'transfer', categoryId: null, toAccountId: card.id });
     expect(validateEntryDraft(transfer, ctx({ category: undefined, toAccount: card }))).toEqual([]);
-    expect(validateEntryDraft({ ...transfer, toAccountId: null }, ctx({ category: undefined }))).toContain(
-      'transfer-needs-target',
-    );
+    expect(validateEntryDraft({ ...transfer, toAccountId: null }, ctx({ category: undefined }))).toContain('transfer-needs-target');
     expect(validateEntryDraft({ ...transfer, toAccountId: cash.id }, ctx({ category: undefined, toAccount: cash }))).toContain(
       'transfer-same-account',
     );

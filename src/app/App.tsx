@@ -1,12 +1,4 @@
-import {
-  IonApp,
-  IonIcon,
-  IonLabel,
-  IonRouterOutlet,
-  IonTabBar,
-  IonTabButton,
-  IonTabs,
-} from '@ionic/react';
+import { IonApp, IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/react';
 import { IonReactHashRouter, IonReactMemoryRouter } from '@ionic/react-router';
 import { calendar, calendarOutline, pieChart, pieChartOutline, receipt, receiptOutline, settings, settingsOutline } from 'ionicons/icons';
 import type { ReactNode } from 'react';
@@ -71,50 +63,50 @@ export function App() {
 function AppRoutes() {
   const wide = useWide();
   return (
-      <Router>
-        <NewEntryProvider>
-          <IonTabs>
-            <IonRouterOutlet>
-              <Route path="/entries" element={<EntriesPage />} />
-              <Route path="/entries/budget/:month" element={<BudgetPage />} />
-              <Route path="/stats" element={<StatsPage />} />
-              <Route path="/stats/category/:categoryId/:month" element={<CategoryDrilldownPage />} />
-              <Route path="/calendar" element={<CalendarPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/settings/categories" element={<CategoriesPage />} />
-              <Route path="/settings/recurring" element={<RecurringPage />} />
-              <Route path="/settings/accounts" element={<AccountsPage />} />
-              <Route path="/settings/accounts/:accountId" element={<AccountDetailPage />} />
-              <Route path="/" element={<Navigate to="/entries" replace />} />
-            </IonRouterOutlet>
-            {/* Toasts anchor above this (positionAnchor), so they never cover the tabs.
+    <Router>
+      <NewEntryProvider>
+        <IonTabs>
+          <IonRouterOutlet>
+            <Route path="/entries" element={<EntriesPage />} />
+            <Route path="/entries/budget/:month" element={<BudgetPage />} />
+            <Route path="/stats" element={<StatsPage />} />
+            <Route path="/stats/category/:categoryId/:month" element={<CategoryDrilldownPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings/categories" element={<CategoriesPage />} />
+            <Route path="/settings/recurring" element={<RecurringPage />} />
+            <Route path="/settings/accounts" element={<AccountsPage />} />
+            <Route path="/settings/accounts/:accountId" element={<AccountDetailPage />} />
+            <Route path="/" element={<Navigate to="/entries" replace />} />
+          </IonRouterOutlet>
+          {/* Toasts anchor above this (positionAnchor), so they never cover the tabs.
                 data-note: shown at its left on wide screens (theme.css); Ionic drops any child
                 that is not a tab button, so it cannot be an element. */}
-            <IonTabBar slot="bottom" id="app-tab-bar" data-note={t.tabs.localOnly}>
-              <IonTabButton tab="entries" href="/entries">
-                <TabIcon on={receipt} off={receiptOutline} />
-                <IonLabel>{t.tabs.entries}</IonLabel>
+          <IonTabBar slot="bottom" id="app-tab-bar" data-note={t.tabs.localOnly}>
+            <IonTabButton tab="entries" href="/entries">
+              <TabIcon on={receipt} off={receiptOutline} />
+              <IonLabel>{t.tabs.entries}</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="stats" href="/stats">
+              <TabIcon on={pieChart} off={pieChartOutline} />
+              <IonLabel>{t.tabs.stats}</IonLabel>
+            </IonTabButton>
+            {/* A wide screen has both on 账单: 记一笔 at the top, the month calendar beside the list. */}
+            {!wide && <AddTabButton tab="add" />}
+            {!wide && (
+              <IonTabButton tab="calendar" href="/calendar">
+                <TabIcon on={calendar} off={calendarOutline} />
+                <IonLabel>{t.tabs.calendar}</IonLabel>
               </IonTabButton>
-              <IonTabButton tab="stats" href="/stats">
-                <TabIcon on={pieChart} off={pieChartOutline} />
-                <IonLabel>{t.tabs.stats}</IonLabel>
-              </IonTabButton>
-              {/* A wide screen has both on 账单: 记一笔 at the top, the month calendar beside the list. */}
-              {!wide && <AddTabButton tab="add" />}
-              {!wide && (
-                <IonTabButton tab="calendar" href="/calendar">
-                  <TabIcon on={calendar} off={calendarOutline} />
-                  <IonLabel>{t.tabs.calendar}</IonLabel>
-                </IonTabButton>
-              )}
-              <IonTabButton tab="settings" href="/settings">
-                <TabIcon on={settings} off={settingsOutline} />
-                <IonLabel>{t.tabs.settings}</IonLabel>
-              </IonTabButton>
-            </IonTabBar>
-          </IonTabs>
-        </NewEntryProvider>
-      </Router>
+            )}
+            <IonTabButton tab="settings" href="/settings">
+              <TabIcon on={settings} off={settingsOutline} />
+              <IonLabel>{t.tabs.settings}</IonLabel>
+            </IonTabButton>
+          </IonTabBar>
+        </IonTabs>
+      </NewEntryProvider>
+    </Router>
   );
 }
 

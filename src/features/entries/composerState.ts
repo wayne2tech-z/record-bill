@@ -72,12 +72,7 @@ export interface ComposerPreset {
   recurring?: { id: UUID; date: DateKey };
 }
 
-export function applyPreset(
-  draft: ComposerDraft,
-  preset: ComposerPreset,
-  accounts: readonly Account[],
-  digits: number,
-): ComposerDraft {
+export function applyPreset(draft: ComposerDraft, preset: ComposerPreset, accounts: readonly Account[], digits: number): ComposerDraft {
   let next = draft;
   if (preset.accountId) next = composerReducer(next, { kind: 'account', id: preset.accountId }, digits);
   if (preset.type) next = composerReducer(next, { kind: 'type', type: preset.type, accounts }, digits);

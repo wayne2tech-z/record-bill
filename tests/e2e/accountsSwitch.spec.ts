@@ -30,7 +30,9 @@ async function recordLunch(page: Page) {
   await typeAmount(page, '8.5');
   await composer(page).getByRole('radio', { name: '餐饮' }).click();
   await composer(page).locator('.cmp-note').fill('午餐');
-  await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await composer(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
   await expect(rows(page)).toHaveCount(1);
 }
 

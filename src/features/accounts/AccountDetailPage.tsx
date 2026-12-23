@@ -1,13 +1,4 @@
-import {
-  IonAlert,
-  IonBackButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonPage,
-  IonToolbar,
-} from '@ionic/react';
+import { IonAlert, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonToolbar } from '@ionic/react';
 import { archiveOutline, createOutline, receiptOutline, swapHorizontal } from 'ionicons/icons';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -81,7 +72,11 @@ export function AccountDetailPage() {
               </div>
               <h1 className="accd-name">{account.name}</h1>
               <div className="acc-biglabel">{isDebt ? d.owes : d.balance}</div>
-              <div className="acc-bigline" data-testid="account-detail-balance" aria-label={`${isDebt ? d.owes : d.balance} ${formatMinor(isDebt ? -balance : balance, currency)}`}>
+              <div
+                className="acc-bigline"
+                data-testid="account-detail-balance"
+                aria-label={`${isDebt ? d.owes : d.balance} ${formatMinor(isDebt ? -balance : balance, currency)}`}
+              >
                 <span className="acc-bigrm">
                   {big.sign}
                   {big.symbol}

@@ -224,11 +224,7 @@ describe('listing', () => {
     const yesterday = await addEntry(ctx, lunch({ occurredAt: '2026-12-20T11:30:00.000Z' }));
     const shared = await addEntry(ctx, lunch({ ledgerId: familyLedger().id, categoryId: familyDining }));
 
-    expect((await listLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID)).map((e) => e.id)).toEqual([
-      noon.id,
-      morning.id,
-      yesterday.id,
-    ]);
+    expect((await listLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID)).map((e) => e.id)).toEqual([noon.id, morning.id, yesterday.id]);
     expect((await listLiveEntries(ctx, familyLedger().id)).map((e) => e.id)).toEqual([shared.id]);
     // Family entry paid from my cash is visible to balance calculations.
     expect((await listAllLiveEntries(ctx)).map((e) => e.id)).toContain(shared.id);

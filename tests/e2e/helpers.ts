@@ -39,7 +39,10 @@ export interface SeedEntry {
  * Writes records straight into the app's IndexedDB (the same store Dexie uses),
  * then reloads so the app reads them. No test hooks inside the app.
  */
-export async function seed(page: Page, data: { entries?: SeedEntry[]; accounts?: { id: string; name: string; type: string; initialBalanceMinor?: number }[] }) {
+export async function seed(
+  page: Page,
+  data: { entries?: SeedEntry[]; accounts?: { id: string; name: string; type: string; initialBalanceMinor?: number }[] },
+) {
   const now = new Date().toISOString();
   const accounts = (data.accounts ?? []).map((a, i) => ({
     id: a.id,

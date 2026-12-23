@@ -23,12 +23,24 @@ export async function auditScreen(page: Page): Promise<Violation[]> {
     };
     const describe = (el: Element) => {
       const text = (el.getAttribute('aria-label') ?? (el as HTMLElement).innerText).trim().replace(/\s+/g, ' ').slice(0, 30);
-      const cls = typeof el.className === 'string' ? el.className.split(' ').filter((c) => c && !c.startsWith('ion-') && !c.startsWith('sc-')).slice(0, 2).join('.') : '';
+      const cls =
+        typeof el.className === 'string'
+          ? el.className
+              .split(' ')
+              .filter((c) => c && !c.startsWith('ion-') && !c.startsWith('sc-'))
+              .slice(0, 2)
+              .join('.')
+          : '';
       return `<${el.tagName.toLowerCase()}${cls ? `.${cls}` : ''}> "${text}"`;
     };
     const nameOf = (el: Element): string => {
       const labelled = el.getAttribute('aria-labelledby');
-      if (labelled) return labelled.split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ').trim();
+      if (labelled)
+        return labelled
+          .split(' ')
+          .map((id) => document.getElementById(id)?.textContent ?? '')
+          .join(' ')
+          .trim();
       const aria = el.getAttribute('aria-label');
       if (aria) return aria.trim();
       if (el instanceof HTMLInputElement) {
@@ -61,7 +73,8 @@ export async function auditScreen(page: Page): Promise<Violation[]> {
       if (seen.has(el)) continue;
       seen.add(el);
       const r = el.getBoundingClientRect();
-      if (r.width < 43.5 || r.height < 43.5) out.push({ kind: 'small-target', what: `${describe(el)} ${String(Math.round(r.width))}x${String(Math.round(r.height))}` });
+      if (r.width < 43.5 || r.height < 43.5)
+        out.push({ kind: 'small-target', what: `${describe(el)} ${String(Math.round(r.width))}x${String(Math.round(r.height))}` });
       if (!nameOf(el)) out.push({ kind: 'no-name', what: describe(el) });
     }
 
@@ -72,7 +85,8 @@ export async function auditScreen(page: Page): Promise<Violation[]> {
     const inFittingScroller = (el: Element) => {
       for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
         const style = getComputedStyle(a);
-        if (['auto', 'scroll'].includes(style.overflowX) && style.overflowY === 'hidden') return a.getBoundingClientRect().right <= viewport + 1;
+        if (['auto', 'scroll'].includes(style.overflowX) && style.overflowY === 'hidden')
+          return a.getBoundingClientRect().right <= viewport + 1;
       }
       return false;
     };
@@ -89,7 +103,14 @@ export async function auditScreen(page: Page): Promise<Violation[]> {
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement;
-      if (!parent || !node.textContent?.trim() || !visible(parent) || parent.closest('svg, .sr-only, style, script') || inFittingScroller(parent)) continue;
+      if (
+        !parent ||
+        !node.textContent?.trim() ||
+        !visible(parent) ||
+        parent.closest('svg, .sr-only, style, script') ||
+        inFittingScroller(parent)
+      )
+        continue;
       let ellipsis = false;
       for (let el: Element | null = parent; el; el = el.parentElement) {
         if (getComputedStyle(el).textOverflow === 'ellipsis') {
@@ -101,7 +122,10 @@ export async function auditScreen(page: Page): Promise<Violation[]> {
       range.selectNodeContents(node);
       const r = range.getBoundingClientRect();
       if (r.width > 0 && r.right > viewport + 1 && r.left < viewport) {
-        out.push({ kind: 'overflow', what: `text "${node.textContent.trim().slice(0, 30)}" in ${describe(parent)} right=${String(Math.round(r.right))} > ${String(viewport)}` });
+        out.push({
+          kind: 'overflow',
+          what: `text "${node.textContent.trim().slice(0, 30)}" in ${describe(parent)} right=${String(Math.round(r.right))} > ${String(viewport)}`,
+        });
       }
     }
     // One report per element description is enough.

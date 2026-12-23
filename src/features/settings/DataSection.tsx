@@ -105,7 +105,6 @@ export function DataSection() {
     setToast(s.restored(summary.entries));
   }
 
-
   return (
     <>
       <h2 className="set-grouph">{s.dataGroup}</h2>

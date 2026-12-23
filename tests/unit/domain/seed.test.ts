@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildPersonalSeed,
-  PRESET_CATEGORIES,
-  SEED_CASH_ACCOUNT_ID,
-  SEED_PERSONAL_LEDGER_ID,
-} from '../../../src/domain/seed';
+import { buildPersonalSeed, PRESET_CATEGORIES, SEED_CASH_ACCOUNT_ID, SEED_PERSONAL_LEDGER_ID } from '../../../src/domain/seed';
 
 const NOW = '2026-12-21T04:40:00.000Z';
 

@@ -114,25 +114,27 @@ export async function recordDue(ctx: RepoContext, id: UUID, today: DateKey): Pro
   const { db } = ctx;
   let recorded = 0;
   for (;;) {
-    const done = await db.transaction('rw', [db.recurrings, db.ledgers, db.accounts, db.categories, db.entries], async () => {
-      const rule = await db.recurrings.get(id);
-      const date = rule ? dueOccurrences(rule, today)[0] : undefined;
-      if (!rule || date === undefined) return false;
-      await addEntry(ctx, {
-        ledgerId: rule.ledgerId,
-        type: rule.type,
-        amountMinor: rule.amountMinor,
-        categoryId: rule.categoryId,
-        accountId: rule.accountId,
-        occurredAt: appLocalToIso(date, RECURRING_TIME),
-        note: rule.name,
+    const done = await db
+      .transaction('rw', [db.recurrings, db.ledgers, db.accounts, db.categories, db.entries], async () => {
+        const rule = await db.recurrings.get(id);
+        const date = rule ? dueOccurrences(rule, today)[0] : undefined;
+        if (!rule || date === undefined) return false;
+        await addEntry(ctx, {
+          ledgerId: rule.ledgerId,
+          type: rule.type,
+          amountMinor: rule.amountMinor,
+          categoryId: rule.categoryId,
+          accountId: rule.accountId,
+          occurredAt: appLocalToIso(date, RECURRING_TIME),
+          note: rule.name,
+        });
+        await db.recurrings.update(id, { handledThrough: date, updatedAt: ctx.now() });
+        return true;
+      })
+      .catch((error: unknown) => {
+        if (error instanceof RepoError) return false;
+        throw error;
       });
-      await db.recurrings.update(id, { handledThrough: date, updatedAt: ctx.now() });
-      return true;
-    }).catch((error: unknown) => {
-      if (error instanceof RepoError) return false;
-      throw error;
-    });
     if (!done) return recorded;
     recorded += 1;
   }

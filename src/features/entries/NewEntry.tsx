@@ -59,7 +59,9 @@ export function NewEntryProvider({ children }: { children: ReactNode }) {
       />
       <IonToast
         isOpen={confirming !== null}
-        message={confirming ? t.entries.added(t.composer.types[confirming.type], formatMinor(confirming.amountMinor, confirming.currency)) : ''}
+        message={
+          confirming ? t.entries.added(t.composer.types[confirming.type], formatMinor(confirming.amountMinor, confirming.currency)) : ''
+        }
         duration={2500}
         position="bottom"
         positionAnchor="app-tab-bar"

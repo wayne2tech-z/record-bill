@@ -21,8 +21,17 @@ const id = (key: string) => PRESET_CATEGORIES.find((c) => c.presetKey === key)?.
 
 function rent(extra: Partial<RecurringInput> = {}): RecurringInput {
   return {
-    ledgerId: LEDGER, type: 'expense', amountMinor: 150000, categoryId: id('housing'), accountId: SEED_CASH_ACCOUNT_ID,
-    name: ' 房租 ', frequency: 'monthly', startDate: '2026-12-01', endDate: null, mode: 'auto', ...extra,
+    ledgerId: LEDGER,
+    type: 'expense',
+    amountMinor: 150000,
+    categoryId: id('housing'),
+    accountId: SEED_CASH_ACCOUNT_ID,
+    name: ' 房租 ',
+    frequency: 'monthly',
+    startDate: '2026-12-01',
+    endDate: null,
+    mode: 'auto',
+    ...extra,
   };
 }
 
@@ -56,7 +65,11 @@ describe('recording', () => {
     const rule = await addRecurring(ctx, rent({ startDate: '2026-10-01' }), '2026-10-01');
     await Promise.all([runAutoRecurring(ctx, LEDGER, '2026-12-22'), runAutoRecurring(ctx, LEDGER, '2026-12-22')]);
     const entries = await listLiveEntries(ctx, LEDGER);
-    expect(entries.map((e) => e.occurredAt).sort()).toEqual(['2026-10-01T01:00:00.000Z', '2026-11-01T01:00:00.000Z', '2026-12-01T01:00:00.000Z']);
+    expect(entries.map((e) => e.occurredAt).sort()).toEqual([
+      '2026-10-01T01:00:00.000Z',
+      '2026-11-01T01:00:00.000Z',
+      '2026-12-01T01:00:00.000Z',
+    ]);
     expect(entries.every((e) => e.note === '房租' && e.amountMinor === 150000)).toBe(true);
     expect((await listRecurring(ctx, LEDGER)).find((r) => r.id === rule.id)?.handledThrough).toBe('2026-12-01');
   });

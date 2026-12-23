@@ -47,7 +47,17 @@ export function RecurringEditor({ isOpen, rule, onClose }: RecurringEditorProps)
 
 const FREQUENCIES: RecurringFrequency[] = ['weekly', 'monthly', 'yearly'];
 
-function EditorBody({ rule, categories, accounts, onClose }: { rule?: Recurring; categories: Category[]; accounts: Account[]; onClose: () => void }) {
+function EditorBody({
+  rule,
+  categories,
+  accounts,
+  onClose,
+}: {
+  rule?: Recurring;
+  categories: Category[];
+  accounts: Account[];
+  onClose: () => void;
+}) {
   const { ctx, personalLedger: ledger } = useServices();
   const accountsOn = useAccountsEnabled();
   const digits = currencyDigits(ledger.baseCurrency);
@@ -97,7 +107,8 @@ function EditorBody({ rule, categories, accounts, onClose }: { rule?: Recurring;
       name: name.trim() || (category?.name ?? ''),
       frequency,
       // Editing keeps the original anchor unless the user moved the date.
-      startDate: rule && startDate === (nextOccurrence(rule, today) ?? rule.startDate) && frequency === rule.frequency ? rule.startDate : startDate,
+      startDate:
+        rule && startDate === (nextOccurrence(rule, today) ?? rule.startDate) && frequency === rule.frequency ? rule.startDate : startDate,
       endDate: endDate !== null && endDate < startDate ? startDate : endDate,
       mode,
     };

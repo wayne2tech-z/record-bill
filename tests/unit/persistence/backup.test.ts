@@ -17,12 +17,24 @@ let ctx: TestContext;
 
 async function fillLedger(c: TestContext) {
   await ensurePersonalSeed(c);
-  const card = await addAccount(c, { ledgerId: SEED_PERSONAL_LEDGER_ID, name: 'Maybank 信用卡', type: 'creditCard', initialBalanceMinor: -50000 });
+  const card = await addAccount(c, {
+    ledgerId: SEED_PERSONAL_LEDGER_ID,
+    name: 'Maybank 信用卡',
+    type: 'creditCard',
+    initialBalanceMinor: -50000,
+  });
   const pet = await addCategory(c, { ledgerId: SEED_PERSONAL_LEDGER_ID, kind: 'expense', name: '宠物', icon: 'pets' });
   const base = { ledgerId: SEED_PERSONAL_LEDGER_ID, type: 'expense' as const, accountId: SEED_CASH_ACCOUNT_ID };
   await addEntry(c, { ...base, amountMinor: 950, categoryId: DINING, occurredAt: '2026-12-21T04:15:00.000Z', note: '午餐' });
   await addEntry(c, { ...base, amountMinor: 4200, categoryId: pet.id, accountId: card.id, occurredAt: '2026-12-20T03:00:00.000Z' });
-  await addEntry(c, { ...base, type: 'transfer', amountMinor: 10000, categoryId: null, toAccountId: card.id, occurredAt: '2026-12-19T03:00:00.000Z' });
+  await addEntry(c, {
+    ...base,
+    type: 'transfer',
+    amountMinor: 10000,
+    categoryId: null,
+    toAccountId: card.id,
+    occurredAt: '2026-12-19T03:00:00.000Z',
+  });
   const gone = await addEntry(c, { ...base, amountMinor: 123, categoryId: DINING, occurredAt: '2026-12-18T03:00:00.000Z' });
   await softDeleteEntry(c, gone.id);
 }

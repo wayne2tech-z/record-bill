@@ -10,7 +10,14 @@ async function seedSome(page: Page) {
     accounts: [{ id: TNG, name: "Touch 'n Go 电子钱包（日常）", type: 'eWallet', initialBalanceMinor: 123456789 }],
     entries: [
       { amountMinor: 950, occurredAt: at(today, '12:15'), note: '午餐 椰浆饭 加蛋加江鱼仔 外带两份' },
-      { amountMinor: 150000, categoryId: SEED.groceries, accountId: TNG, accountName: "Touch 'n Go", occurredAt: at(today, '10:00'), note: "Lotus's" },
+      {
+        amountMinor: 150000,
+        categoryId: SEED.groceries,
+        accountId: TNG,
+        accountName: "Touch 'n Go",
+        occurredAt: at(today, '10:00'),
+        note: "Lotus's",
+      },
       { type: 'income', amountMinor: 99999999, categoryId: SEED.salary, occurredAt: at(today, '09:00'), note: '工资' },
       { type: 'transfer', amountMinor: 5000, toAccountId: TNG, toAccountName: "Touch 'n Go", occurredAt: at(today, '07:00') },
     ],
@@ -24,23 +31,37 @@ async function auditEverything(page: Page): Promise<string[]> {
     await page.waitForTimeout(350); // let sheets finish animating
     // Page pushes slide in for ~0.5s; audit only once every visible page sits at x = 0.
     // (With a card sheet open the page behind is scaled back on purpose, so skip that case.)
-    await page.waitForFunction(() => {
-      const sheetOpen = [...document.querySelectorAll('ion-modal')].some((m) => m.getBoundingClientRect().height > 0 && !m.classList.contains('overlay-hidden'));
-      if (sheetOpen) return true;
-      return [...document.querySelectorAll('.ion-page:not(.ion-page-hidden)')]
-        .map((p) => p.getBoundingClientRect())
-        .filter((r) => r.width > 0)
-        .every((r) => Math.abs(r.left) < 1);
-    }, undefined, { timeout: 15_000 });
+    await page.waitForFunction(
+      () => {
+        const sheetOpen = [...document.querySelectorAll('ion-modal')].some(
+          (m) => m.getBoundingClientRect().height > 0 && !m.classList.contains('overlay-hidden'),
+        );
+        if (sheetOpen) return true;
+        return [...document.querySelectorAll('.ion-page:not(.ion-page-hidden)')]
+          .map((p) => p.getBoundingClientRect())
+          .filter((r) => r.width > 0)
+          .every((r) => Math.abs(r.left) < 1);
+      },
+      undefined,
+      { timeout: 15_000 },
+    );
     // ...and until the visible content stops moving (the slide decelerates for a while).
     await page.waitForFunction(
       () =>
         new Promise<boolean>((resolve) => {
-          const edge = () => Math.max(0, ...[...document.querySelectorAll('ion-content')].map((c) => (c.closest('.ion-page-hidden') ? 0 : c.getBoundingClientRect().right)));
+          const edge = () =>
+            Math.max(
+              0,
+              ...[...document.querySelectorAll('ion-content')].map((c) =>
+                c.closest('.ion-page-hidden') ? 0 : c.getBoundingClientRect().right,
+              ),
+            );
           const first = edge();
-          requestAnimationFrame(() => requestAnimationFrame(() => {
-            resolve(Math.abs(edge() - first) < 0.5);
-          }));
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve(Math.abs(edge() - first) < 0.5);
+            }),
+          );
         }),
       undefined,
       { timeout: 15_000, polling: 100 },

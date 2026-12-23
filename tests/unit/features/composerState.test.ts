@@ -81,7 +81,12 @@ describe('switching type', () => {
     expect(run(draft, { kind: 'category', id: DINING })).toEqual(draft);
     const ready = run(draft, ...keys('5', '0'));
     expect(saveBlocker(ready, 2)).toBeNull();
-    expect(draftToInput(ready, LEDGER.id, 2)).toMatchObject({ type: 'transfer', categoryId: null, accountId: DEBIT.id, toAccountId: CASH.id });
+    expect(draftToInput(ready, LEDGER.id, 2)).toMatchObject({
+      type: 'transfer',
+      categoryId: null,
+      accountId: DEBIT.id,
+      toAccountId: CASH.id,
+    });
   });
 
   it('swaps accounts instead of allowing the same account on both sides', () => {

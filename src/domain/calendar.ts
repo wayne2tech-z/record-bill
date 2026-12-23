@@ -18,11 +18,12 @@ export type SpendLevel = 0 | 1 | 2 | 3;
  * must not flatten every other day into the same shade.
  */
 export function spendLevels(days: readonly DayGroup[]): Map<DateKey, SpendLevel> {
-  const spent = days.map((d) => d.expense).filter((v) => v > 0).sort((a, b) => a - b);
+  const spent = days
+    .map((d) => d.expense)
+    .filter((v) => v > 0)
+    .sort((a, b) => a - b);
   const usual = ((spent[Math.floor((spent.length - 1) / 2)] ?? 0) + (spent[Math.ceil((spent.length - 1) / 2)] ?? 0)) / 2;
-  return new Map(
-    days.map((d) => [d.date, d.expense <= 0 ? 0 : d.expense >= usual * 3 ? 3 : d.expense >= usual * 1.5 ? 2 : 1]),
-  );
+  return new Map(days.map((d) => [d.date, d.expense <= 0 ? 0 : d.expense >= usual * 3 ? 3 : d.expense >= usual * 1.5 ? 2 : 1]));
 }
 
 export interface CalendarFacts {

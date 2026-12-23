@@ -16,7 +16,5 @@ export async function getPersonalLedger(ctx: RepoContext): Promise<Ledger> {
 export async function listLedgers(ctx: RepoContext): Promise<Ledger[]> {
   const ledgers = await ctx.db.ledgers.toArray();
   // Personal first, then by creation time.
-  return ledgers.sort((a, b) =>
-    a.kind === b.kind ? a.createdAt.localeCompare(b.createdAt) : a.kind === 'personal' ? -1 : 1,
-  );
+  return ledgers.sort((a, b) => (a.kind === b.kind ? a.createdAt.localeCompare(b.createdAt) : a.kind === 'personal' ? -1 : 1));
 }

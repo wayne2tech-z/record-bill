@@ -49,9 +49,7 @@ export function groupByDay(entries: Iterable<Entry>, timeZone: string): DayGroup
     if (list) list.push(entry);
     else groups.set(date, [entry]);
   }
-  return [...groups.entries()]
-    .sort(([a], [b]) => b.localeCompare(a))
-    .map(([date, list]) => ({ date, entries: list, ...totalsOf(list) }));
+  return [...groups.entries()].sort(([a], [b]) => b.localeCompare(a)).map(([date, list]) => ({ date, entries: list, ...totalsOf(list) }));
 }
 
 export interface CategoryShare {
@@ -116,11 +114,7 @@ export function monthlyTrend(entries: Iterable<Entry>, last: MonthKey, count: nu
  * Category order for the composer: most recently used first, then the rest in the
  * user's sort order. Hidden categories are left out.
  */
-export function categoriesByRecentUse(
-  categories: readonly Category[],
-  entries: Iterable<Entry>,
-  kind: CategoryKind,
-): Category[] {
+export function categoriesByRecentUse(categories: readonly Category[], entries: Iterable<Entry>, kind: CategoryKind): Category[] {
   const lastUsed = new Map<UUID, string>();
   for (const entry of liveUniqueEntries(entries)) {
     if (entry.categoryId === null) continue;

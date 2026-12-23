@@ -101,7 +101,12 @@ test('a month picked by hand stays put when the day changes', async ({ page }) =
 });
 
 test.describe('on a computer', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+  test.use({
+    viewport: { width: 1280, height: 800 },
+    isMobile: false,
+    hasTouch: false,
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+  });
 
   test('opened on 统计: a bill due today is recorded without visiting 账单', async ({ page }) => {
     await page.clock.setFixedTime(new Date(at('2026-12-23', '09:30')));

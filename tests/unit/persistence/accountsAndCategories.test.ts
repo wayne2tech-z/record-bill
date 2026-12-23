@@ -1,12 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PRESET_CATEGORIES, SEED_CASH_ACCOUNT_ID, SEED_PERSONAL_LEDGER_ID } from '../../../src/domain/seed';
-import {
-  addAccount,
-  listAccounts,
-  reorderAccounts,
-  setAccountArchived,
-  updateAccount,
-} from '../../../src/persistence/accountRepository';
+import { addAccount, listAccounts, reorderAccounts, setAccountArchived, updateAccount } from '../../../src/persistence/accountRepository';
 import {
   addCategory,
   deleteCategory,
@@ -52,9 +46,7 @@ describe('accounts', () => {
     expect(await codeOf(addAccount(ctx, { ...base, name: ' ' }))).toBe('account-name-empty');
     expect(await codeOf(addAccount(ctx, { ...base, name: 'x', initialBalanceMinor: 1.5 }))).toMatch(/MoneyError/);
     await ctx.db.ledgers.add(familyLedger());
-    expect(await codeOf(addAccount(ctx, { ...base, name: 'x', ledgerId: familyLedger().id }))).toBe(
-      'accounts-only-in-personal-ledger',
-    );
+    expect(await codeOf(addAccount(ctx, { ...base, name: 'x', ledgerId: familyLedger().id }))).toBe('accounts-only-in-personal-ledger');
   });
 
   it('edits, archives and reorders but never deletes', async () => {

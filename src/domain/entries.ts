@@ -6,9 +6,7 @@ import { isLive, type Entry } from './types';
  * stable no matter how the records came out of storage.
  */
 export function compareEntriesNewestFirst(a: Entry, b: Entry): number {
-  return (
-    b.occurredAt.localeCompare(a.occurredAt) || b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id)
-  );
+  return b.occurredAt.localeCompare(a.occurredAt) || b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
 }
 
 /**

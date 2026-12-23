@@ -90,8 +90,7 @@ export async function updateEntry(ctx: RepoContext, id: UUID, changes: EntryChan
       amountMinor: changes.amountMinor ?? current.amountMinor,
       categoryId: type === 'transfer' ? null : changes.categoryId !== undefined ? changes.categoryId : current.categoryId,
       accountId: changes.accountId ?? current.accountId,
-      toAccountId:
-        type === 'transfer' ? (changes.toAccountId !== undefined ? changes.toAccountId : current.toAccountId) : null,
+      toAccountId: type === 'transfer' ? (changes.toAccountId !== undefined ? changes.toAccountId : current.toAccountId) : null,
     };
     // Keeping an archived account that the entry already used is fine; switching to one is not.
     const keepsArchived = draft.accountId === current.accountId && draft.toAccountId === current.toAccountId;

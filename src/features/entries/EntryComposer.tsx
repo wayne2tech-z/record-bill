@@ -1,13 +1,4 @@
-import {
-  IonActionSheet,
-  IonContent,
-  IonDatetime,
-  IonIcon,
-  IonModal,
-  IonSegment,
-  IonSegmentButton,
-  IonToast,
-} from '@ionic/react';
+import { IonActionSheet, IonContent, IonDatetime, IonIcon, IonModal, IonSegment, IonSegmentButton, IonToast } from '@ionic/react';
 import { chevronDown, chevronForward, timeOutline } from 'ionicons/icons';
 import { useMemo, useReducer, useRef, useState } from 'react';
 import { useServices } from '../../app/services';
@@ -114,16 +105,12 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
   // A transfer needs two accounts; with only one, say where to add another instead of a dead end.
   const canTransfer = activeAccounts.length >= 2;
   const kind = effective.type === 'income' ? 'income' : 'expense';
-  const orderedCategories = useMemo(
-    () => categoriesByRecentUse(categories ?? [], allEntries ?? [], kind),
-    [categories, allEntries, kind],
-  );
+  const orderedCategories = useMemo(() => categoriesByRecentUse(categories ?? [], allEntries ?? [], kind), [categories, allEntries, kind]);
   // Notes typed before, offered as one-tap fill-ins (narrowed by the category and by what is typed).
   const [openedAt] = useState(() => ctx.now());
   const pickedCategory = selectedCategory(effective);
   const noteSuggestions = useMemo(
-    () =>
-      suggestNotes(allEntries ?? [], { type: effective.type, categoryId: pickedCategory, query: effective.note, now: openedAt }),
+    () => suggestNotes(allEntries ?? [], { type: effective.type, categoryId: pickedCategory, query: effective.note, now: openedAt }),
     [allEntries, effective.type, pickedCategory, effective.note, openedAt],
   );
   const noteInput = useRef<HTMLInputElement>(null);
@@ -179,7 +166,10 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
               if (value) dispatch({ kind: 'type', type: value, accounts });
             }}
           >
-            {(accountsOn || editing?.type === 'transfer' ? (['expense', 'income', 'transfer'] as const) : (['expense', 'income'] as const)).map((type) => (
+            {(accountsOn || editing?.type === 'transfer'
+              ? (['expense', 'income', 'transfer'] as const)
+              : (['expense', 'income'] as const)
+            ).map((type) => (
               <IonSegmentButton key={type} value={type}>
                 {t.composer.types[type]}
               </IonSegmentButton>
@@ -222,7 +212,9 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
                   >
                     <span className="cmp-move-k">{which === 'account' ? t.composer.from : t.composer.to}</span>
                     <IonIcon icon={accountIcon(accountType(id))} aria-hidden="true" />
-                    <span className="cmp-move-name">{accountName(id) || (canTransfer ? t.composer.pickAccount : t.composer.noOtherAccount)}</span>
+                    <span className="cmp-move-name">
+                      {accountName(id) || (canTransfer ? t.composer.pickAccount : t.composer.noOtherAccount)}
+                    </span>
                     {!dead && <IonIcon icon={chevronForward} className="cmp-move-chev" aria-hidden="true" />}
                   </button>
                 );
@@ -335,7 +327,9 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
             >
               <span className="cmp-save-label">{t.composer.save}</span>
               {blocker !== null && blocker !== 'amount' && (
-                <span className="cmp-save-hint">{canTransfer || effective.type !== 'transfer' ? t.composer.blocker[blocker] : t.composer.addAccountFirst}</span>
+                <span className="cmp-save-hint">
+                  {canTransfer || effective.type !== 'transfer' ? t.composer.blocker[blocker] : t.composer.addAccountFirst}
+                </span>
               )}
             </button>
           }

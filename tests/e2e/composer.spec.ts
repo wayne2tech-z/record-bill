@@ -27,7 +27,9 @@ test('3 taps plus the amount: 记一笔 → 12.5 → 餐饮 → 记下', async (
   await typeAmount(page, '12.5'); // amount
   await expect(sheet(page).getByTestId('composer-amount')).toContainText('12.5');
   await sheet(page).getByRole('radio', { name: '餐饮' }).click(); // tap 2
-  await sheet(page).getByRole('button', { name: /^记下 RM/ }).click(); // tap 3
+  await sheet(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click(); // tap 3
 
   await expect(sheet(page)).toBeHidden();
   await expect(page.getByTestId('month-spent')).toContainText('12.50');
@@ -67,7 +69,9 @@ test('a saved entry survives a reload', async ({ page }) => {
   await page.getByRole('button', { name: '记一笔' }).click();
   await typeAmount(page, '88');
   await sheet(page).getByRole('radio', { name: '餐饮' }).click();
-  await sheet(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await sheet(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
   await expect(page.getByTestId('month-spent')).toContainText('88.00');
 
   await page.reload();

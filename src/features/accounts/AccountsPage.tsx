@@ -72,7 +72,12 @@ export function AccountsPage() {
             </div>
           </div>
           <div className="acc-biglabel">{t.accounts.net}</div>
-          <div className="acc-bigline" style={whenReady} data-testid="net-worth" aria-label={`${t.accounts.net} ${formatMinor(worth.net, currency)}`}>
+          <div
+            className="acc-bigline"
+            style={whenReady}
+            data-testid="net-worth"
+            aria-label={`${t.accounts.net} ${formatMinor(worth.net, currency)}`}
+          >
             <span className="acc-bigrm">
               {big.sign}
               {big.symbol}
@@ -144,13 +149,7 @@ export function AccountsPage() {
 function AccountRow({ account, balance, currency }: { account: Account; balance: Minor; currency: string }) {
   const isDebt = account.type === 'creditCard' && balance < 0;
   return (
-    <IonItem
-      routerLink={`/settings/accounts/${account.id}`}
-      detail={false}
-      lines="none"
-      className="acc-item"
-      data-testid="account-row"
-    >
+    <IonItem routerLink={`/settings/accounts/${account.id}`} detail={false} lines="none" className="acc-item" data-testid="account-row">
       <div className="acc-row">
         <IonIcon icon={accountIcon(account.type)} className="acc-icon" aria-hidden="true" />
         <span className="acc-main">

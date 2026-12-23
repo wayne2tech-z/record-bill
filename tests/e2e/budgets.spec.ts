@@ -77,7 +77,9 @@ test('last month’s spending is one tap away as a budget', async ({ page }) => 
   await seed(page, { entries: [{ amountMinor: 74230, categoryId: SEED.dining, occurredAt: at(lastMonth, '12:15') }] });
   await page.getByRole('button', { name: '设预算' }).click();
   await page.getByTestId('budget-unset').filter({ hasText: '餐饮' }).click();
-  await sheet(page).getByRole('button', { name: /^上个月花了/ }).click();
+  await sheet(page)
+    .getByRole('button', { name: /^上个月花了/ })
+    .click();
   await sheet(page).getByRole('button', { name: '保存' }).click();
   await expect(page.getByTestId('budget-row')).toContainText('预算 RM\u00a0743.00');
 });

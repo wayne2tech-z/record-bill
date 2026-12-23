@@ -52,7 +52,9 @@ test('an empty day can be filled in, with the date already set', async ({ page }
   await expect(composer(page)).toContainText(`${String(monthNo)}月4日`);
   await typeAmount(page, '15');
   await composer(page).getByRole('radio', { name: '餐饮' }).click();
-  await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await composer(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
 
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toContainText('刚记下');
@@ -64,7 +66,9 @@ test('the plus records for today and shows it on the calendar', async ({ page })
   await page.getByRole('button', { name: '记一笔' }).click();
   await typeAmount(page, '6');
   await composer(page).getByRole('radio', { name: '餐饮' }).click();
-  await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
+  await composer(page)
+    .getByRole('button', { name: /^记下 RM/ })
+    .click();
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toContainText('刚记下');
   await expect(page.getByTestId('calendar-day').and(page.locator('[aria-pressed="true"]'))).toHaveText('今天6');
