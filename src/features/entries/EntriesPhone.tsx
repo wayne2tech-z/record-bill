@@ -1,13 +1,11 @@
 import { IonIcon } from '@ionic/react';
-import { searchOutline } from 'ionicons/icons';
+import { chevronForward, searchOutline } from 'ionicons/icons';
 import { calendarFacts } from '../../domain/calendar';
 import { formatMinor, formatMinorParts, type Minor } from '../../domain/money';
 import { APP_TIME_ZONE, localDateKey, type MonthKey } from '../../domain/time';
 import type { Entry } from '../../domain/types';
 import { fitFigure } from '../../shared/fit';
-import { formatRoughly } from '../../shared/format';
 import { t } from '../../shared/i18n';
-import { BudgetRing } from '../budgets/BudgetRing';
 import { Banners, DueSection, EntriesList, EntriesSearchbar, FilterButton, MonthNav, SearchSummary } from './EntriesParts';
 import { spendingFacts } from './spendingFacts';
 import type { EntriesView } from './useEntriesView';
@@ -62,7 +60,7 @@ export function EntriesPhone({ view }: { view: EntriesView }) {
   );
 }
 
-/** The phone's summary: what was spent with the budget ring beside it, then three figures in a row. */
+/** The phone's summary: what was spent, then three figures on one line (wrapping when long). */
 function MonthSummary({
   entries,
   month,
@@ -80,74 +78,64 @@ function MonthSummary({
   spentPerDay: Minor;
   onBudget: () => void;
 }) {
-  const { totals, lastTotals, pace, isCurrent, lastMonthNumber } = spendingFacts(entries, month, today, budget);
+  const { totals, pace, isCurrent } = spendingFacts(entries, month, today, budget);
   const big = formatMinorParts(totals.expense, currency);
   const over = pace !== null && pace.left < 0;
-  const under = pace
-    ? over
-      ? t.budget.overBy(formatMinor(-pace.left, currency))
-      : pace.left === 0
-        ? t.budget.exact
-        : isCurrent
-          ? t.budget.canSpend(formatMinor(pace.left, currency))
-          : t.budget.leftAtEnd(formatMinor(pace.left, currency))
-    : lastTotals.expense > 0
-      ? `${t.entries.lastMonthTotal(lastMonthNumber)} ${formatMinor(lastTotals.expense, currency)}`
-      : t.entries.noLastMonth;
 
   return (
-    <div className="entries-card">
-      <div className="entries-cardtop">
-        <div className="entries-cardmain">
-          <div className="entries-biglabel">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
-          <div
-            className="entries-bigline"
-            data-testid="month-spent"
-            aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}
-          >
-            <span className="entries-bigrm">{big.symbol}</span>
-            {/* Beside the ring: the page and card edges, the ring, the gap and 「RM」 take about 200px. */}
-            <span className="entries-big num" style={fitFigure(big.number, 'min(calc(46 * var(--u)), 56px)', '100vw - 200px')}>
-              {big.number}
-            </span>
-          </div>
-          <div className={`entries-under num${over ? ' budget-over' : ''}`} data-testid={pace ? 'budget-line' : undefined}>
-            {under}
-          </div>
-        </div>
-        {pace ? (
-          <button type="button" className="entries-ringbtn" aria-label={t.budget.open(pace.percent)} onClick={onBudget}>
-            <BudgetRing percent={pace.percent} tick={null} />
-          </button>
-        ) : (
-          <button type="button" className="entries-setbudget" onClick={onBudget}>
-            {t.budget.linkNone}
-          </button>
-        )}
+    <div className="entries-hero">
+      <div className="entries-herotop">
+        <span>{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</span>
+        <button type="button" className="entries-herolink" aria-label={pace ? t.budget.open(pace.percent) : undefined} onClick={onBudget}>
+          {pace ? t.budget.link : t.budget.linkNone}
+          <IonIcon icon={chevronForward} aria-hidden="true" />
+        </button>
+      </div>
+      <div
+        className="entries-bigline"
+        data-testid="month-spent"
+        aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}
+      >
+        <span className="entries-bigrm">{big.symbol}</span>
+        {/* The page and card edges and 「RM」 take about 100px. */}
+        <span className="entries-big num" style={fitFigure(big.number, 'min(calc(36 * var(--u)), 46px)', '100vw - 100px')}>
+          {big.number}
+        </span>
       </div>
       <div className="entries-facts">
-        <Fact label={t.entries.income} value={formatMinor(totals.income, currency, { sign: 'always' })} tone="mint" />
-        <Fact label={t.entries.net} value={formatMinor(totals.net, currency)} />
-        {pace && pace.spendablePerDay !== null ? (
-          <Fact label={t.budget.spendablePerDayLabel} value={t.entries.roughly(formatRoughly(pace.spendablePerDay, currency))} />
-        ) : budget !== null ? (
-          <Fact label={t.budget.of} value={formatMinor(budget, currency)} />
-        ) : (
+        <Fact label={t.entries.income} value={plain(totals.income, currency)} />
+        <Fact label={t.entries.net} value={plain(totals.net, currency)} />
+        {pace ? (
           <Fact
-            label={t.entries.spentPerDay}
-            value={spentPerDay > 0 ? t.entries.roughly(formatRoughly(spentPerDay, currency)) : formatMinor(0, currency)}
+            label={over ? t.budget.overLabel : t.budget.leftLabel}
+            value={plain(Math.abs(pace.left), currency)}
+            tone={over ? 'budget-over' : undefined}
+            testId="budget-line"
           />
+        ) : (
+          <Fact label={t.entries.spentPerDay} value={wholeUnits(spentPerDay, currency)} />
         )}
       </div>
     </div>
   );
 }
 
-function Fact({ label, value, tone }: { label: string; value: string; tone?: string }) {
+/** A figure without the currency symbol, which the big number above already names. */
+function plain(minor: Minor, currency: string): string {
+  const { sign, number } = formatMinorParts(minor, currency);
+  return `${sign}${number}`;
+}
+
+/** An average is rough anyway: whole units only. */
+function wholeUnits(minor: Minor, currency: string): string {
+  return plain(minor, currency).replace(/\.\d+$/, '');
+}
+
+function Fact({ label, value, tone, testId }: { label: string; value: string; tone?: string; testId?: string }) {
   return (
-    <div>
+    <div className={tone} data-testid={testId}>
       <span className="entries-lab">{label}</span>
-      <span className={`entries-v num${tone ? ` ${tone}` : ''}`}>{value}</span>
+      <span className="entries-v num">{value}</span>
     </div>
   );
 }

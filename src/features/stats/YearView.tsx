@@ -1,6 +1,6 @@
-import { IonIcon } from '@ionic/react';
 import { pieChartOutline } from 'ionicons/icons';
 import type { ReactNode } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { formatMinor, formatMinorParts, type Minor } from '../../domain/money';
 import { entryTitle } from '../../domain/names';
 import { APP_TIME_ZONE, localDateKey, type DateKey, type MonthKey } from '../../domain/time';
@@ -10,7 +10,6 @@ import { EmptyState } from '../../shared/EmptyState';
 import { fitFigure } from '../../shared/fit';
 import { dateLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
-import { categoryIcon, categoryTone } from '../../shared/icons';
 import { useWide } from '../../shared/useWide';
 import { TrendBars } from './TrendBars';
 
@@ -87,8 +86,8 @@ export function YearView({ review, year, today, currency, categories, hasRecurri
                 const icon = category?.icon ?? 'other';
                 return (
                   <li key={row.categoryId} className="year-row" data-testid="year-rank-row">
-                    <span className={`year-ic tone-${categoryTone(icon)}`} aria-hidden="true">
-                      <IonIcon icon={categoryIcon(icon)} />
+                    <span className="year-ic" aria-hidden="true">
+                      <CategoryIcon icon={icon} />
                     </span>
                     <span className="year-line">
                       <b>{category?.name ?? '未分类'}</b>

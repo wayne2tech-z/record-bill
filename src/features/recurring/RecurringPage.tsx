@@ -1,6 +1,7 @@
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonToolbar } from '@ionic/react';
 import { add, repeatOutline } from 'ionicons/icons';
 import { useState } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import { useToday } from '../../app/today';
 import { formatMinor } from '../../domain/money';
@@ -11,7 +12,6 @@ import { useAccounts, useCategories, useRecurring } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
 
 import { t } from '../../shared/i18n';
-import { categoryIcon, categoryTone } from '../../shared/icons';
 import { useWide } from '../../shared/useWide';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { RecurringEditor } from './RecurringEditor';
@@ -157,8 +157,8 @@ function Row({
   const amount = formatMinor(recurring.type === 'expense' ? -recurring.amountMinor : recurring.amountMinor, currency, { sign: 'always' });
   return (
     <button type="button" className="recurring-item" data-testid="recurring-row" onClick={onEdit}>
-      <span className={`entry-ic tone-${categoryTone(category?.icon ?? 'other')}`} aria-hidden="true">
-        <IonIcon icon={categoryIcon(category?.icon ?? 'other')} />
+      <span className="entry-ic" aria-hidden="true">
+        <CategoryIcon icon={category?.icon ?? 'other'} />
       </span>
       <span className="recurring-main">
         <span className="recurring-name">{recurring.name || category?.name}</span>

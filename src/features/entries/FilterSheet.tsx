@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react';
 import { IonContent, IonIcon, IonModal } from '@ionic/react';
 import { useState } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import type { EntryFilter } from '../../domain/filter';
 import { MoneyError, parseDecimalToMinor, minorToDecimalString } from '../../domain/money';
 import type { Account, Category, UUID } from '../../domain/types';
 import { t } from '../../shared/i18n';
-import { accountIcon, categoryIcon } from '../../shared/icons';
+import { accountIcon } from '../../shared/icons';
 
 interface FilterSheetProps {
   isOpen: boolean;
@@ -67,9 +69,9 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
   const expense = categories.filter((c) => c.kind === 'expense');
   const income = categories.filter((c) => c.kind === 'income');
 
-  const chip = (selected: boolean, onClick: () => void, icon: string, label: string, key: string) => (
+  const chip = (selected: boolean, onClick: () => void, icon: ReactNode, label: string, key: string) => (
     <button key={key} type="button" className={`filter-chip${selected ? ' on' : ''}`} aria-pressed={selected} onClick={onClick}>
-      <IonIcon icon={icon} aria-hidden="true" />
+      {icon}
       <span>{label}</span>
     </button>
   );
@@ -104,7 +106,7 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
               () => {
                 setCategoryIds((ids) => toggle(ids, c.id));
               },
-              categoryIcon(c.icon),
+              <CategoryIcon icon={c.icon} />,
               c.kind === 'income' ? `${c.name}（收入）` : c.name,
               c.id,
             ),
@@ -121,7 +123,7 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
                   () => {
                     setAccountIds((ids) => toggle(ids, a.id));
                   },
-                  accountIcon(a.type),
+                  <IonIcon icon={accountIcon(a.type)} aria-hidden="true" />,
                   a.isArchived ? `${a.name}（${t.filter.archived}）` : a.name,
                   a.id,
                 ),

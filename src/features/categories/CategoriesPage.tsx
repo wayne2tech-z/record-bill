@@ -14,12 +14,12 @@ import {
 } from '@ionic/react';
 import { add } from 'ionicons/icons';
 import { useState } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import type { Category, CategoryKind } from '../../domain/types';
 import { reorderCategories } from '../../persistence/categoryRepository';
 import { useCategories } from '../../shared/data';
 import { t } from '../../shared/i18n';
-import { categoryIcon } from '../../shared/icons';
 import { CategoryEditor } from './CategoryEditor';
 import '../settings/settings.css';
 import './categories.css';
@@ -92,7 +92,7 @@ export function CategoriesPage() {
                 }}
               >
                 <div className={`settings-row${category.isHidden ? ' category-hidden' : ''}`}>
-                  <IonIcon icon={categoryIcon(category.icon)} className="settings-icon" aria-hidden="true" />
+                  <CategoryIcon icon={category.icon} className="settings-icon" />
                   <span className="settings-label">{category.name}</span>
                   {category.isHidden && <span className="category-tag">{c.hidden}</span>}
                 </div>

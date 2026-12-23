@@ -1,13 +1,12 @@
-import { IonIcon, IonModal } from '@ionic/react';
-import { walletOutline } from 'ionicons/icons';
+import { IonModal } from '@ionic/react';
 import { useState } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { applyKey, inputToMinor, minorToInput, type KeypadKey } from '../../domain/amountInput';
 import type { BudgetHints } from '../../domain/budgets';
 import { currencyDigits, formatMinor, formatMinorParts, type Minor } from '../../domain/money';
 import type { Category } from '../../domain/types';
 import { fitFigure } from '../../shared/fit';
 import { t } from '../../shared/i18n';
-import { categoryIcon, categoryTone } from '../../shared/icons';
 import { KeyboardHint, Keypad, useTypedKeys } from '../entries/Keypad';
 import './budgets.css';
 
@@ -110,8 +109,8 @@ function Body({ target, monthNo, currency, onSave, onClose }: { target: BudgetTa
       </div>
 
       <div className="budget-samount">
-        <span className={`budget-sic tone-${category ? categoryTone(category.icon) : 'orange'}`} aria-hidden="true">
-          <IonIcon icon={category ? categoryIcon(category.icon) : walletOutline} />
+        <span className="budget-sic" aria-hidden="true">
+          {category ? <CategoryIcon icon={category.icon} /> : <span className="emoji">👛</span>}
         </span>
         <div className="budget-sfig">
           <div className="composer-amount-label">{b.perMonth}</div>

@@ -229,8 +229,7 @@ button.budget-fact:active,
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--tone-bg);
-  color: var(--tone-fg);
+  background: var(--app-disc);
   font-size: 19px;
 }
 .budget-main {
@@ -330,8 +329,7 @@ button.budget-fact:active,
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--tone-bg);
-  color: var(--tone-fg);
+  background: var(--app-disc);
   font-size: 25px;
 }
 .budget-sfig {

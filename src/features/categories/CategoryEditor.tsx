@@ -2,6 +2,7 @@ import { IonAlert, IonContent, IonIcon, IonModal, IonToggle } from '@ionic/react
 import { useLiveQuery } from 'dexie-react-hooks';
 import { arrowDown, arrowUp } from 'ionicons/icons';
 import { useState } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import { moveBy } from '../../domain/order';
 import type { Category, CategoryKind } from '../../domain/types';
@@ -15,7 +16,7 @@ import {
   setCategoryIcon,
 } from '../../persistence/categoryRepository';
 import { t } from '../../shared/i18n';
-import { CATEGORY_ICON_KEYS, categoryIcon } from '../../shared/icons';
+import { CATEGORY_ICON_KEYS } from '../../shared/icons';
 
 interface CategoryEditorProps {
   isOpen: boolean;
@@ -107,7 +108,7 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
         <label className="category-editor-field">
           <span>{e.name}</span>
           <div className="category-editor-name">
-            <IonIcon icon={categoryIcon(icon)} aria-hidden="true" />
+            <CategoryIcon icon={icon} />
             <input
               value={name}
               placeholder={e.namePlaceholder}
@@ -137,7 +138,7 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
                   setIcon(key);
                 }}
               >
-                <IonIcon icon={categoryIcon(key)} aria-hidden="true" />
+                <CategoryIcon icon={key} />
               </button>
             ))}
           </div>

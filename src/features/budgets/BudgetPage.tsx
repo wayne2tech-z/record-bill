@@ -2,6 +2,7 @@ import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, Ion
 import { chevronForward, createOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import { useToday } from '../../app/today';
 import { budgetHints, budgetPace, budgetsForMonth, spentByCategory } from '../../domain/budgets';
@@ -14,7 +15,6 @@ import { useBudgets, useCategories, useLedgerEntriesSince } from '../../shared/d
 import { fitFigure } from '../../shared/fit';
 import { formatRoughly } from '../../shared/format';
 import { t } from '../../shared/i18n';
-import { categoryIcon, categoryTone } from '../../shared/icons';
 import { BudgetBar } from './BudgetBar';
 import { BudgetRing } from './BudgetRing';
 import { BudgetSheet, type BudgetTarget } from './BudgetSheet';
@@ -243,8 +243,8 @@ function Overview({
 
 function Disc({ category }: { category: Category }) {
   return (
-    <span className={`budget-ic tone-${categoryTone(category.icon)}`} aria-hidden="true">
-      <IonIcon icon={categoryIcon(category.icon)} />
+    <span className="budget-ic" aria-hidden="true">
+      <CategoryIcon icon={category.icon} />
     </span>
   );
 }

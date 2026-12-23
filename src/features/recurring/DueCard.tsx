@@ -1,5 +1,6 @@
 import { IonIcon } from '@ionic/react';
 import { repeatOutline } from 'ionicons/icons';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import { formatMinor } from '../../domain/money';
 import type { DateKey } from '../../domain/time';
@@ -7,7 +8,6 @@ import type { Category, UUID } from '../../domain/types';
 import { markHandled, recordDue } from '../../persistence/recurringRepository';
 import { dateLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
-import { categoryIcon, categoryTone } from '../../shared/icons';
 import type { DueRecurring } from './dueRecurring';
 import '../budgets/budgets.css';
 import './recurring.css';
@@ -52,8 +52,8 @@ export function DueCard({
         if (item.more > 0) sub.push(d.more(item.more));
         return (
           <div key={item.recurring.id} className="recurring-due-r" data-testid="due-row">
-            <span className={`budget-ic tone-${categoryTone(category?.icon ?? 'other')}`} aria-hidden="true">
-              <IonIcon icon={categoryIcon(category?.icon ?? 'other')} />
+            <span className="budget-ic" aria-hidden="true">
+              <CategoryIcon icon={category?.icon ?? 'other'} />
             </span>
             <span className="recurring-due-main">
               <span className="recurring-due-name">{item.recurring.name || category?.name}</span>

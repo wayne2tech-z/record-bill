@@ -1,6 +1,7 @@
-import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonToolbar } from '@ionic/react';
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonToolbar } from '@ionic/react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import { useToday } from '../../app/today';
 import { filterEntries } from '../../domain/filter';
@@ -12,7 +13,6 @@ import { useAccounts, useCategories, useLedgerEntries } from '../../shared/data'
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
-import { categoryIcon } from '../../shared/icons';
 import { EntryList } from '../entries/EntryList';
 import { useEntryActions } from '../entries/useEntryActions';
 import '../entries/entries.css';
@@ -49,7 +49,7 @@ export function CategoryDrilldownPage() {
       <IonContent className="list-page">
         <header className="drill-top">
           <div className="drill-kind">
-            <IonIcon icon={categoryIcon(category?.icon ?? 'other')} aria-hidden="true" />
+            <CategoryIcon icon={category?.icon ?? 'other'} />
             {`${String(monthNo)}月`}
           </div>
           <h1 className="sub-title drill-title">{category?.name ?? ''}</h1>

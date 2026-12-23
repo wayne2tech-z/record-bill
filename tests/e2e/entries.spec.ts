@@ -40,7 +40,7 @@ test('each row shows a round category icon, the time, category and account', asy
     ],
   });
   const grab = rows(page).filter({ hasText: 'Grab 上班' });
-  await expect(grab.locator('.entry-ic.tone-blue')).toHaveCount(1);
+  await expect(grab.locator('.entry-ic')).toHaveText('🚗');
   await expect(grab.locator('.entry-sub')).toHaveText(/^08:40 · 交通 · /);
   // Without a note the title is the category, so the line below does not repeat it.
   const plain = rows(page).filter({ hasText: '09:10' });
@@ -113,9 +113,7 @@ test('switches months, and cannot go past the current month', async ({ page }) =
   await expect(label).toHaveText(current);
 });
 
-test('without a budget: last month for reference, and the same daily average as the calendar', async ({ page }) => {
-  const under = page.locator('.entries-under');
-  await expect(under).toHaveText('上个月没有记录');
+test('without a budget: the summary shows the same daily average as the calendar', async ({ page }) => {
   const lastMonth15 = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 15)).toISOString().slice(0, 10);
   await seed(page, {
     entries: [
@@ -123,11 +121,11 @@ test('without a budget: last month for reference, and the same daily average as 
       { amountMinor: 9000, occurredAt: at(lastMonth15, '12:00'), note: '上个月' },
     ],
   });
-  await expect(under).toHaveText(/ 月全月 RM\u00a090\.00$/);
+  await expect(page.getByTestId('month-spent')).toContainText('3,100.00');
   const average = await page.locator('.entries-facts > div', { hasText: '平均每天' }).locator('.entries-v').innerText();
-  expect(average).toMatch(/^约 RM/);
+  expect(average).toMatch(/^[\d,]+$/);
   await page.getByRole('tab', { name: '日历' }).click();
-  await expect(page.getByTestId('calendar-facts')).toContainText(`平均每天${average}`);
+  await expect(page.getByTestId('calendar-facts')).toContainText(`平均每天约 RM\u00a0${average}`);
 });
 
 test('older months load on demand without flashing an empty month', async ({ page }) => {

@@ -1,5 +1,5 @@
-import { IonIcon, IonItem, IonItemOption, IonItemOptions, IonItemSliding } from '@ionic/react';
-import { swapHorizontalOutline } from 'ionicons/icons';
+import { IonItem, IonItemOption, IonItemOptions, IonItemSliding } from '@ionic/react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { formatMinor } from '../../domain/money';
 import { accountName, categoryName, entryTitle, toAccountName } from '../../domain/names';
 import type { DayGroup } from '../../domain/stats';
@@ -7,7 +7,7 @@ import { APP_TIME_ZONE, localTimeOfDay, type DateKey } from '../../domain/time';
 import type { Account, Category, Entry, UUID } from '../../domain/types';
 import { dateLabel, relativeDayLabel, weekdayLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
-import { categoryIcon, categoryTone } from '../../shared/icons';
+import { TRANSFER_EMOJI } from '../../shared/icons';
 import './entries.css';
 
 interface EntryListProps {
@@ -149,9 +149,6 @@ function Row({
     if (showAccount) sub.push(from);
   }
 
-  const icon = entry.type === 'transfer' ? swapHorizontalOutline : categoryIcon(category?.icon ?? 'other');
-  const tone = entry.type === 'transfer' ? 'slate' : categoryTone(category?.icon ?? 'other');
-
   return (
     <IonItemSliding className="entry-slide">
       <IonItem
@@ -165,8 +162,12 @@ function Row({
         }}
       >
         <div className="entry-row">
-          <span className={`entry-ic tone-${tone}${fresh ? ' fresh' : ''}`} aria-hidden="true">
-            <IonIcon icon={icon} />
+          <span className={`entry-ic${fresh ? ' fresh' : ''}`} aria-hidden="true">
+            {entry.type === 'transfer' ? (
+              <span className="emoji">{TRANSFER_EMOJI}</span>
+            ) : (
+              <CategoryIcon icon={category?.icon ?? 'other'} />
+            )}
           </span>
           <span className="entry-main">
             <span className="entry-name">

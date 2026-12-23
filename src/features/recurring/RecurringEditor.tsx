@@ -1,6 +1,7 @@
 import { IonActionSheet, IonAlert, IonContent, IonDatetime, IonIcon, IonModal, IonSegment, IonSegmentButton } from '@ionic/react';
 import { calendarOutline, chevronForward } from 'ionicons/icons';
 import { useState } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import { useToday } from '../../app/today';
 import { currencyDigits, minorToDecimalString, MoneyError, parseDecimalToMinor } from '../../domain/money';
@@ -12,7 +13,7 @@ import { addRecurring, deleteRecurring, updateRecurring } from '../../persistenc
 import { useAccounts, useCategories } from '../../shared/data';
 import { dateLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
-import { accountIcon, categoryIcon } from '../../shared/icons';
+import { accountIcon } from '../../shared/icons';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { scheduleLabel } from './schedule';
 import '../accounts/accounts.css';
@@ -201,7 +202,7 @@ function EditorBody({
                   setCategoryByType((prev) => ({ ...prev, [type]: c.id }));
                 }}
               >
-                <IonIcon icon={categoryIcon(c.icon)} aria-hidden="true" />
+                <CategoryIcon icon={c.icon} />
                 {c.name}
               </button>
             ))}

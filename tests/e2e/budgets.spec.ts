@@ -27,9 +27,8 @@ test('a total budget: set it, then the 账单 summary measures against it', asyn
   await expect(page.getByTestId('budget-total')).toContainText('12%');
 
   await page.getByRole('button', { name: '返回账单' }).click();
-  await expect(page.getByTestId('budget-line')).toHaveText('还能花 RM\u00a0880.00');
-  await expect(page.getByText('每天还能花')).toBeVisible();
-  // The ring opens the budget page again.
+  await expect(page.getByTestId('budget-line')).toHaveText('还能花880.00');
+  // The link on the card opens the budget page again.
   await page.getByRole('button', { name: '看预算，已用 12%' }).click();
   await expect(page.getByTestId('budget-total')).toBeVisible();
 });
@@ -40,7 +39,7 @@ test('账单 says so in red when the month went over its budget', async ({ page 
   await page.getByRole('button', { name: '设总预算' }).click();
   await typeBudget(page, '100');
   await page.getByRole('button', { name: '返回账单' }).click();
-  await expect(page.getByTestId('budget-line')).toHaveText('超出 RM\u00a020.00');
+  await expect(page.getByTestId('budget-line')).toHaveText('超出20.00');
   await expect(page.getByTestId('budget-line')).toHaveClass(/budget-over/);
 });
 

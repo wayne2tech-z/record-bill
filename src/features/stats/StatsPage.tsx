@@ -1,6 +1,7 @@
 import { IonContent, IonIcon, IonItem, IonPage } from '@ionic/react';
 import { chevronBack, chevronForward, pieChartOutline } from 'ionicons/icons';
 import { useState } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import { useShownMonth, useToday } from '../../app/today';
 import { formatMinor } from '../../domain/money';
@@ -12,7 +13,6 @@ import { useCategories, useLedgerEntries, useRecurring } from '../../shared/data
 import { EmptyState } from '../../shared/EmptyState';
 import { monthLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
-import { categoryIcon } from '../../shared/icons';
 import { ringSlices } from './chartMath';
 import { Ring, sliceColor } from './Ring';
 import { useWide } from '../../shared/useWide';
@@ -231,7 +231,7 @@ export function StatsPage() {
                     data-testid="ranking-row"
                   >
                     <div className="stats-rank-row">
-                      <IonIcon icon={categoryIcon(category?.icon ?? 'other')} className="stats-rank-icon" aria-hidden="true" />
+                      <CategoryIcon icon={category?.icon ?? 'other'} className="stats-rank-icon" />
                       <span className="stats-rank-name">{category?.name ?? '未分类'}</span>
                       <span className="stats-rank-count">
                         {t.stats.count(row.count)}

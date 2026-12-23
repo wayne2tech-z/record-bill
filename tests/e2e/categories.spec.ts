@@ -11,6 +11,11 @@ function catRows(page: Page) {
   return page.getByTestId('category-row');
 }
 
+/** The names alone: each row also carries an emoji. */
+function catNames(page: Page) {
+  return catRows(page).locator('.settings-label');
+}
+
 function editor(page: Page) {
   return page.locator('ion-modal.category-editor-modal').filter({ visible: true });
 }
@@ -21,7 +26,7 @@ async function composerCategories(page: Page): Promise<string[]> {
   // The sheet renders its categories once the accounts have loaded; read only after that,
   // otherwise allInnerTexts() returns [] and "not.toContain" checks pass vacuously.
   await expect(composer(page).getByRole('radio').first()).toBeVisible();
-  const names = await composer(page).getByRole('radio').allInnerTexts();
+  const names = await composer(page).getByRole('radio').locator('span:not(.emoji)').allInnerTexts();
   expect(names.length).toBeGreaterThan(5);
   await composer(page).getByRole('button', { name: '取消' }).click();
   await expect(composer(page)).toHaveCount(0);
@@ -34,9 +39,9 @@ test.beforeEach(async ({ page }) => {
 
 test('lists the preset expense and income categories in order', async ({ page }) => {
   await gotoCategories(page);
-  await expect(catRows(page)).toHaveText(['餐饮', '买菜', '交通', '购物', '住房', '水电燃气', '娱乐', '医疗', '教育', '通讯', '其他']);
+  await expect(catNames(page)).toHaveText(['餐饮', '买菜', '交通', '购物', '住房', '水电燃气', '娱乐', '医疗', '教育', '通讯', '其他']);
   await page.locator('ion-segment-button', { hasText: '收入' }).click();
-  await expect(catRows(page)).toHaveText(['工资', '奖金', '理财', '其他']);
+  await expect(catNames(page)).toHaveText(['工资', '奖金', '理财', '其他']);
 });
 
 test('adds a category with an icon, and it can be used to record', async ({ page }) => {
@@ -46,7 +51,7 @@ test('adds a category with an icon, and it can be used to record', async ({ page
   await editor(page).getByRole('radio', { name: '爪印' }).click();
   await editor(page).getByRole('button', { name: '保存' }).click();
   await expect(editor(page)).toHaveCount(0);
-  await expect(catRows(page).last()).toHaveText('宠物');
+  await expect(catNames(page).last()).toHaveText('宠物');
 
   expect(await composerCategories(page)).toContain('宠物');
 });
@@ -67,7 +72,7 @@ test('renaming shows the new name everywhere, including old entries', async ({ p
   await catRows(page).filter({ hasText: '买菜' }).click();
   await editor(page).getByPlaceholder('比如：宠物').fill('菜市场');
   await editor(page).getByRole('button', { name: '保存' }).click();
-  await expect(catRows(page).nth(1)).toHaveText('菜市场');
+  await expect(catNames(page).nth(1)).toHaveText('菜市场');
 
   await page.getByRole('tab', { name: '账单' }).click();
   await expect(rows(page).first()).toContainText('菜市场');
@@ -121,13 +126,13 @@ test('dragging a row reorders categories and the order sticks', async ({ page })
     }
     await page.waitForTimeout(150);
     await page.mouse.up();
-    await expect(catRows(page).first()).toHaveText('购物', { timeout: 2000 });
+    await expect(catNames(page).first()).toHaveText('购物', { timeout: 2000 });
   }).toPass({ timeout: 30_000 });
-  await expect(catRows(page).nth(1)).toHaveText('餐饮');
+  await expect(catNames(page).nth(1)).toHaveText('餐饮');
   await page.reload();
   // On an iPhone a reload opens 账单 again (App.tsx, Router).
   await gotoCategories(page);
-  await expect(catRows(page).first()).toHaveText('购物');
+  await expect(catNames(page).first()).toHaveText('购物');
 });
 
 test('上移 / 下移 in the editor reorder without dragging (VoiceOver path)', async ({ page }) => {
@@ -139,13 +144,13 @@ test('上移 / 下移 in the editor reorder without dragging (VoiceOver path)', 
   // First place: 上移 is off, 下移 still works.
   await expect(editor(page).getByRole('button', { name: '上移' })).toBeDisabled();
   await editor(page).getByRole('button', { name: '取消' }).click();
-  await expect(catRows(page).first()).toHaveText('买菜');
-  await expect(catRows(page).nth(1)).toHaveText('餐饮');
+  await expect(catNames(page).first()).toHaveText('买菜');
+  await expect(catNames(page).nth(1)).toHaveText('餐饮');
 
   await catRows(page).filter({ hasText: '其他' }).click();
   await expect(editor(page).getByRole('button', { name: '下移' })).toBeDisabled();
   await editor(page).getByRole('button', { name: '上移' }).click();
   await editor(page).getByRole('button', { name: '取消' }).click();
-  await expect(catRows(page).nth(9)).toHaveText('其他');
-  await expect(catRows(page).last()).toHaveText('通讯');
+  await expect(catNames(page).nth(9)).toHaveText('其他');
+  await expect(catNames(page).last()).toHaveText('通讯');
 });

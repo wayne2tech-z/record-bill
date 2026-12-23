@@ -469,8 +469,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--tone-bg);
-  color: var(--tone-fg);
+  background: var(--app-disc);
   font-size: 16px;
 }
 .year-line {

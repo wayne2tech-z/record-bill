@@ -13,7 +13,7 @@ export function EntriesPage() {
   const { wide, setPage, currency, actions, filterOpen, setFilterOpen, filter, setFilter, categories, accounts, accountsOn } = view;
   return (
     <IonPage ref={setPage}>
-      <IonContent fullscreen className={wide ? 'desk-content' : 'list-page'}>
+      <IonContent fullscreen className={wide ? 'desk-content' : 'list-page entries-content'}>
         {wide ? <EntriesDesktop view={view} /> : <EntriesPhone view={view} />}
       </IonContent>
 

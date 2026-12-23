@@ -1,6 +1,7 @@
 import { IonActionSheet, IonContent, IonDatetime, IonIcon, IonModal, IonSegment, IonSegmentButton, IonToast } from '@ionic/react';
 import { chevronDown, chevronForward, timeOutline } from 'ionicons/icons';
 import { useMemo, useReducer, useRef, useState } from 'react';
+import { CategoryIcon } from '../../shared/CategoryIcon';
 import { useServices } from '../../app/services';
 import { useToday } from '../../app/today';
 import type { KeypadKey } from '../../domain/amountInput';
@@ -17,7 +18,7 @@ import { useAccounts, useLedgerEntries, useCategories } from '../../shared/data'
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { whenLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
-import { accountIcon, categoryIcon } from '../../shared/icons';
+import { accountIcon } from '../../shared/icons';
 import {
   applyPreset,
   composerReducer,
@@ -235,7 +236,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
                       dispatch({ kind: 'category', id: category.id });
                     }}
                   >
-                    <IonIcon icon={categoryIcon(category.icon)} aria-hidden="true" />
+                    <CategoryIcon icon={category.icon} />
                     <span>{category.name}</span>
                   </button>
                 );
