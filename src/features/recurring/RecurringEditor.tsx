@@ -2,9 +2,10 @@ import { IonActionSheet, IonAlert, IonContent, IonDatetime, IonIcon, IonModal, I
 import { calendarOutline, chevronForward } from 'ionicons/icons';
 import { useState } from 'react';
 import { useServices } from '../../app/services';
+import { useToday } from '../../app/today';
 import { currencyDigits, minorToDecimalString, MoneyError, parseDecimalToMinor } from '../../domain/money';
 import { nextOccurrence } from '../../domain/recurring';
-import { APP_TIME_ZONE, localDateKey, type DateKey } from '../../domain/time';
+import type { DateKey } from '../../domain/time';
 import type { Account, Category, Recurring, RecurringFrequency, RecurringMode } from '../../domain/types';
 import { RepoError } from '../../persistence/context';
 import { addRecurring, deleteRecurring, updateRecurring } from '../../persistence/recurringRepository';
@@ -50,7 +51,7 @@ function EditorBody({ rule, categories, accounts, onClose }: { rule?: Recurring;
   const { ctx, personalLedger: ledger } = useServices();
   const accountsOn = useAccountsEnabled();
   const digits = currencyDigits(ledger.baseCurrency);
-  const today = localDateKey(ctx.now(), APP_TIME_ZONE);
+  const today = useToday();
   const active = accounts.filter((a) => !a.isArchived || a.id === rule?.accountId);
   const e = t.recurring.editor;
 

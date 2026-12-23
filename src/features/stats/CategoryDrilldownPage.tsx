@@ -2,11 +2,12 @@ import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, Ion
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useServices } from '../../app/services';
+import { useToday } from '../../app/today';
 import { filterEntries } from '../../domain/filter';
 import { formatMinorParts, sumMinor } from '../../domain/money';
 import { indexById } from '../../domain/names';
 import { entriesInMonth, groupByDay } from '../../domain/stats';
-import { APP_TIME_ZONE, localDateKey } from '../../domain/time';
+import { APP_TIME_ZONE } from '../../domain/time';
 import { useAccounts, useCategories, useLedgerEntries } from '../../shared/data';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { t } from '../../shared/i18n';
@@ -28,6 +29,7 @@ export function CategoryDrilldownPage() {
   const accountsOn = useAccountsEnabled();
   const [page, setPage] = useState<HTMLElement | null>(null);
   const actions = useEntryActions({ page });
+  const today = useToday();
 
   const category = (categories ?? []).find((c) => c.id === categoryId);
   const shown = filterEntries(entriesInMonth(entries ?? [], month, APP_TIME_ZONE), { categoryIds: [categoryId] });
@@ -61,7 +63,7 @@ export function CategoryDrilldownPage() {
         </header>
         <EntryList
           days={groupByDay(shown, APP_TIME_ZONE)}
-          today={localDateKey(ctx.now(), APP_TIME_ZONE)}
+          today={today}
           currency={ledger.baseCurrency}
           accounts={indexById(accounts ?? [])}
           categories={indexById(categories ?? [])}

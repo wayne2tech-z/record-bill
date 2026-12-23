@@ -12,12 +12,13 @@ import { archiveOutline, createOutline, receiptOutline, swapHorizontal } from 'i
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useServices } from '../../app/services';
+import { useToday } from '../../app/today';
 import { accountBalance } from '../../domain/balances';
 import { filterEntries } from '../../domain/filter';
 import { formatMinor, formatMinorParts } from '../../domain/money';
 import { indexById } from '../../domain/names';
 import { groupByDay } from '../../domain/stats';
-import { APP_TIME_ZONE, localDateKey } from '../../domain/time';
+import { APP_TIME_ZONE } from '../../domain/time';
 import { setAccountArchived } from '../../persistence/accountRepository';
 import { useAccounts, useAllEntries, useCategories } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
@@ -44,7 +45,7 @@ export function AccountDetailPage() {
 
   const account = accounts?.find((a) => a.id === accountId);
   const currency = ledger.baseCurrency;
-  const today = localDateKey(ctx.now(), APP_TIME_ZONE);
+  const today = useToday();
 
   if (accounts && !account) {
     return (

@@ -2,6 +2,7 @@ import { IonContent, IonIcon, IonPage, IonSearchbar, useIonRouter } from '@ionic
 import { add, chevronBack, chevronForward, closeOutline, funnelOutline, receiptOutline, searchOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useServices } from '../../app/services';
+import { useShownMonth, useToday } from '../../app/today';
 import { budgetPace, budgetsForMonth } from '../../domain/budgets';
 import { calendarFacts } from '../../domain/calendar';
 import { filterEntries, isFilterEmpty, type EntryFilter } from '../../domain/filter';
@@ -20,7 +21,8 @@ import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { BudgetBar } from '../budgets/BudgetBar';
 import { BudgetRing } from '../budgets/BudgetRing';
 import '../budgets/budgets.css';
-import { DueCard, presetFor, useDueBills } from '../recurring/DueCard';
+import { DueCard } from '../recurring/DueCard';
+import { presetFor, useDueBills } from '../recurring/dueBills';
 import { BackupReminder, BrowserBanner } from './Banners';
 import { FilterSheet } from './FilterSheet';
 import { EntryList } from './EntryList';
@@ -49,9 +51,9 @@ export function EntriesPage() {
   // State, not a ref: the card modal needs the page element as a render-time prop.
   const [page, setPage] = useState<HTMLElement | null>(null);
 
-  const today = localDateKey(ctx.now(), APP_TIME_ZONE);
+  const today = useToday();
   const currentMonth = today.slice(0, 7);
-  const [month, setMonth] = useState<MonthKey>(currentMonth);
+  const [month, setMonth] = useShownMonth(today);
   const [searchOpen, setSearchOpen] = useState(false);
   const [filter, setFilter] = useState<EntryFilter>({});
   const [filterOpen, setFilterOpen] = useState(false);
@@ -88,7 +90,7 @@ export function EntriesPage() {
   const filterCount = activeFilterCount(filter);
   const monthNo = Number(shownMonth.slice(5, 7));
   const budget = budgetsForMonth(budgets ?? [], ledger.id, shownMonth).total;
-  const dueBills = useDueBills(today);
+  const dueBills = useDueBills();
   const openBudget = () => {
     router.push(`/entries/budget/${shownMonth}`);
   };

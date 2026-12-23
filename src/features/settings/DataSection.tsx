@@ -3,9 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { cloudDownloadOutline, cloudUploadOutline, documentTextOutline } from 'ionicons/icons';
 import { useRef, useState } from 'react';
 import { useServices } from '../../app/services';
+import { useToday } from '../../app/today';
 import { BackupError, buildBackup, entriesToCsv, parseBackup, serializeBackup, type BackupData } from '../../domain/backup';
 import { indexById } from '../../domain/names';
-import { APP_TIME_ZONE, addDays, localDateKey, localTimeOfDay } from '../../domain/time';
+import { APP_TIME_ZONE, addDays, localDateKey, localTimeOfDay, type DateKey } from '../../domain/time';
 import { exportAll, restoreBackup } from '../../persistence/backupRepository';
 import { t } from '../../shared/i18n';
 import { saveFile } from './saveFile';
@@ -16,9 +17,8 @@ function stamp(iso: string): string {
 }
 
 /** "今天 16:40" / "昨天 09:12" / "3 天前" / "还没备份过". */
-function backupAgo(lastIso: string | null, nowIso: string): string {
+function backupAgo(lastIso: string | null, today: DateKey): string {
   if (!lastIso) return t.settings.neverBackedUp;
-  const today = localDateKey(nowIso, APP_TIME_ZONE);
   const day = localDateKey(lastIso, APP_TIME_ZONE);
   const time = localTimeOfDay(lastIso, APP_TIME_ZONE);
   if (day === today) return `${t.entries.today} ${time}`;
@@ -33,6 +33,7 @@ function whenLabel(iso: string): string {
 
 export function DataSection() {
   const { ctx, prefs } = useServices();
+  const today = useToday();
   const s = t.settings;
   // Kept ready in memory: the share sheet has to open within the tap, with no await first.
   const snapshot = useLiveQuery(() => exportAll(ctx), [ctx]);
@@ -139,7 +140,7 @@ export function DataSection() {
         />
       </div>
       <p className="set-foot" data-testid="last-backup">
-        {s.lastBackup(backupAgo(lastBackupAt, ctx.now()))}
+        {s.lastBackup(backupAgo(lastBackupAt, today))}
         <br />
         {s.dataFoot}
       </p>

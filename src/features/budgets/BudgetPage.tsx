@@ -3,10 +3,11 @@ import { chevronForward, createOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useServices } from '../../app/services';
+import { useToday } from '../../app/today';
 import { budgetHints, budgetPace, budgetsForMonth, spentByCategory } from '../../domain/budgets';
 import { formatMinor, formatMinorParts, sumMinor, type Minor } from '../../domain/money';
 import { entriesInMonth, monthTotals } from '../../domain/stats';
-import { APP_TIME_ZONE, daysInMonth, localDateKey, monthStartIso, shiftMonth } from '../../domain/time';
+import { APP_TIME_ZONE, daysInMonth, monthStartIso, shiftMonth } from '../../domain/time';
 import type { Category } from '../../domain/types';
 import { setBudget } from '../../persistence/budgetRepository';
 import { useBudgets, useCategories, useLedgerEntriesSince } from '../../shared/data';
@@ -32,7 +33,7 @@ export function BudgetPage() {
   const [target, setTarget] = useState<BudgetTarget | null>(null);
   const [open, setOpen] = useState(false);
 
-  const today = localDateKey(ctx.now(), APP_TIME_ZONE);
+  const today = useToday();
   const monthNo = Number(month.slice(5, 7));
   const tick = today.startsWith(month) ? Number(today.slice(8, 10)) / daysInMonth(month) : null;
   const all = loaded?.entries ?? [];

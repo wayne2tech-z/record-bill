@@ -2,10 +2,11 @@ import { IonContent, IonIcon, IonPage } from '@ionic/react';
 import { add, chevronBack, chevronForward } from 'ionicons/icons';
 import { useState } from 'react';
 import { useServices } from '../../app/services';
+import { useShownMonth, useToday } from '../../app/today';
 import { calendarFacts, monthCells, spendLevels } from '../../domain/calendar';
 import { indexById } from '../../domain/names';
 import { entriesInMonth, groupByDay } from '../../domain/stats';
-import { APP_TIME_ZONE, localDateKey, monthOfDate, shiftMonth, type DateKey, type MonthKey } from '../../domain/time';
+import { APP_TIME_ZONE, localDateKey, monthOfDate, shiftMonth, type DateKey } from '../../domain/time';
 import type { Entry } from '../../domain/types';
 import { useAccounts, useCategories, useLedgerEntries } from '../../shared/data';
 import { dateLabel, formatRoughly, monthLabel, weekdayLabel } from '../../shared/format';
@@ -31,17 +32,21 @@ export function CalendarPage() {
   const accountsOn = useAccountsEnabled();
   const [page, setPage] = useState<HTMLElement | null>(null);
 
-  const today = localDateKey(ctx.now(), APP_TIME_ZONE);
+  const today = useToday();
   const currentMonth = monthOfDate(today);
-  const [month, setMonth] = useState<MonthKey>(currentMonth);
+  const [month, setMonth] = useShownMonth(today);
+  // Null while on today, so the calendar moves on with the day.
   const [picked, setPicked] = useState<DateKey | null>(null);
+  const pick = (date: DateKey) => {
+    setPicked(date === today ? null : date);
+  };
   const [freshId, setFreshId] = useState<string | null>(null);
 
   const showSaved = (saved: Entry, isNew: boolean) => {
     const date = localDateKey(saved.occurredAt, APP_TIME_ZONE);
     if (isNew) setFreshId(saved.id);
     setMonth(monthOfDate(date));
-    setPicked(date);
+    pick(date);
   };
   const actions = useEntryActions({ page, onSaved: showSaved });
   // Added with the plus while looking at the calendar: go to its day. From another tab, stay put.
@@ -133,7 +138,7 @@ export function CalendarPage() {
                         aria-label={dayCellLabel(date, today, group, currency)}
                         data-testid="calendar-day"
                         onClick={() => {
-                          setPicked(date);
+                          pick(date);
                         }}
                       >
                         <span className="cday-n">{date === today ? t.entries.today : dayNo}</span>

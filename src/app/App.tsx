@@ -15,6 +15,7 @@ import { AccountDetailPage } from '../features/accounts/AccountDetailPage';
 import { AccountsPage } from '../features/accounts/AccountsPage';
 import { CalendarPage } from '../features/calendar/CalendarPage';
 import { CategoriesPage } from '../features/categories/CategoriesPage';
+import { DueBillsProvider } from '../features/recurring/dueBills';
 import { RecurringPage } from '../features/recurring/RecurringPage';
 import { BudgetPage } from '../features/budgets/BudgetPage';
 import { EntriesPage } from '../features/entries/EntriesPage';
@@ -58,7 +59,9 @@ export function App() {
   return (
     <IonApp>
       <ServicesProvider fallback={(state) => <StartupScreen state={state} />}>
-        <AppRoutes />
+        <DueBillsProvider>
+          <AppRoutes />
+        </DueBillsProvider>
         <FirstLaunch />
       </ServicesProvider>
     </IonApp>

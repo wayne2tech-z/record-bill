@@ -122,7 +122,7 @@ test('without a budget: last month for reference, and the same daily average as 
   const average = await page.locator('.bill-facts > div', { hasText: '平均每天' }).locator('.bill-v').innerText();
   expect(average).toMatch(/^约 RM/);
   await page.getByRole('tab', { name: '日历' }).click();
-  await expect(page.getByText(`平均每天${average}`)).toBeVisible();
+  await expect(page.getByTestId('calendar-facts')).toContainText(`平均每天${average}`);
 });
 
 test('older months load on demand without flashing an empty month', async ({ page }) => {

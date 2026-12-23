@@ -11,11 +11,11 @@ import {
 import { chevronDown, chevronForward, timeOutline } from 'ionicons/icons';
 import { useMemo, useReducer, useRef, useState } from 'react';
 import { useServices } from '../../app/services';
+import { useToday } from '../../app/today';
 import type { KeypadKey } from '../../domain/amountInput';
 import { currencyDigits, formatMinor } from '../../domain/money';
 import { suggestNotes } from '../../domain/notes';
 import { categoriesByRecentUse } from '../../domain/stats';
-import { APP_TIME_ZONE, localDateKey } from '../../domain/time';
 import type { Account, Entry, EntryType } from '../../domain/types';
 import { RepoError } from '../../persistence/context';
 import { addEntry, updateEntry } from '../../persistence/entryRepository';
@@ -134,7 +134,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
 
   const amount = draftAmount(effective, digits);
   const blocker = saveBlocker(effective, digits);
-  const today = localDateKey(ctx.now(), APP_TIME_ZONE);
+  const today = useToday();
 
   const press = (key: KeypadKey) => {
     dispatch({ kind: 'key', key });

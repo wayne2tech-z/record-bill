@@ -2,10 +2,10 @@ import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, Ion
 import { add, repeatOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useServices } from '../../app/services';
+import { useToday } from '../../app/today';
 import { formatMinor } from '../../domain/money';
 import { indexById } from '../../domain/names';
 import { dueOccurrences, monthlyCost, nextOccurrence } from '../../domain/recurring';
-import { APP_TIME_ZONE, localDateKey } from '../../domain/time';
 import type { Account, Category, Recurring, UUID } from '../../domain/types';
 import { useAccounts, useCategories, useRecurring } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
@@ -30,7 +30,7 @@ export function RecurringPage() {
   const accountsOn = useAccountsEnabled();
   const wide = useWide();
   const [editing, setEditing] = useState<{ rule?: Recurring } | null>(null);
-  const today = localDateKey(ctx.now(), APP_TIME_ZONE);
+  const today = useToday();
   const currency = ledger.baseCurrency;
 
   const expenses = (rules ?? []).filter((r) => r.type === 'expense');
