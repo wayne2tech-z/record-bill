@@ -10,7 +10,6 @@ import '@ionic/react/css/structure.css';
 import '@ionic/react/css/typography.css';
 import '@ionic/react/css/padding.css';
 import '@ionic/react/css/display.css';
-import '@ionic/react/css/palettes/dark.system.css';
 import './shared/theme.css';
 
 // Always use the iOS look, even when developing in a desktop browser.

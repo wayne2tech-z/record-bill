@@ -6,13 +6,6 @@
   padding: calc(env(safe-area-inset-top) + 6px) 14px 24px;
   color: var(--app-text);
 }
-@media (prefers-color-scheme: dark) {
-  .calendar {
-    --cday-1: #46372c;
-    --cday-2: #6e4527;
-    --cday-3: #9a5719;
-  }
-}
 .calendar-nav {
   margin-left: -6px;
 }

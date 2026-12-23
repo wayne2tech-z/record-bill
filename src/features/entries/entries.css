@@ -884,22 +884,6 @@ button.monthcal-d:hover {
 .monthcal-d.sel .monthcal-bar {
   background: #ffb066;
 }
-@media (prefers-color-scheme: dark) {
-  /* The tile would vanish into the dark page. */
-  .desk-mark {
-    background: #22324c;
-  }
-  /* Selected day is light in dark mode: the money colours of the light theme read on it. */
-  .monthcal-d.sel .monthcal-out {
-    color: #b0510a;
-  }
-  .monthcal-d.sel .monthcal-in {
-    color: #0c7a52;
-  }
-  .monthcal-d.sel .monthcal-bar {
-    background: #e0640a;
-  }
-}
 .monthcal-legend {
   display: flex;
   justify-content: space-between;

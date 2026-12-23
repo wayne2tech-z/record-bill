@@ -17,6 +17,8 @@
 }
 
 :root {
+  /* Light only: the app does not follow the phone's dark mode. */
+  color-scheme: light;
   /* 1 design pixel at the default iOS body size (17px). Sizes in `calc(N * var(--u))`
      follow Dynamic Type through Ionic's -apple-system-body root font. */
   --u: calc(1rem / 17);
@@ -50,32 +52,6 @@
   --app-font: 'Archivo', -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --app-bg: #0e1626;
-    --app-surface: #172236;
-    --app-surface2: #213049;
-    --app-seg-on: #34476b;
-    --app-rail: #2e3e5a;
-    --app-hair: rgba(255, 255, 255, 0.08);
-    --app-text: #eceff5;
-    --app-muted: #9aa6bb;
-    --app-orange: #ff9f45;
-    --app-orange-text: #ffb066;
-    --app-mint: #5ed6a6;
-    --app-mint-text: #6fe0b2;
-    --app-red: #ff8a80;
-    --app-track: #22314a;
-    --app-key: #22324c;
-    --app-inv-bg: #eceff5;
-    --app-inv-text: #0e1626;
-    --app-scrim: rgba(0, 0, 0, 0.55);
-    --app-band: #121c2e;
-    --app-disc: #213049;
-    --app-hero: linear-gradient(150deg, #155e58, #23507f);
-  }
-}
-
 /* Map the tokens onto Ionic. `:root.ios` matches the specificity Ionic's own palettes use. */
 :root.ios,
 :root.md {
@@ -102,22 +78,6 @@
   --ion-color-primary-tint: #273141;
   --ion-color-medium: #566377;
   --ion-color-medium-rgb: 86, 99, 119;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root.ios,
-  :root.md {
-    --ion-background-color-rgb: 14, 22, 38;
-    --ion-text-color-rgb: 236, 239, 245;
-    --ion-color-primary: #eceff5;
-    --ion-color-primary-rgb: 236, 239, 245;
-    --ion-color-primary-contrast: #0e1626;
-    --ion-color-primary-contrast-rgb: 14, 22, 38;
-    --ion-color-primary-shade: #d0d2d8;
-    --ion-color-primary-tint: #eef1f6;
-    --ion-color-medium: #9aa6bb;
-    --ion-color-medium-rgb: 154, 166, 187;
-  }
 }
 
 body {

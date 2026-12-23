@@ -9,7 +9,6 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const preview = process.argv.includes('--preview');
 
 const INK = '#0F1A2C'; // inverse block in light mode; the icon's ground
-const DARK_BG = '#0E1626';
 const LIGHT_BG = '#F2F4F7';
 
 /** The mark on a 1024 grid, centred on x=512. `scale` shrinks it about the centre (maskable / splash). */
@@ -46,16 +45,12 @@ const SCREENS = [
   [375, 667, 2], // 8, SE (2nd / 3rd gen)
 ];
 
-function splashSvg(w, h, scheme) {
-  const dark = scheme === 'dark';
-  const bg = dark ? DARK_BG : LIGHT_BG;
-  const m = dark
-    ? { rail: '#2E3E5A', node: '#9AA6BB', orange: '#FF9F45', mint: '#5ED6A6' }
-    : { rail: '#C3CCD9', node: '#566377', orange: '#E0640A', mint: '#2FB487' };
+function splashSvg(w, h) {
+  const m = { rail: '#C3CCD9', node: '#566377', orange: '#E0640A', mint: '#2FB487' };
   // The mark sits at the centre at about a quarter of the short side, like a system launch screen.
   const size = Math.round(Math.min(w, h) * 0.28);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-    <rect width="${w}" height="${h}" fill="${bg}"/>
+    <rect width="${w}" height="${h}" fill="${LIGHT_BG}"/>
     <svg x="${(w - size) / 2}" y="${(h - size) / 2}" width="${size}" height="${size}" viewBox="0 0 1024 1024">${mark({ ...m, bleed: false })}</svg></svg>`;
 }
 
@@ -84,13 +79,11 @@ const links = [];
 for (const [cw, ch, r] of SCREENS) {
   const w = cw * r;
   const h = ch * r;
-  for (const scheme of ['light', 'dark']) {
-    const file = `splash/${w}x${h}-${scheme}.png`;
-    await render(splashSvg(w, h, scheme), w, h, `public/${file}`);
-    links.push(
-      `<link rel="apple-touch-startup-image" media="(device-width: ${cw}px) and (device-height: ${ch}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait) and (prefers-color-scheme: ${scheme})" href="${file}" />`,
-    );
-  }
+  const file = `splash/${w}x${h}-light.png`;
+  await render(splashSvg(w, h), w, h, `public/${file}`);
+  links.push(
+    `<link rel="apple-touch-startup-image" media="(device-width: ${cw}px) and (device-height: ${ch}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)" href="${file}" />`,
+  );
 }
 writeFileSync('design/tools/splash-links.html', links.join('\n') + '\n');
 
