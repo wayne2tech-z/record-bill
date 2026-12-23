@@ -167,34 +167,6 @@
   color: var(--app-mint-text);
 }
 
-/* Floating 记一笔 pill, centred above the tab bar. */
-.bill-add {
-  position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  min-height: 54px;
-  padding: 0 26px 0 20px;
-  border-radius: 27px;
-  background: var(--app-inv-bg);
-  color: var(--app-inv-text);
-  font-family: inherit;
-  font-size: calc(17 * var(--u));
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  box-shadow: 0 10px 28px rgba(5, 10, 20, 0.28);
-  z-index: 5;
-}
-.bill-add ion-icon {
-  font-size: 22px;
-}
-.bill-add:active {
-  transform: translateX(-50%) scale(0.97);
-}
-
 /* ---- top bar: month switcher, search, filter ---- */
 .bill-month-all {
   padding-left: 10px;
@@ -295,8 +267,7 @@ ion-content.list-page > .el {
 
 .el {
   margin-top: 12px;
-  /* The floating 记一笔 pill must not cover the last row. */
-  padding-bottom: 110px;
+  padding-bottom: 32px;
   border-radius: 16px 16px 0 0;
   background: var(--app-surface);
 }

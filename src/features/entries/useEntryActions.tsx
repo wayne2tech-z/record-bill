@@ -10,13 +10,11 @@ import { EntryComposer } from './EntryComposer';
 interface Options {
   /** The page element, so the composer opens as an iOS card over it. */
   page: HTMLElement | null;
-  /** Element id the undo toast should sit above (e.g. the floating 记一笔 button). */
-  toastAnchor?: string;
   onSaved?: (entry: Entry, isNew: boolean) => void;
 }
 
 /** Add / edit / delete-with-undo for any screen that lists entries. */
-export function useEntryActions({ page, toastAnchor, onSaved }: Options): {
+export function useEntryActions({ page, onSaved }: Options): {
   openNew: (preset?: ComposerPreset) => void;
   openEdit: (entry: Entry) => void;
   remove: (entry: Entry) => void;
@@ -43,7 +41,7 @@ export function useEntryActions({ page, toastAnchor, onSaved }: Options): {
         message={t.entries.deleted}
         duration={5000}
         position="bottom"
-        positionAnchor={toastAnchor ?? 'app-tab-bar'}
+        positionAnchor="app-tab-bar"
         buttons={[
           {
             text: t.entries.undo,

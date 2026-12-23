@@ -23,6 +23,7 @@ import { BackupReminder, BrowserBanner } from './Banners';
 import { FilterSheet } from './FilterSheet';
 import { EntryList } from './EntryList';
 import { MonthCalendar } from './MonthCalendar';
+import { useNewEntry } from './NewEntry';
 import { useEntryActions } from './useEntryActions';
 import './entries.css';
 
@@ -94,17 +95,23 @@ export function EntriesPage() {
     setPickedDay(null);
   };
 
+  const showSaved = (saved: Entry, isNew: boolean) => {
+    // 「刚记下」 marks new entries only; an edit is not a new record.
+    if (isNew) setFreshId(saved.id);
+    // Show the month the entry landed in, e.g. after back-dating to last month.
+    if (!searching) setMonth(localMonthKey(saved.occurredAt, APP_TIME_ZONE));
+  };
   const actions = useEntryActions({
     page,
-    // Wide screens have no floating pill; the toast sits above the tab bar.
-    toastAnchor: wide ? undefined : 'bill-add',
-    onSaved: (saved, isNew) => {
-      // 「刚记下」 marks new entries only; an edit is not a new record.
-      if (isNew) setFreshId(saved.id);
-      // Show the month the entry landed in, e.g. after back-dating to last month.
-      if (!searching) setMonth(localMonthKey(saved.occurredAt, APP_TIME_ZONE));
-    },
+    onSaved: showSaved,
   });
+  // Added with the plus in the tab bar, here or on another tab.
+  const { lastAdded } = useNewEntry();
+  const [seenAdded, setSeenAdded] = useState<Entry | null>(null);
+  if (lastAdded && lastAdded !== seenAdded) {
+    setSeenAdded(lastAdded);
+    showSaved(lastAdded, true);
+  }
 
   const searchbar = (
     <IonSearchbar
@@ -343,18 +350,6 @@ export function EntriesPage() {
             {dueCard}
             {banners}
             {list}
-            <button
-              type="button"
-              slot="fixed"
-              id="bill-add"
-              className="bill-add"
-              onClick={() => {
-                actions.openNew();
-              }}
-            >
-              <IonIcon icon={add} aria-hidden="true" />
-              {t.entries.add}
-            </button>
           </>
         )}
       </IonContent>
