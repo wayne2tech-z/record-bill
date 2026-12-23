@@ -5,7 +5,7 @@ import { useAccounts, useCategories, useRecurring } from '../../shared/data';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { t } from '../../shared/i18n';
 import { DataSection } from './DataSection';
-import { ProfileSection, SampleDataSection } from './MoreSections';
+import { SampleDataSection } from './MoreSections';
 import './settings.css';
 
 /** Settings list. Each row is added in the step that builds its feature; no placeholders. */
@@ -24,8 +24,6 @@ export function SettingsPage() {
         <header className="set-top">
           <h1 className="set-title">{t.settings.title}</h1>
         </header>
-
-        <ProfileSection />
 
         <h2 className="set-grouph">{t.settings.ledgerGroup}</h2>
         <div className="set-group">

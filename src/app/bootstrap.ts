@@ -30,7 +30,7 @@ function browserStorage(): KeyValueStorage {
 /** Opens the database and gets it ready: seed on first launch, purge old deletions. */
 export async function bootstrap(options: { dbName?: string; storage?: KeyValueStorage } = {}): Promise<AppServices> {
   const prefs = new PreferenceStore(options.storage ?? browserStorage());
-  const ctx = createRepoContext(new AppDB(options.dbName), () => prefs.read().displayName);
+  const ctx = createRepoContext(new AppDB(options.dbName));
 
   performance.mark('rb:boot');
   await ctx.db.open();

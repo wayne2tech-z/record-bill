@@ -5,7 +5,7 @@ import { accountBalance, initialBalanceForTarget } from '../../domain/balances';
 import { currencyDigits, minorToDecimalString, MoneyError, parseDecimalToMinor } from '../../domain/money';
 import type { Account, AccountType, Entry } from '../../domain/types';
 import { addAccount, updateAccount } from '../../persistence/accountRepository';
-import { useAllEntries } from '../../shared/data';
+import { useLedgerEntries } from '../../shared/data';
 import { t } from '../../shared/i18n';
 import { accountIcon } from '../../shared/icons';
 
@@ -19,9 +19,9 @@ interface AccountEditorProps {
 }
 
 export function AccountEditor({ isOpen, account, onClose }: AccountEditorProps) {
-  const { ctx } = useServices();
+  const { ctx, personalLedger: ledger } = useServices();
   // The balance field starts from the CURRENT balance, so wait until entries are loaded.
-  const entries = useAllEntries(ctx);
+  const entries = useLedgerEntries(ctx, ledger.id);
   return (
     <IonModal
       isOpen={isOpen}

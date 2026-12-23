@@ -6,12 +6,7 @@ import type { IsoDateTime, UUID } from '../domain/types';
  * back to defaults instead of breaking the app.
  */
 export interface Preferences {
-  /** Shown as the payer name; "我" until the user sets one. */
-  displayName: string;
-  lastLedgerId: UUID | null;
   lastAccountId: UUID | null;
-  /** presetKey -> ledgerId: which ledger a category defaults to (used once family ledgers exist). */
-  categoryLedgerRules: Record<string, UUID>;
   firstLaunchAt: IsoDateTime | null;
   lastBackupAt: IsoDateTime | null;
   /** When the user last closed the "you haven't backed up" reminder. */
@@ -27,10 +22,7 @@ export interface Preferences {
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
-  displayName: '我',
-  lastLedgerId: null,
   lastAccountId: null,
-  categoryLedgerRules: {},
   firstLaunchAt: null,
   lastBackupAt: null,
   backupReminderDismissedAt: null,
@@ -74,10 +66,7 @@ export function parsePreferences(json: string | null): Preferences {
   }
   if (!isRecord(raw)) return defaults();
   return {
-    displayName: pick(raw, 'displayName', (v) => isString(v) && v.trim() !== ''),
-    lastLedgerId: pick(raw, 'lastLedgerId', isStringOrNull),
     lastAccountId: pick(raw, 'lastAccountId', isStringOrNull),
-    categoryLedgerRules: pick(raw, 'categoryLedgerRules', (v) => isRecord(v) && Object.values(v).every(isString)),
     firstLaunchAt: pick(raw, 'firstLaunchAt', isStringOrNull),
     lastBackupAt: pick(raw, 'lastBackupAt', isStringOrNull),
     backupReminderDismissedAt: pick(raw, 'backupReminderDismissedAt', isStringOrNull),

@@ -7,7 +7,7 @@ import { validateEntryDraft } from '../../../src/domain/validation';
 import { backupReminderDays } from '../../../src/features/settings/backupReminder';
 import { addAccount } from '../../../src/persistence/accountRepository';
 import { deleteCategory } from '../../../src/persistence/categoryRepository';
-import { addEntry, listAllLiveEntries } from '../../../src/persistence/entryRepository';
+import { addEntry, listLiveEntries } from '../../../src/persistence/entryRepository';
 import { clearSampleData, loadSampleData } from '../../../src/persistence/sampleRepository';
 import { ensurePersonalSeed } from '../../../src/persistence/seeder';
 import { makeContext } from '../persistence/helpers';
@@ -86,7 +86,7 @@ describe('loading and clearing sample data', () => {
       accountId: SEED_CASH_ACCOUNT_ID,
       occurredAt: NOW,
     });
-    const before = accountBalances(await ctx.db.accounts.toArray(), await listAllLiveEntries(ctx));
+    const before = accountBalances(await ctx.db.accounts.toArray(), await listLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID));
 
     const { ids } = await loadSampleData(ctx, SEED_PERSONAL_LEDGER_ID);
     expect(await ctx.db.entries.count()).toBeGreaterThan(50);
@@ -96,7 +96,7 @@ describe('loading and clearing sample data', () => {
     expect(summary.keptAccounts).toEqual([]);
     expect(summary.accounts).toBe(3);
     expect((await ctx.db.entries.toArray()).map((e) => e.id)).toEqual([real.id]);
-    expect(accountBalances(await ctx.db.accounts.toArray(), await listAllLiveEntries(ctx))).toEqual(before);
+    expect(accountBalances(await ctx.db.accounts.toArray(), await listLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID))).toEqual(before);
   });
 
   it('keeps a sample account that a real entry uses', async () => {

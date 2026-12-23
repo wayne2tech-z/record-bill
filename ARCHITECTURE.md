@@ -73,11 +73,9 @@
 - **固定账单记出来的账没有链接回去**。年度回顾靠「分类 + 备注」认出它们，所以改了备注就认不出来（`domain/year.ts`）。
 - **样式是全局的**，没有做隔离。新类名要带上功能的前缀。
 
-## 预留，但没有启用：家庭账本
+## 只有一个人、一个账本
 
-数据结构里有家庭账本的位置：`Ledger.kind = 'family'`、`payerMemberId`、`payerNameSnapshot`、`createdByMemberId`、`deletedByMemberId`、`categoryLedgerRules`，还有 `liveUniqueEntries` 的去重。**界面上没有这个功能**，成员永远是 `'self'`，设置里的「我的称呼」也只是写进账单，没有地方显示。读代码时可以跳过它们。
-
-`liveUniqueEntries` 里真正起作用的只有过滤掉已删除的账；数据库主键就是 `id`，不会出现两条相同的。
+这个 App 不做家庭账本，也没有「成员」。数据里还留着几个字段：`Ledger`（永远只有 `kind: 'personal'` 这一个）、账单上的 `payerMemberId`、`payerNameSnapshot`、`createdByMemberId`、`deletedByMemberId`。它们每笔都填固定值（`domain/types.ts` 里的 `SELF_MEMBER_ID`、`SELF_PAYER_NAME`），界面不显示。**不要删**：已经存在手机里的数据和备份文件都是这个形状，备份恢复会逐个检查这些字段。
 
 ## 测试和发布
 

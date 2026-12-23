@@ -1,4 +1,4 @@
-import { liveUniqueEntries } from './entries';
+import { liveEntries } from './entries';
 import { addMinor, subtractMinor, type Minor } from './money';
 import { categoryRanking, monthlyTrend, type CategoryShare, type MonthTotals, type Totals } from './stats';
 import { localDateKey, type DateKey, type MonthKey } from './time';
@@ -38,7 +38,7 @@ export function yearReview(
   const inYear: Entry[] = [];
   const days = new Set<DateKey>();
   let firstMonth: MonthKey | null = null;
-  for (const entry of liveUniqueEntries(entries)) {
+  for (const entry of liveEntries(entries)) {
     const date = localDateKey(entry.occurredAt, timeZone);
     if (!date.startsWith(prefix)) continue;
     inYear.push(entry);
@@ -88,7 +88,7 @@ export function yearReview(
 /** The earliest year with a live entry, or null. Bounds the 上一年 arrow. */
 export function firstYear(entries: Iterable<Entry>, timeZone: string): number | null {
   let first: string | null = null;
-  for (const entry of liveUniqueEntries(entries)) {
+  for (const entry of liveEntries(entries)) {
     if (first === null || entry.occurredAt < first) first = entry.occurredAt;
   }
   return first === null ? null : Number(localDateKey(first, timeZone).slice(0, 4));

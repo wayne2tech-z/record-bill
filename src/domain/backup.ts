@@ -147,7 +147,7 @@ function readLedger(raw: Raw, i: number): Ledger {
   return {
     id: r.string('id'),
     name: r.string('name'),
-    kind: r.oneOf('kind', ['personal', 'family']),
+    kind: r.oneOf('kind', ['personal']),
     baseCurrency: r.currency('baseCurrency'),
     themeColor: r.string('themeColor', { allowEmpty: true }),
     createdAt: r.date('createdAt'),
@@ -314,7 +314,7 @@ export function parseBackup(text: string): BackupData {
     const orphan = records.find((r) => !ledgerIds.has(r.ledgerId));
     if (orphan) throw new BackupError('dangling-reference', `${kind} ${orphan.id} -> ledger ${orphan.ledgerId}`);
   }
-  if (!parsed.ledgers.some((l) => l.kind === 'personal')) throw new BackupError('not-a-backup', 'no personal ledger');
+  if (parsed.ledgers.length === 0) throw new BackupError('not-a-backup', 'no personal ledger');
   return parsed;
 }
 

@@ -1,19 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { liveUniqueEntries, signedAmount } from '../../../src/domain/entries';
+import { liveEntries, signedAmount } from '../../../src/domain/entries';
 import { filterEntries, isFilterEmpty } from '../../../src/domain/filter';
-import {
-  accountName,
-  categoryName,
-  entryTitle,
-  indexById,
-  payerName,
-  toAccountName,
-  UNKNOWN_ACCOUNT_NAME,
-  UNKNOWN_MEMBER_NAME,
-} from '../../../src/domain/names';
+import { accountName, categoryName, entryTitle, indexById, toAccountName, UNKNOWN_ACCOUNT_NAME } from '../../../src/domain/names';
 import { ACCOUNTS, CASH, CATEGORIES, categoryId, CREDIT, DEBIT, DECEMBER, entry, TNG } from './fixtures';
 
-const live = liveUniqueEntries(DECEMBER);
+const live = liveEntries(DECEMBER);
 
 describe('filterEntries', () => {
   it('returns everything for an empty filter', () => {
@@ -68,16 +59,6 @@ describe('display names with snapshot fallback', () => {
     expect(toAccountName(entry('expense', 1, '2026-12-21 12:00', { accountId: CASH.id }), accounts)).toBeNull();
   });
 
-  it('shows my current name for my entries and the snapshot for departed members', () => {
-    const mine = entry('expense', 100, '2026-12-21 12:00', { payerNameSnapshot: '我' });
-    const theirs = entry('expense', 100, '2026-12-21 12:00', { payerMemberId: 'member-2', payerNameSnapshot: '阿玲' });
-    const me = { memberIds: ['self'], displayName: '小明' };
-    expect(payerName(mine, me)).toBe('小明');
-    expect(payerName(theirs, me)).toBe('阿玲');
-    expect(payerName(theirs, me, new Map([['member-2', '老婆']]))).toBe('老婆');
-    expect(payerName({ ...theirs, payerNameSnapshot: '' }, me)).toBe(UNKNOWN_MEMBER_NAME);
-  });
-
   it('titles a row with the note, else the category, else 转账', () => {
     const withNote = entry('expense', 100, '2026-12-21 12:00', { category: 'dining', note: '午餐' });
     const noNote = entry('expense', 100, '2026-12-21 12:00', { category: 'dining' });
@@ -96,18 +77,12 @@ describe('entries helpers', () => {
     expect(signedAmount({ type: 'transfer', amountMinor: 950 })).toBe(0);
   });
 
-  it('keeps one copy per id, the most recently updated, regardless of order', () => {
-    const original = entry('expense', 1200, '2026-12-21 13:00', { category: 'dining', updatedAt: '2026-12-21T05:00:00.000Z' });
-    const moved = { ...original, ledgerId: 'family', updatedAt: '2026-12-21T06:00:00.000Z' };
-    expect(liveUniqueEntries([original, moved])).toEqual([moved]);
-    expect(liveUniqueEntries([moved, original])).toEqual([moved]);
-    // Once the original is soft-deleted, only the moved copy is live anyway.
-    expect(liveUniqueEntries([{ ...original, deletedAt: '2026-12-21T06:00:01.000Z' }, moved])).toEqual([moved]);
-  });
-
-  it('breaks exact ties deterministically', () => {
-    const a = entry('expense', 100, '2026-12-21 13:00', { ledgerId: 'ledger-a' });
-    const b = { ...a, ledgerId: 'ledger-b' };
-    expect(liveUniqueEntries([a, b])).toEqual(liveUniqueEntries([b, a]));
+  it('leaves out deleted entries and returns a new array', () => {
+    const kept = entry('expense', 100, '2026-12-21 13:00');
+    const deleted = entry('expense', 200, '2026-12-21 13:00', { deletedAt: '2026-12-21T06:00:00.000Z' });
+    const input = [kept, deleted];
+    const result = liveEntries(input);
+    expect(result).toEqual([kept]);
+    expect(result).not.toBe(input);
   });
 });

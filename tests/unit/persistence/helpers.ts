@@ -36,18 +36,17 @@ export function makeContext(start = '2026-12-21T04:40:00.000Z'): TestContext {
       clock += ms;
     },
     newId: () => `aaaaaaaa-0000-4000-8000-${(++idCounter).toString(16).padStart(12, '0')}`,
-    memberId: 'self',
-    memberName: () => '我',
   };
 }
 
-export function familyLedger(id = 'ffffffff-0000-4000-8000-000000000001'): Ledger {
+/** A second ledger, for the tests that check writes stay inside one. */
+export function otherLedger(id = 'ffffffff-0000-4000-8000-000000000001'): Ledger {
   return {
     id,
-    name: '家庭账本',
-    kind: 'family',
+    name: '另一个账本',
+    kind: 'personal',
     baseCurrency: 'MYR',
-    themeColor: 'family',
+    themeColor: 'personal',
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',
   };

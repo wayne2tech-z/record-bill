@@ -1,12 +1,11 @@
-import { compareEntriesNewestFirst, liveUniqueEntries } from './entries';
+import { compareEntriesNewestFirst, liveEntries } from './entries';
 import { addMinor, subtractMinor, type Minor } from './money';
 import { localDateKey, localMonthKey, monthsEndingAt, type DateKey, type MonthKey } from './time';
 import type { Category, CategoryKind, Entry, UUID } from './types';
 
 /**
- * Ledger statistics. Every function takes the entries of ONE ledger (family-ledger
- * stats never touch anyone's account balances) and works on live, de-duplicated
- * entries. Transfers never count as income or expense.
+ * Ledger statistics. Every function takes the entries of one ledger and skips deleted
+ * ones. Transfers never count as income or expense.
  */
 
 export interface Totals {
@@ -27,7 +26,7 @@ function totalsOf(entries: Iterable<Entry>): Totals {
 }
 
 export function entriesInMonth(entries: Iterable<Entry>, month: MonthKey, timeZone: string): Entry[] {
-  return liveUniqueEntries(entries).filter((e) => localMonthKey(e.occurredAt, timeZone) === month);
+  return liveEntries(entries).filter((e) => localMonthKey(e.occurredAt, timeZone) === month);
 }
 
 export function monthTotals(entries: Iterable<Entry>, month: MonthKey, timeZone: string): Totals {
@@ -43,7 +42,7 @@ export interface DayGroup extends Totals {
 /** Entries grouped by local day, newest day first; each day carries its own totals. */
 export function groupByDay(entries: Iterable<Entry>, timeZone: string): DayGroup[] {
   const groups = new Map<DateKey, Entry[]>();
-  for (const entry of liveUniqueEntries(entries).sort(compareEntriesNewestFirst)) {
+  for (const entry of liveEntries(entries).sort(compareEntriesNewestFirst)) {
     const date = localDateKey(entry.occurredAt, timeZone);
     const list = groups.get(date);
     if (list) list.push(entry);
@@ -66,7 +65,7 @@ export interface CategoryShare {
  */
 export function categoryRanking(entries: Iterable<Entry>, kind: CategoryKind): CategoryShare[] {
   const byCategory = new Map<UUID, { total: Minor; count: number }>();
-  for (const entry of liveUniqueEntries(entries)) {
+  for (const entry of liveEntries(entries)) {
     if (entry.type !== kind || entry.categoryId === null) continue;
     const current = byCategory.get(entry.categoryId) ?? { total: 0, count: 0 };
     byCategory.set(entry.categoryId, { total: addMinor(current.total, entry.amountMinor), count: current.count + 1 });
@@ -104,7 +103,7 @@ export interface MonthTotals extends Totals {
 export function monthlyTrend(entries: Iterable<Entry>, last: MonthKey, count: number, timeZone: string): MonthTotals[] {
   const months = monthsEndingAt(last, count);
   const buckets = new Map<MonthKey, Entry[]>(months.map((m) => [m, []]));
-  for (const entry of liveUniqueEntries(entries)) {
+  for (const entry of liveEntries(entries)) {
     buckets.get(localMonthKey(entry.occurredAt, timeZone))?.push(entry);
   }
   return months.map((month) => ({ month, ...totalsOf(buckets.get(month) ?? []) }));
@@ -116,7 +115,7 @@ export function monthlyTrend(entries: Iterable<Entry>, last: MonthKey, count: nu
  */
 export function categoriesByRecentUse(categories: readonly Category[], entries: Iterable<Entry>, kind: CategoryKind): Category[] {
   const lastUsed = new Map<UUID, string>();
-  for (const entry of liveUniqueEntries(entries)) {
+  for (const entry of liveEntries(entries)) {
     if (entry.categoryId === null) continue;
     const stamp = entry.createdAt > entry.occurredAt ? entry.createdAt : entry.occurredAt;
     const previous = lastUsed.get(entry.categoryId);

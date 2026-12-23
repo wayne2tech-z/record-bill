@@ -1,4 +1,4 @@
-import { SELF_MEMBER_ID, type IsoDateTime, type UUID } from '../domain/types';
+import type { IsoDateTime, UUID } from '../domain/types';
 import type { AppDB } from './db';
 
 /** What every repository needs. Injected so tests can pin the clock and ids. */
@@ -6,19 +6,13 @@ export interface RepoContext {
   db: AppDB;
   now: () => IsoDateTime;
   newId: () => UUID;
-  /** Current member: always "self" until shared ledgers exist. */
-  memberId: string;
-  /** Display name used for payer snapshots ("我" by default). */
-  memberName: () => string;
 }
 
-export function createRepoContext(db: AppDB, memberName: () => string): RepoContext {
+export function createRepoContext(db: AppDB): RepoContext {
   return {
     db,
     now: () => new Date().toISOString(),
     newId: () => crypto.randomUUID(),
-    memberId: SELF_MEMBER_ID,
-    memberName,
   };
 }
 

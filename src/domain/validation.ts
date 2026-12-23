@@ -15,7 +15,6 @@ export type EntryProblem =
   | 'category-not-allowed'
   | 'transfer-needs-target'
   | 'transfer-same-account'
-  | 'transfer-not-in-family-ledger'
   | 'target-not-allowed'
   | 'currency-mismatch';
 
@@ -53,14 +52,11 @@ export function validateEntryDraft(draft: EntryDraft, ctx: EntryContext): EntryP
   if (!account) problems.push('account-missing');
   else {
     if (account.isArchived && !ctx.allowArchivedAccounts) problems.push('account-archived');
-    // Accounts belong to a personal ledger; entries in a family ledger may still
-    // reference them, so only personal-ledger entries must match the account's ledger.
-    if (ledger?.kind === 'personal' && account.ledgerId !== ledger.id) problems.push('account-other-ledger');
+    if (ledger && account.ledgerId !== ledger.id) problems.push('account-other-ledger');
     if (ledger && account.currency !== ledger.baseCurrency) problems.push('currency-mismatch');
   }
 
   if (draft.type === 'transfer') {
-    if (ledger?.kind === 'family') problems.push('transfer-not-in-family-ledger');
     if (draft.categoryId !== null) problems.push('category-not-allowed');
     if (draft.toAccountId === null) problems.push('transfer-needs-target');
     else if (draft.toAccountId === draft.accountId) problems.push('transfer-same-account');

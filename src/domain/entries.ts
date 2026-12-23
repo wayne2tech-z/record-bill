@@ -9,30 +9,9 @@ export function compareEntriesNewestFirst(a: Entry, b: Entry): number {
   return b.occurredAt.localeCompare(a.occurredAt) || b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
 }
 
-/**
- * Live entries with at most one record per id.
- *
- * Today only the "live" part does anything: `id` is the primary key, so the database
- * cannot hold two copies. The de-duplication is for shared ledgers and sync, which do
- * not exist yet (ARCHITECTURE.md, 家庭账本): moving an entry between ledgers or a sync
- * could then produce a second copy, and it must not be counted twice. The most recently updated copy wins (the
- * moved copy is written after the original); ties fall back to ledgerId so the
- * result does not depend on input order.
- */
-export function liveUniqueEntries(entries: Iterable<Entry>): Entry[] {
-  const byId = new Map<string, Entry>();
-  for (const entry of entries) {
-    if (!isLive(entry)) continue;
-    const existing = byId.get(entry.id);
-    if (
-      !existing ||
-      entry.updatedAt > existing.updatedAt ||
-      (entry.updatedAt === existing.updatedAt && entry.ledgerId > existing.ledgerId)
-    ) {
-      byId.set(entry.id, entry);
-    }
-  }
-  return [...byId.values()];
+/** The entries that are not deleted, as a new array the caller may sort. */
+export function liveEntries(entries: Iterable<Entry>): Entry[] {
+  return Array.from(entries).filter(isLive);
 }
 
 /**

@@ -13,7 +13,7 @@ import { addEntry, updateEntry } from '../../persistence/entryRepository';
 import { markHandled } from '../../persistence/recurringRepository';
 import { useFitSheetHeight } from './fitSheet';
 import { fitFigure } from '../../shared/fit';
-import { useAccounts, useAllEntries, useCategories } from '../../shared/data';
+import { useAccounts, useLedgerEntries, useCategories } from '../../shared/data';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { whenLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
@@ -82,7 +82,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
   const ledger = personalLedger;
   const digits = currencyDigits(ledger.baseCurrency);
   const categories = useCategories(ctx, ledger.id);
-  const allEntries = useAllEntries(ctx);
+  const allEntries = useLedgerEntries(ctx, ledger.id);
   // With accounts off there is no picker, so a new entry goes on the default account (现金),
   // not on whichever account was used last while they were on.
   const accountsOn = useAccountsEnabled();
@@ -135,7 +135,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
       const saved = editing ? await updateEntry(ctx, editing.id, input) : await addEntry(ctx, input);
       // Recorded from a recurring bill's 「记下」: that due day is done.
       if (!editing && preset?.recurring) await markHandled(ctx, preset.recurring.id, preset.recurring.date);
-      prefs.update({ lastAccountId: saved.accountId, lastLedgerId: saved.ledgerId });
+      prefs.update({ lastAccountId: saved.accountId });
       onSaved(saved);
       onClose();
     } catch (e) {

@@ -33,7 +33,8 @@ test('a day picked in the calendar narrows the list to that day, and ✕ goes ba
 
 test('记一笔 by keyboard: digits, then Enter saves', async ({ page }) => {
   await page.locator('.desk-add').click();
-  await expect(composer(page)).toBeVisible();
+  // The sheet shows before its contents are there to hear the keys, so wait for those.
+  await expect(composer(page).getByTestId('composer-amount')).toBeVisible();
   await page.keyboard.type('23.5');
   await expect(composer(page).getByTestId('composer-amount')).toContainText('23.5');
   await page.keyboard.press('Backspace');

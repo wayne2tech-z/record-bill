@@ -1,6 +1,6 @@
 import { addDays, appLocalToIso, localDateKey, type DateKey } from './time';
 import type { Account, AccountType, Category, Entry, EntryType, IsoDateTime, UUID } from './types';
-import { SELF_MEMBER_ID } from './types';
+import { SELF_MEMBER_ID, SELF_PAYER_NAME } from './types';
 
 /**
  * 「加载示例数据」: about six weeks of a believable Kuala Lumpur month, so the lists
@@ -90,7 +90,7 @@ export function buildSampleData(input: SampleInput): SampleData {
       toAccountId: to?.id ?? null,
       toAccountNameSnapshot: to?.name ?? null,
       payerMemberId: SELF_MEMBER_ID,
-      payerNameSnapshot: '我',
+      payerNameSnapshot: SELF_PAYER_NAME,
       createdByMemberId: SELF_MEMBER_ID,
       occurredAt,
       note,

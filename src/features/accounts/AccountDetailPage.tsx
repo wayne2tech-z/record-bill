@@ -11,7 +11,7 @@ import { indexById } from '../../domain/names';
 import { groupByDay } from '../../domain/stats';
 import { APP_TIME_ZONE } from '../../domain/time';
 import { setAccountArchived } from '../../persistence/accountRepository';
-import { useAccounts, useAllEntries, useCategories } from '../../shared/data';
+import { useAccounts, useLedgerEntries, useCategories } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
@@ -26,7 +26,7 @@ export function AccountDetailPage() {
   const { accountId } = useParams();
   const { ctx, personalLedger: ledger } = useServices();
   const accounts = useAccounts(ctx, ledger.id);
-  const entries = useAllEntries(ctx);
+  const entries = useLedgerEntries(ctx, ledger.id);
   const categories = useCategories(ctx, ledger.id);
   const [page, setPage] = useState<HTMLElement | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -53,7 +53,7 @@ export function AccountDetailPage() {
   const balance = account ? accountBalance(account, all) : 0;
   const isDebt = account?.type === 'creditCard' && balance < 0;
   const big = formatMinorParts(isDebt ? -balance : balance, currency);
-  // Every entry that moved money in or out of this account, in any ledger.
+  // Every entry that moved money in or out of this account.
   const mine = account ? filterEntries(all, { accountIds: [account.id] }) : [];
   const days = groupByDay(mine, APP_TIME_ZONE);
 

@@ -125,20 +125,4 @@ test.describe('sample data and name', () => {
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).first()).toContainText('我自己的一笔');
   });
-
-  test('my name is saved on this phone', async ({ page }) => {
-    await openApp(page);
-    await page.getByRole('tab', { name: '设置' }).click();
-    await expect(page.getByTestId('display-name')).toContainText('我');
-    await page.getByTestId('display-name').click();
-    const alert = page.locator('ion-alert').filter({ visible: true });
-    // Wait until the alert has finished animating in, or the tap can land on the backdrop.
-    await expect(alert.locator('.alert-wrapper')).toHaveCSS('opacity', '1');
-    await alert.locator('input').fill('小明');
-    await alert.getByRole('button', { name: '完成' }).click();
-    await expect(page.getByTestId('display-name')).toContainText('小明');
-    await page.reload();
-    await page.getByRole('tab', { name: '设置' }).click();
-    await expect(page.getByTestId('display-name')).toContainText('小明');
-  });
 });

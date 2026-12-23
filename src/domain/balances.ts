@@ -1,12 +1,10 @@
-import { liveUniqueEntries } from './entries';
+import { liveEntries } from './entries';
 import { addMinor, subtractMinor, type Minor } from './money';
 import type { Account, Entry, UUID } from './types';
 
 /**
  * Account balance = initial balance + every live entry that moved money in or out
- * of the account, across ALL ledgers this device can see. A family-ledger entry I
- * paid with my credit card lowers my card balance even though the entry lives in
- * the family ledger. Nothing is stored; this is recomputed from entries each time.
+ * of the account. Nothing is stored; this is recomputed from entries each time.
  *
  * Entries in another currency than the account are ignored (multi-currency is
  * out of scope; the repository already refuses to create them).
@@ -26,7 +24,7 @@ export function accountBalances(accounts: readonly Account[], entries: Iterable<
     balances.set(accountId, delta(balance));
   };
 
-  for (const entry of liveUniqueEntries(entries)) {
+  for (const entry of liveEntries(entries)) {
     const amount = entry.amountMinor;
     switch (entry.type) {
       case 'expense':

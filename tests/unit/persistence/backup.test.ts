@@ -8,7 +8,7 @@ import { exportAll, restoreBackup } from '../../../src/persistence/backupReposit
 import { addCategory } from '../../../src/persistence/categoryRepository';
 import { addEntry, softDeleteEntry } from '../../../src/persistence/entryRepository';
 import { ensurePersonalSeed } from '../../../src/persistence/seeder';
-import { familyLedger, makeContext, type TestContext } from './helpers';
+import { makeContext, otherLedger, type TestContext } from './helpers';
 
 const DINING = PRESET_CATEGORIES[0]?.id ?? '';
 const TZ = 'Asia/Kuala_Lumpur';
@@ -107,10 +107,10 @@ describe('backup and restore', () => {
 
   it('leaves ledgers that are not in the backup alone', async () => {
     const file = await roundTripFile(ctx);
-    await ctx.db.ledgers.add(familyLedger());
+    await ctx.db.ledgers.add(otherLedger());
     await ctx.db.categories.add({
-      id: 'fam-cat',
-      ledgerId: familyLedger().id,
+      id: 'other-cat',
+      ledgerId: otherLedger().id,
       kind: 'expense',
       presetKey: 'dining',
       name: '餐饮',
@@ -122,8 +122,8 @@ describe('backup and restore', () => {
       updatedAt: '2026-12-01T00:00:00.000Z',
     });
     await restoreBackup(ctx, file);
-    expect(await ctx.db.ledgers.get(familyLedger().id)).toBeDefined();
-    expect(await ctx.db.categories.get('fam-cat')).toBeDefined();
+    expect(await ctx.db.ledgers.get(otherLedger().id)).toBeDefined();
+    expect(await ctx.db.categories.get('other-cat')).toBeDefined();
   });
 
   it('summarises what was restored', async () => {

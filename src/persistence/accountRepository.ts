@@ -23,7 +23,6 @@ export async function addAccount(ctx: RepoContext, input: NewAccountInput): Prom
     const ledger = await db.ledgers.get(input.ledgerId);
     if (!ledger) throw new RepoError('ledger-not-found');
     // Accounts are personal: they decide whose money moved, never who can see it.
-    if (ledger.kind !== 'personal') throw new RepoError('accounts-only-in-personal-ledger');
     const siblings = await db.accounts.where('ledgerId').equals(ledger.id).toArray();
     const now = ctx.now();
     const account: Account = {

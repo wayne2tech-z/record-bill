@@ -25,23 +25,6 @@ describe('account balances', () => {
     expect(after.get(CASH.id)).toBe(23050);
   });
 
-  it('counts a family-ledger entry I paid with my credit card', () => {
-    const groceriesForFamily = entry('expense', 20000, '2026-12-21 18:00', {
-      ledgerId: 'family-ledger',
-      categoryId: 'family-groceries',
-      accountId: CREDIT.id,
-      accountNameSnapshot: '小明的信用卡',
-      note: '给家里买菜',
-    });
-    expect(accountBalance(CREDIT, [...DECEMBER, groceriesForFamily])).toBe(-124530 - 20000);
-  });
-
-  it('counts an entry once even if it exists in two ledgers mid-move', () => {
-    const lunch = entry('expense', 1200, '2026-12-21 13:00', { category: 'dining', accountId: CASH.id });
-    const movedCopy = { ...lunch, ledgerId: 'family-ledger', updatedAt: '2026-12-21T06:00:00.000Z' };
-    expect(accountBalance(CASH, [lunch, movedCopy])).toBe(CASH.initialBalanceMinor - 1200);
-  });
-
   it('ignores entries for unknown accounts or in another currency', () => {
     const elsewhere = entry('expense', 999, '2026-12-21 13:00', { accountId: 'someone-elses-card' });
     const yen = entry('expense', 999, '2026-12-21 13:00', { accountId: CASH.id, currency: 'JPY' });

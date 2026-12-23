@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildPersonalSeed } from '../../../src/domain/seed';
-import type { Account, Ledger } from '../../../src/domain/types';
+import type { Account } from '../../../src/domain/types';
 import { validateEntryDraft, type EntryContext, type EntryDraft } from '../../../src/domain/validation';
 
 const seed = buildPersonalSeed('2026-12-21T04:40:00.000Z');
@@ -9,7 +9,6 @@ const cash = seed.accounts[0] as Account;
 const card: Account = { ...cash, id: 'card', name: '信用卡', type: 'creditCard' };
 const dining = seed.categories.find((c) => c.presetKey === 'dining');
 const salary = seed.categories.find((c) => c.presetKey === 'salary');
-const family: Ledger = { ...ledger, id: 'family', kind: 'family', name: '家庭账本' };
 
 function ctx(overrides: Partial<EntryContext> = {}): EntryContext {
   return { ledger, account: cash, toAccount: undefined, category: dining, allowArchivedAccounts: false, ...overrides };
@@ -61,20 +60,7 @@ describe('validateEntryDraft', () => {
     expect(validateEntryDraft({ ...transfer, categoryId: 'x' }, ctx({ toAccount: card }))).toContain('category-not-allowed');
   });
 
-  it('never allows transfers in a family ledger', () => {
-    const transfer = draft({ ledgerId: family.id, type: 'transfer', categoryId: null, toAccountId: card.id });
-    expect(validateEntryDraft(transfer, ctx({ ledger: family, toAccount: card, category: undefined }))).toContain(
-      'transfer-not-in-family-ledger',
-    );
-  });
-
-  it('lets a family-ledger entry use my personal account', () => {
-    const familyDining = dining ? { ...dining, ledgerId: family.id } : undefined;
-    const problems = validateEntryDraft(draft({ ledgerId: family.id }), ctx({ ledger: family, category: familyDining }));
-    expect(problems).toEqual([]);
-  });
-
-  it('rejects a personal entry using an account from another ledger', () => {
+  it('rejects an entry using an account from another ledger', () => {
     const otherAccount = { ...cash, ledgerId: 'someone-else' };
     expect(validateEntryDraft(draft(), ctx({ account: otherAccount }))).toContain('account-other-ledger');
   });

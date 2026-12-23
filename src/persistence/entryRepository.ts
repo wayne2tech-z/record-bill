@@ -1,5 +1,5 @@
 import { assertPositiveMinor } from '../domain/money';
-import { isLive, type Entry, type EntryType, type IsoDateTime, type UUID } from '../domain/types';
+import { isLive, SELF_MEMBER_ID, SELF_PAYER_NAME, type Entry, type EntryType, type IsoDateTime, type UUID } from '../domain/types';
 import { validateEntryDraft, type EntryDraft } from '../domain/validation';
 import { RepoError, type RepoContext } from './context';
 
@@ -63,9 +63,9 @@ export async function addEntry(ctx: RepoContext, input: NewEntryInput): Promise<
       accountNameSnapshot: account.name,
       toAccountId: toAccount?.id ?? null,
       toAccountNameSnapshot: toAccount?.name ?? null,
-      payerMemberId: ctx.memberId,
-      payerNameSnapshot: ctx.memberName(),
-      createdByMemberId: ctx.memberId,
+      payerMemberId: SELF_MEMBER_ID,
+      payerNameSnapshot: SELF_PAYER_NAME,
+      createdByMemberId: SELF_MEMBER_ID,
       occurredAt: input.occurredAt,
       note: cleanNote(input.note),
       createdAt: now,
@@ -121,7 +121,7 @@ export async function softDeleteEntry(ctx: RepoContext, id: UUID): Promise<void>
     if (!current) throw new RepoError('entry-not-found');
     if (!isLive(current)) return; // already deleted: deleting again is a no-op
     const now = ctx.now();
-    await db.entries.update(id, { deletedAt: now, deletedByMemberId: ctx.memberId, updatedAt: now });
+    await db.entries.update(id, { deletedAt: now, deletedByMemberId: SELF_MEMBER_ID, updatedAt: now });
   });
 }
 
@@ -174,9 +174,4 @@ export async function firstLiveEntryAt(ctx: RepoContext, ledgerId: UUID): Promis
     .filter(isLive)
     .first();
   return first?.occurredAt ?? null;
-}
-
-/** Every live entry the device can see, across ledgers (account balances need all of them). */
-export async function listAllLiveEntries(ctx: RepoContext): Promise<Entry[]> {
-  return (await ctx.db.entries.toArray()).filter(isLive);
 }

@@ -14,18 +14,21 @@ import type { Minor } from './money';
 export type UUID = string;
 export type IsoDateTime = string;
 
-export type LedgerKind = 'personal' | 'family';
 export type AccountType = 'cash' | 'debitCard' | 'creditCard' | 'eWallet';
 export type CategoryKind = 'expense' | 'income';
 export type EntryType = 'expense' | 'income' | 'transfer';
 
-/** Member id used until there is any notion of other people (ARCHITECTURE.md, 家庭账本). */
+/**
+ * Payer and creator saved on every entry. The app has one user; the fields stay so
+ * that existing data and backups keep their shape.
+ */
 export const SELF_MEMBER_ID = 'self';
+export const SELF_PAYER_NAME = '我';
 
 export interface Ledger {
   id: UUID;
   name: string;
-  kind: LedgerKind;
+  kind: 'personal';
   baseCurrency: string;
   themeColor: string;
   createdAt: IsoDateTime;

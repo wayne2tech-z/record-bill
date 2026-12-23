@@ -11,9 +11,8 @@ import {
 } from '../../../src/persistence/categoryRepository';
 import { RepoError } from '../../../src/persistence/context';
 import { addEntry, softDeleteEntry } from '../../../src/persistence/entryRepository';
-import { listLedgers } from '../../../src/persistence/ledgerRepository';
 import { ensurePersonalSeed } from '../../../src/persistence/seeder';
-import { familyLedger, makeContext, type TestContext } from './helpers';
+import { makeContext, type TestContext } from './helpers';
 
 let ctx: TestContext;
 
@@ -41,12 +40,11 @@ describe('accounts', () => {
     expect((await listAccounts(ctx, SEED_PERSONAL_LEDGER_ID)).map((a) => a.name)).toEqual(['现金', 'Maybank 信用卡']);
   });
 
-  it('rejects empty names, float balances and family-ledger accounts', async () => {
+  it('rejects empty names, float balances and unknown ledgers', async () => {
     const base = { ledgerId: SEED_PERSONAL_LEDGER_ID, type: 'cash' as const, initialBalanceMinor: 0 };
     expect(await codeOf(addAccount(ctx, { ...base, name: ' ' }))).toBe('account-name-empty');
     expect(await codeOf(addAccount(ctx, { ...base, name: 'x', initialBalanceMinor: 1.5 }))).toMatch(/MoneyError/);
-    await ctx.db.ledgers.add(familyLedger());
-    expect(await codeOf(addAccount(ctx, { ...base, name: 'x', ledgerId: familyLedger().id }))).toBe('accounts-only-in-personal-ledger');
+    expect(await codeOf(addAccount(ctx, { ...base, name: 'x', ledgerId: 'no-such-ledger' }))).toBe('ledger-not-found');
   });
 
   it('edits, archives and reorders but never deletes', async () => {
@@ -105,12 +103,5 @@ describe('categories', () => {
     const reversed = [...ids].reverse();
     await reorderCategories(ctx, reversed);
     expect((await listCategories(ctx, SEED_PERSONAL_LEDGER_ID)).map((c) => c.id)).toEqual(reversed);
-  });
-});
-
-describe('ledgers', () => {
-  it('lists the personal ledger first', async () => {
-    await ctx.db.ledgers.add(familyLedger());
-    expect((await listLedgers(ctx)).map((l) => l.kind)).toEqual(['personal', 'family']);
   });
 });

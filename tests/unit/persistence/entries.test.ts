@@ -7,7 +7,6 @@ import { RepoError } from '../../../src/persistence/context';
 import {
   addEntry,
   firstLiveEntryAt,
-  listAllLiveEntries,
   listLiveEntries,
   purgeDeletedEntries,
   restoreEntry,
@@ -16,7 +15,7 @@ import {
   type NewEntryInput,
 } from '../../../src/persistence/entryRepository';
 import { ensurePersonalSeed } from '../../../src/persistence/seeder';
-import { familyLedger, makeContext, type TestContext } from './helpers';
+import { makeContext, type TestContext } from './helpers';
 
 const presetId = (key: string) => {
   const preset = PRESET_CATEGORIES.find((c) => c.presetKey === key);
@@ -116,15 +115,6 @@ describe('addEntry', () => {
       toAccountNameSnapshot: 'Maybank 信用卡',
     });
   });
-
-  it('refuses transfers in a family ledger', async () => {
-    await ctx.db.ledgers.add(familyLedger());
-    await expectRepoError(
-      addEntry(ctx, lunch({ ledgerId: familyLedger().id, type: 'transfer', categoryId: null, toAccountId: card.id })),
-      'invalid-entry',
-      'transfer-not-in-family-ledger',
-    );
-  });
 });
 
 describe('updateEntry', () => {
@@ -169,7 +159,7 @@ describe('soft delete, undo and purge', () => {
     expect(stored?.deletedAt).not.toBeNull();
     expect(stored?.deletedByMemberId).toBe('self');
     expect((await listLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID)).map((e) => e.id)).toEqual([keep.id]);
-    expect((await listAllLiveEntries(ctx)).map((e) => e.id)).toEqual([keep.id]);
+    expect((await listLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID)).map((e) => e.id)).toEqual([keep.id]);
 
     await restoreEntry(ctx, gone.id);
     expect(await ctx.db.entries.get(gone.id)).toMatchObject({ deletedAt: null, deletedByMemberId: null });
@@ -204,30 +194,12 @@ describe('soft delete, undo and purge', () => {
 });
 
 describe('listing', () => {
-  it('lists a ledger newest first and keeps ledgers apart', async () => {
-    await ctx.db.ledgers.add(familyLedger());
-    const familyDining = await ctx.db.categories.add({
-      id: 'fam-dining',
-      ledgerId: familyLedger().id,
-      kind: 'expense',
-      presetKey: 'dining',
-      name: '餐饮',
-      icon: 'dining',
-      colorHex: '',
-      sortOrder: 0,
-      isHidden: false,
-      createdAt: '2026-12-01T00:00:00.000Z',
-      updatedAt: '2026-12-01T00:00:00.000Z',
-    });
+  it('lists a ledger newest first', async () => {
     const morning = await addEntry(ctx, lunch({ occurredAt: '2026-12-21T00:40:00.000Z' }));
     const noon = await addEntry(ctx, lunch({ occurredAt: '2026-12-21T04:15:00.000Z' }));
     const yesterday = await addEntry(ctx, lunch({ occurredAt: '2026-12-20T11:30:00.000Z' }));
-    const shared = await addEntry(ctx, lunch({ ledgerId: familyLedger().id, categoryId: familyDining }));
 
     expect((await listLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID)).map((e) => e.id)).toEqual([noon.id, morning.id, yesterday.id]);
-    expect((await listLiveEntries(ctx, familyLedger().id)).map((e) => e.id)).toEqual([shared.id]);
-    // Family entry paid from my cash is visible to balance calculations.
-    expect((await listAllLiveEntries(ctx)).map((e) => e.id)).toContain(shared.id);
   });
 
   it('lists only entries from a start time on, at the boundary included', async () => {

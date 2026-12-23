@@ -5,7 +5,7 @@ import { useServices } from '../../app/services';
 import { accountBalances, netWorth } from '../../domain/balances';
 import { formatMinor, formatMinorParts, type Minor } from '../../domain/money';
 import type { Account } from '../../domain/types';
-import { useAccounts, useAllEntries } from '../../shared/data';
+import { useAccounts, useLedgerEntries } from '../../shared/data';
 import { t } from '../../shared/i18n';
 import { fitFigure } from '../../shared/fit';
 import { accountIcon } from '../../shared/icons';
@@ -18,7 +18,7 @@ import './accounts.css';
 export function AccountsPage() {
   const { ctx, personalLedger: ledger } = useServices();
   const accounts = useAccounts(ctx, ledger.id);
-  const entries = useAllEntries(ctx);
+  const entries = useLedgerEntries(ctx, ledger.id);
   const [page, setPage] = useState<HTMLElement | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
