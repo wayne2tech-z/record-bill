@@ -1,11 +1,11 @@
 /* 固定账单: list, editor, and the 「到期了」 card on the 账单 page (design/design-demos/tier1.html ③④⑤). */
 
 /* ---- list ---- */
-.rec {
+.recurring {
   padding: 8px 16px calc(32px + env(safe-area-inset-bottom));
   color: var(--app-text);
 }
-.rec-addbtn {
+.recurring-addbtn {
   min-width: var(--app-min-target);
   min-height: var(--app-min-target);
   display: inline-flex;
@@ -15,11 +15,11 @@
   color: var(--app-text);
   font-size: 26px;
 }
-.rec-emptyadd {
+.recurring-emptyadd {
   display: flex;
   justify-content: center;
 }
-.rec-sum {
+.recurring-sum {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -29,22 +29,22 @@
   font-size: calc(14 * var(--u));
   color: var(--app-muted);
 }
-.rec-sum b {
+.recurring-sum b {
   font-size: calc(22 * var(--u));
   font-stretch: 85%;
   color: var(--app-text);
 }
-.rec-sec {
+.recurring-sec {
   margin: 18px 4px 8px;
   font-size: calc(15 * var(--u));
   font-weight: 700;
 }
-.rec-card {
+.recurring-card {
   border-radius: 14px;
   background: var(--app-surface);
   overflow: hidden;
 }
-.rec-item {
+.recurring-item {
   position: relative;
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
@@ -58,10 +58,10 @@
   font-family: inherit;
   text-align: left;
 }
-.rec-item:active {
+.recurring-item:active {
   background: var(--app-surface2);
 }
-.rec-item + .rec-item::before {
+.recurring-item + .recurring-item::before {
   content: '';
   position: absolute;
   top: 0;
@@ -70,54 +70,54 @@
   height: 1px;
   background: var(--app-hair);
 }
-.rec-main {
+.recurring-main {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
-.rec-name {
+.recurring-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(16 * var(--u));
   font-weight: 500;
 }
-.rec-subl {
+.recurring-subl {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.rec-right {
+.recurring-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
 }
-.rec-amt {
+.recurring-amt {
   white-space: nowrap;
   font-size: calc(15 * var(--u));
   font-weight: 600;
   font-stretch: 92%;
 }
-.rec-amt.in {
+.recurring-amt.in {
   color: var(--app-mint-text);
 }
-.rec-mode {
+.recurring-mode {
   padding: 1px 7px;
   border: 1px solid var(--app-rail);
   border-radius: 6px;
   font-size: calc(11 * var(--u));
   color: var(--app-muted);
 }
-.rec-mode.auto {
+.recurring-mode.auto {
   border-color: transparent;
   background: var(--app-surface2);
   color: var(--app-text);
 }
-.rec-foot {
+.recurring-foot {
   margin: 12px 4px;
   font-size: calc(12 * var(--u));
   line-height: 1.6;
@@ -125,23 +125,23 @@
 }
 
 /* ---- editor ---- */
-.rec-seg {
+.recurring-seg {
   max-width: 220px;
   margin: 4px auto 0;
   --background: var(--app-surface2);
 }
-.rec-seg ion-segment-button {
+.recurring-seg ion-segment-button {
   --indicator-color: var(--app-seg-on);
   --color: var(--app-muted);
   --color-checked: var(--app-text);
   min-height: var(--app-min-target);
   font-size: calc(15 * var(--u));
 }
-.rec-freq {
+.recurring-freq {
   display: flex;
   gap: 8px;
 }
-.rec-freq-b {
+.recurring-freq-b {
   flex: 1;
   min-height: var(--app-min-target);
   border-radius: 12px;
@@ -150,12 +150,12 @@
   font-family: inherit;
   font-size: calc(15 * var(--u));
 }
-.rec-freq-b.on {
+.recurring-freq-b.on {
   background: var(--app-inv-bg);
   color: var(--app-inv-text);
   font-weight: 600;
 }
-.rec-row {
+.recurring-row {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -170,25 +170,25 @@
   font-weight: 400;
   text-align: left;
 }
-.rec-row-k {
+.recurring-row-k {
   color: var(--app-muted);
 }
-.rec-row-v {
+.recurring-row-v {
   margin-left: auto;
   display: flex;
   align-items: baseline;
   gap: 8px;
 }
-.rec-row-v em {
+.recurring-row-v em {
   font-style: normal;
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.rec-row > ion-icon {
+.recurring-row > ion-icon {
   font-size: 16px;
   color: var(--app-muted);
 }
-.rec-choice {
+.recurring-choice {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -201,23 +201,23 @@
   font-family: inherit;
   text-align: left;
 }
-.rec-choice b {
+.recurring-choice b {
   font-size: calc(15 * var(--u));
   font-weight: 600;
 }
-.rec-choice span {
+.recurring-choice span {
   font-size: calc(13 * var(--u));
   font-weight: 400;
   color: var(--app-muted);
 }
-.rec-choice.on {
+.recurring-choice.on {
   border-color: var(--app-text);
 }
-.rec-error {
+.recurring-error {
   margin: 16px 0 0;
   font-size: calc(14 * var(--u));
 }
-.rec-delete {
+.recurring-delete {
   width: 100%;
   min-height: 48px;
   margin-top: 28px;
@@ -227,7 +227,7 @@
   font-family: inherit;
   font-size: calc(16 * var(--u));
 }
-.rec-datehead {
+.recurring-datehead {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -238,7 +238,7 @@
 }
 
 /* ---- 「到期了」 card on the 账单 page ---- */
-.due {
+.recurring-due {
   margin: 4px 12px 8px;
   border-radius: 16px;
   background: var(--app-surface);
@@ -246,7 +246,7 @@
   color: var(--app-text);
   overflow: hidden;
 }
-.due-h {
+.recurring-due-h {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -254,10 +254,10 @@
   font-size: calc(15 * var(--u));
   font-weight: 600;
 }
-.due-h > ion-icon {
+.recurring-due-h > ion-icon {
   font-size: 18px;
 }
-.due-all {
+.recurring-due-all {
   margin-left: auto;
   min-height: var(--app-min-target);
   background: none;
@@ -268,42 +268,42 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.due-r {
+.recurring-due-r {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto auto;
   column-gap: 8px;
   align-items: center;
   padding: 6px 14px;
 }
-.due-r .bud-ic {
+.recurring-due-r .budget-ic {
   width: 34px;
   height: 34px;
 }
-.due-main {
+.recurring-due-main {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
-.due-name {
+.recurring-due-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(15 * var(--u));
   font-weight: 500;
 }
-.due-sub {
+.recurring-due-sub {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(12 * var(--u));
   color: var(--app-muted);
 }
-.due-sub.stuck {
+.recurring-due-sub.stuck {
   color: var(--app-red);
   white-space: normal;
 }
-.due-skip,
-.due-ok {
+.recurring-due-skip,
+.recurring-due-ok {
   min-height: var(--app-min-target);
   padding: 0 12px;
   border-radius: 22px;
@@ -312,21 +312,21 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.due-skip {
+.recurring-due-skip {
   background: none;
   color: var(--app-muted);
 }
-.due-ok {
+.recurring-due-ok {
   background: var(--app-inv-bg);
   color: var(--app-inv-text);
 }
-.due-f {
+.recurring-due-f {
   padding: 2px 14px 10px;
   font-size: calc(12 * var(--u));
   line-height: 1.5;
   color: var(--app-muted);
 }
 /* Wide screens: above the bill list, the same reading width. */
-.desk .due {
+.desk .recurring-due {
   margin: 0;
 }

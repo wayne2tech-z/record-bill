@@ -1,11 +1,11 @@
 /* 账户: one big net figure, then the accounts. Direction 3, without the balance bars
    (small balances shrank them to a dot that looked like a glitch). */
 
-.acc-top {
+.account-top {
   padding: 0 20px 8px;
   color: var(--app-text);
 }
-.acc-topbar {
+.account-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -13,17 +13,17 @@
   gap: 8px;
   min-height: 44px;
 }
-.acc-title {
+.account-title {
   white-space: nowrap;
   margin: 0;
   font-size: calc(30 * var(--u));
   font-weight: 700;
 }
-.acc-tools {
+.account-tools {
   display: flex;
   gap: 6px;
 }
-.acc-tool {
+.account-tool {
   min-height: var(--app-min-target);
   padding: 0 12px;
   border-radius: 12px;
@@ -37,34 +37,34 @@
   align-items: center;
   gap: 6px;
 }
-.acc-tool ion-icon {
+.account-tool ion-icon {
   font-size: 18px;
 }
-.acc-biglabel {
+.account-biglabel {
   margin-top: 12px;
   font-size: calc(14 * var(--u));
   color: var(--app-muted);
 }
-.acc-bigline {
+.account-bigline {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 6px;
   margin-top: 2px;
 }
-.acc-bigrm {
+.account-bigrm {
   font-size: calc(20 * var(--u));
   font-weight: 600;
   font-stretch: 85%;
   padding-bottom: 0.4em;
 }
-.acc-big {
+.account-big {
   font-size: min(calc(52 * var(--u)), 64px);
   line-height: 1;
   font-weight: 700;
   font-stretch: 78%;
 }
-.acc-split {
+.account-split {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
@@ -72,25 +72,25 @@
   font-size: calc(14 * var(--u));
   color: var(--app-muted);
 }
-.acc-split .num {
+.account-split .num {
   color: var(--app-text);
   font-weight: 600;
   font-stretch: 92%;
 }
-.acc-hint {
+.account-hint {
   margin: 8px 0 0;
   font-size: calc(13 * var(--u));
   line-height: 1.5;
   color: var(--app-muted);
 }
 
-.acc-list {
+.account-list {
   margin: 12px 16px 0;
   border-radius: 16px;
   overflow: hidden;
   background: var(--app-surface);
 }
-.acc-item {
+.account-item {
   --background: transparent;
   --background-activated: var(--app-surface2);
   --padding-start: 0;
@@ -98,10 +98,10 @@
   --min-height: 0;
   --color: var(--app-text);
 }
-.acc-item + .acc-item .acc-row {
+.account-item + .account-item .account-row {
   border-top: 1px solid var(--app-hair);
 }
-.acc-row {
+.account-row {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
@@ -110,13 +110,13 @@
   min-height: 64px;
   padding: 10px 12px 10px 16px;
 }
-.acc-icon {
+.account-icon {
   flex: none;
   width: 28px;
   font-size: 24px;
   color: var(--app-muted);
 }
-.acc-main {
+.account-main {
   /* Large text: the balance drops to its own line instead of squeezing the name to "Ma…". */
   flex: 1 1 calc(120 * var(--u));
   display: flex;
@@ -124,18 +124,18 @@
   gap: 2px;
   min-width: 0;
 }
-.acc-name {
+.account-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(16 * var(--u));
   font-weight: 500;
 }
-.acc-type {
+.account-type {
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.acc-bal {
+.account-bal {
   margin-left: auto;
   display: flex;
   flex-direction: column;
@@ -146,21 +146,21 @@
   font-stretch: 92%;
   white-space: nowrap;
 }
-.acc-debt {
+.account-debt {
   font-size: calc(12 * var(--u));
   font-weight: 400;
   color: var(--app-muted);
 }
-.acc-chev {
+.account-chev {
   flex: none;
   font-size: 16px;
   color: var(--app-rail);
 }
 
-.acc-archived {
+.account-archived {
   margin-top: 20px;
 }
-.acc-archived-toggle {
+.account-archived-toggle {
   margin: 0 20px;
   min-height: var(--app-min-target);
   display: inline-flex;
@@ -172,14 +172,14 @@
   font-size: calc(14 * var(--u));
   font-weight: 600;
 }
-.acc-archived .acc-hint {
+.account-archived .account-hint {
   margin: 0 20px;
 }
-.acc-archived .acc-name {
+.account-archived .account-name {
   color: var(--app-muted);
 }
 
-.acc-local {
+.account-local {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -190,40 +190,40 @@
 }
 
 /* ---- account detail ---- */
-.accd-toolbar {
+.account-detail-toolbar {
   --background: var(--app-bg);
   --border-width: 0;
 }
-.accd-toolbar ion-back-button {
+.account-detail-toolbar ion-back-button {
   --color: var(--app-text);
 }
-.accd-top {
+.account-detail-top {
   padding: 0 20px 8px;
   color: var(--app-text);
 }
-.accd-kind {
+.account-detail-kind {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.accd-kind ion-icon {
+.account-detail-kind ion-icon {
   font-size: 16px;
 }
-.accd-tag {
+.account-detail-tag {
   margin-left: 4px;
   padding: 0 6px;
   border: 1px solid var(--app-rail);
   border-radius: 6px;
   font-size: calc(12 * var(--u));
 }
-.accd-name {
+.account-detail-name {
   margin: 4px 0 0;
   font-size: calc(26 * var(--u));
   font-weight: 700;
 }
-.accd-actions {
+.account-detail-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -233,25 +233,25 @@
 }
 
 /* ---- account editor ---- */
-.acced-content {
+.editor-content {
   --background: var(--app-surface);
 }
-.acced {
+.editor {
   padding: 0 20px calc(24px + env(safe-area-inset-bottom));
   color: var(--app-text);
 }
-.acced-head {
+.editor-head {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   min-height: 56px;
 }
-.acced-title {
+.editor-title {
   margin: 0;
   font-size: calc(17 * var(--u));
   font-weight: 600;
 }
-.acced-link {
+.editor-link {
   justify-self: start;
   min-width: var(--app-min-target);
   min-height: var(--app-min-target);
@@ -260,15 +260,15 @@
   font-family: inherit;
   font-size: calc(16 * var(--u));
 }
-.acced-link.strong {
+.editor-link.strong {
   justify-self: end;
   color: var(--app-text);
   font-weight: 600;
 }
-.acced-link:disabled {
+.editor-link:disabled {
   color: var(--app-rail);
 }
-.acced-field {
+.editor-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -277,7 +277,7 @@
   font-weight: 600;
   color: var(--app-muted);
 }
-.acced-field input {
+.editor-field input {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
@@ -290,26 +290,26 @@
   font-weight: 400;
   outline: none;
 }
-.acced-field input:focus {
+.editor-field input:focus {
   border-color: var(--app-text);
 }
-.acced-field input[aria-invalid='true'] {
+.editor-field input[aria-invalid='true'] {
   border-color: var(--app-orange-text);
 }
-.acced-field small {
+.editor-field small {
   font-size: calc(13 * var(--u));
   font-weight: 400;
   line-height: 1.5;
 }
-.acced-error {
+.editor-error {
   color: var(--app-orange-text);
 }
-.acced-types {
+.editor-types {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
-.acced-type {
+.editor-type {
   min-height: 52px;
   padding: 0 12px;
   border: 1.5px solid transparent;
@@ -323,26 +323,26 @@
   align-items: center;
   gap: 8px;
 }
-.acced-type ion-icon {
+.editor-type ion-icon {
   font-size: 20px;
   color: var(--app-muted);
 }
-.acced-type.on {
+.editor-type.on {
   border-color: var(--app-text);
   font-weight: 600;
 }
-.acced-type.on ion-icon {
+.editor-type.on ion-icon {
   color: var(--app-text);
 }
-.acced-amount {
+.editor-amount {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.acced-rm {
+.editor-rm {
   font-size: calc(17 * var(--u));
   color: var(--app-text);
 }
-.acced-amount input {
+.editor-amount input {
   font-variant-numeric: tabular-nums;
 }

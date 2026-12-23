@@ -35,7 +35,12 @@ interface BudgetSheetProps {
 /** Sets one budget, with the same big figure and keypad as 记一笔. */
 export function BudgetSheet({ isOpen, target, monthNo, currency, onSave, onClose }: BudgetSheetProps) {
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} className="bud-modal" aria-label={t.budget.sheetTitle(target?.category?.name ?? null)}>
+    <IonModal
+      isOpen={isOpen}
+      onDidDismiss={onClose}
+      className="budget-modal"
+      aria-label={t.budget.sheetTitle(target?.category?.name ?? null)}
+    >
       {isOpen && target && <Body target={target} monthNo={monthNo} currency={currency} onSave={onSave} onClose={onClose} />}
     </IonModal>
   );
@@ -82,16 +87,16 @@ function Body({ target, monthNo, currency, onSave, onClose }: { target: BudgetTa
   const left = amount - spent;
   const symbol = formatMinorParts(0, currency).symbol;
   return (
-    <div className="bud-sheet">
-      <div className="bud-shead">
-        <button type="button" className="cmp-cancel" onClick={onClose}>
+    <div className="budget-sheet">
+      <div className="budget-shead">
+        <button type="button" className="composer-cancel" onClick={onClose}>
           {t.common.cancel}
         </button>
         <h2>{b.sheetTitle(category?.name ?? null)}</h2>
         {current !== null ? (
           <button
             type="button"
-            className="bud-remove"
+            className="budget-remove"
             onClick={() => {
               onSave(0);
               onClose();
@@ -104,36 +109,36 @@ function Body({ target, monthNo, currency, onSave, onClose }: { target: BudgetTa
         )}
       </div>
 
-      <div className="bud-samount">
-        <span className={`bud-sic tone-${category ? categoryTone(category.icon) : 'orange'}`} aria-hidden="true">
+      <div className="budget-samount">
+        <span className={`budget-sic tone-${category ? categoryTone(category.icon) : 'orange'}`} aria-hidden="true">
           <IonIcon icon={category ? categoryIcon(category.icon) : walletOutline} />
         </span>
-        <div className="bud-sfig">
-          <div className="cmp-amount-label">{b.perMonth}</div>
-          <div className="cmp-amount-line" data-testid="budget-amount" aria-label={formatMinor(amount, currency)} aria-live="polite">
-            <span className="cmp-amount-rm">{symbol}</span>
+        <div className="budget-sfig">
+          <div className="composer-amount-label">{b.perMonth}</div>
+          <div className="composer-amount-line" data-testid="budget-amount" aria-label={formatMinor(amount, currency)} aria-live="polite">
+            <span className="composer-amount-rm">{symbol}</span>
             <span
-              className={`cmp-amount-num num${text === '' ? ' empty' : ''}${selected ? ' selected' : ''}`}
+              className={`composer-amount-num num${text === '' ? ' empty' : ''}${selected ? ' selected' : ''}`}
               style={fitFigure(group(text) || '0', 'min(calc(48 * var(--u)), 60px)', 'min(100vw, 440px) - 150px')}
             >
               {group(text) || '0'}
             </span>
-            {!selected && <span className="cmp-caret" aria-hidden="true" />}
+            {!selected && <span className="composer-caret" aria-hidden="true" />}
           </div>
         </div>
       </div>
-      <p className={`bud-slive num${amount > 0 && left < 0 ? ' bud-over' : ''}`} data-testid="budget-live">
+      <p className={`budget-slive num${amount > 0 && left < 0 ? ' budget-over' : ''}`} data-testid="budget-live">
         {b.spentSoFar(formatMinor(spent, currency))}
         {amount > 0 && `，${left < 0 ? b.overBy(formatMinor(-left, currency)) : b.canSpend(formatMinor(left, currency))}`}
       </p>
 
       {chips.length > 0 && (
-        <div className="cmp-sugg" role="group" aria-label={b.hintsLabel}>
+        <div className="composer-sugg" role="group" aria-label={b.hintsLabel}>
           {chips.map((chip) => (
             <button
               key={chip.label}
               type="button"
-              className="cmp-sugg-chip bud-hint"
+              className="composer-sugg-chip budget-hint"
               onClick={() => {
                 setText(minorToInput(chip.amount, digits));
                 setSelected(true);
@@ -148,12 +153,12 @@ function Body({ target, monthNo, currency, onSave, onClose }: { target: BudgetTa
       <Keypad
         onKey={press}
         action={
-          <button key="action" type="button" className="cmp-save" disabled={amount <= 0} onClick={save}>
-            <span className="cmp-save-label">{b.save}</span>
+          <button key="action" type="button" className="composer-save" disabled={amount <= 0} onClick={save}>
+            <span className="composer-save-label">{b.save}</span>
           </button>
         }
       />
-      <p className="bud-snote">{b.editMessage(monthNo)}</p>
+      <p className="budget-snote">{b.editMessage(monthNo)}</p>
       <KeyboardHint action={b.save} />
     </div>
   );

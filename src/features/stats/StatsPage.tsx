@@ -21,7 +21,7 @@ import { YearView } from './YearView';
 import './stats.css';
 
 export function StatsPage() {
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const entries = useLedgerEntries(ctx, ledger.id);
   const categories = useCategories(ctx, ledger.id);
   const today = useToday();
@@ -48,7 +48,7 @@ export function StatsPage() {
   const range = month === currentMonth ? t.stats.rangeSoFar(m, Number(today.slice(8, 10))) : t.stats.rangeFull(m);
 
   const seg = (
-    <div className="st-seg" role="radiogroup" aria-label={t.stats.period}>
+    <div className="stats-seg" role="radiogroup" aria-label={t.stats.period}>
       {[false, true].map((value) => (
         <button
           key={String(value)}
@@ -72,14 +72,14 @@ export function StatsPage() {
       <IonPage>
         {/* desk-content: two columns, so not held to the reading width of the other pages. */}
         <IonContent fullscreen className={wide ? 'desk-content' : ''}>
-          <div className="st-wide">
-            <header className="st-top">
-              <div className="st-topbar with-seg">
+          <div className="stats-wide">
+            <header className="stats-top">
+              <div className="stats-topbar with-seg">
                 {seg}
-                <div className="st-nav">
+                <div className="stats-nav">
                   <button
                     type="button"
-                    className="st-iconbtn"
+                    className="stats-iconbtn"
                     aria-label={t.stats.year.prev}
                     disabled={year <= (firstYear(all, APP_TIME_ZONE) ?? currentYear)}
                     onClick={() => {
@@ -88,12 +88,12 @@ export function StatsPage() {
                   >
                     <IonIcon icon={chevronBack} aria-hidden="true" />
                   </button>
-                  <h1 className="st-month" data-testid="stats-year">
+                  <h1 className="stats-month" data-testid="stats-year">
                     {t.stats.year.label(year)}
                   </h1>
                   <button
                     type="button"
-                    className="st-iconbtn"
+                    className="stats-iconbtn"
                     aria-label={t.stats.year.next}
                     disabled={year >= currentYear}
                     onClick={() => {
@@ -135,13 +135,13 @@ export function StatsPage() {
   return (
     <IonPage>
       <IonContent fullscreen>
-        <header className="st-top">
-          <div className="st-topbar with-seg">
+        <header className="stats-top">
+          <div className="stats-topbar with-seg">
             {seg}
-            <div className="st-nav">
+            <div className="stats-nav">
               <button
                 type="button"
-                className="st-iconbtn"
+                className="stats-iconbtn"
                 aria-label={t.entries.prevMonth}
                 onClick={() => {
                   setMonth((x) => shiftMonth(x, -1));
@@ -149,12 +149,12 @@ export function StatsPage() {
               >
                 <IonIcon icon={chevronBack} aria-hidden="true" />
               </button>
-              <h1 className="st-month" data-testid="stats-month">
+              <h1 className="stats-month" data-testid="stats-month">
                 {monthLabel(month)}
               </h1>
               <button
                 type="button"
-                className="st-iconbtn"
+                className="stats-iconbtn"
                 aria-label={t.entries.nextMonth}
                 disabled={month >= currentMonth}
                 onClick={() => {
@@ -165,10 +165,10 @@ export function StatsPage() {
               </button>
             </div>
           </div>
-          <p className="st-range">{range}</p>
+          <p className="stats-range">{range}</p>
         </header>
 
-        <section className="st-summary">
+        <section className="stats-summary">
           {totals.expense > 0 ? (
             <Ring
               slices={slices}
@@ -178,9 +178,9 @@ export function StatsPage() {
               ariaLabel={t.stats.ringLabel(m)}
             />
           ) : (
-            <div className="st-noring" aria-hidden="true" />
+            <div className="stats-noring" aria-hidden="true" />
           )}
-          <dl className="st-kv" data-testid="stats-totals">
+          <dl className="stats-kv" data-testid="stats-totals">
             <div>
               <dt>{t.stats.income}</dt>
               <dd className="num mint">{formatMinor(totals.income, currency, { sign: 'always' })}</dd>
@@ -198,26 +198,26 @@ export function StatsPage() {
 
         {entries && totals.expense === 0 && <EmptyState icon={pieChartOutline} title={t.stats.emptyTitle} message={t.stats.emptyMessage} />}
 
-        <section className="st-sec">
-          <div className="st-sech">
-            <h2 className="st-sect">{t.stats.trend}</h2>
-            <span className="st-legend" aria-hidden="true">
-              <i className="st-sw spent" />
+        <section className="stats-sec">
+          <div className="stats-sech">
+            <h2 className="stats-sect">{t.stats.trend}</h2>
+            <span className="stats-legend" aria-hidden="true">
+              <i className="stats-sw spent" />
               {t.stats.legendSpent}
-              <i className="st-sw income" />
+              <i className="stats-sw income" />
               {t.stats.legendIncome}
             </span>
           </div>
           <TrendBars months={trend} selected={month} currency={currency} label={t.stats.trendLabel} onSelect={setMonth} />
-          <p className="st-hint">{t.stats.trendHint}</p>
+          <p className="stats-hint">{t.stats.trendHint}</p>
         </section>
 
         {ranking.length > 0 && (
-          <section className="st-sec">
-            <div className="st-sech">
-              <h2 className="st-sect">{t.stats.ranking}</h2>
+          <section className="stats-sec">
+            <div className="stats-sech">
+              <h2 className="stats-sect">{t.stats.ranking}</h2>
             </div>
-            <div className="st-rank" data-testid="ranking">
+            <div className="stats-rank" data-testid="ranking">
               {ranking.map((row, rank) => {
                 const category = categoryById.get(row.categoryId);
                 const percent = (row.shareBp / 100).toFixed(1);
@@ -227,21 +227,21 @@ export function StatsPage() {
                     routerLink={`/stats/category/${row.categoryId}/${month}`}
                     detail={false}
                     lines="none"
-                    className="st-rank-item"
+                    className="stats-rank-item"
                     data-testid="ranking-row"
                   >
-                    <div className="st-rank-row">
-                      <IonIcon icon={categoryIcon(category?.icon ?? 'other')} className="st-rank-icon" aria-hidden="true" />
-                      <span className="st-rank-name">{category?.name ?? '未分类'}</span>
-                      <span className="st-rank-count">
+                    <div className="stats-rank-row">
+                      <IonIcon icon={categoryIcon(category?.icon ?? 'other')} className="stats-rank-icon" aria-hidden="true" />
+                      <span className="stats-rank-name">{category?.name ?? '未分类'}</span>
+                      <span className="stats-rank-count">
                         {t.stats.count(row.count)}
-                        <span className="st-rank-pct num">{percent}%</span>
+                        <span className="stats-rank-pct num">{percent}%</span>
                       </span>
-                      <span className="st-rank-amt num">{formatMinor(row.total, currency)}</span>
-                      <span className="st-rank-bar" aria-hidden="true">
+                      <span className="stats-rank-amt num">{formatMinor(row.total, currency)}</span>
+                      <span className="stats-rank-bar" aria-hidden="true">
                         <span style={{ width: `${String(row.shareBp / 100)}%`, background: rankColor(rank) }} />
                       </span>
-                      <IonIcon icon={chevronForward} className="st-rank-chev" aria-hidden="true" />
+                      <IonIcon icon={chevronForward} className="stats-rank-chev" aria-hidden="true" />
                     </div>
                   </IonItem>
                 );

@@ -22,12 +22,12 @@ import './recurring.css';
 interface RecurringEditorProps {
   isOpen: boolean;
   /** The bill being edited; undefined to add one. */
-  rule?: Recurring;
+  recurring?: Recurring;
   onClose: () => void;
 }
 
-export function RecurringEditor({ isOpen, rule, onClose }: RecurringEditorProps) {
-  const { ctx, personalLedger: ledger } = useServices();
+export function RecurringEditor({ isOpen, recurring, onClose }: RecurringEditorProps) {
+  const { ctx, ledger } = useServices();
   const categories = useCategories(ctx, ledger.id);
   const accounts = useAccounts(ctx, ledger.id);
   const e = t.recurring.editor;
@@ -37,10 +37,12 @@ export function RecurringEditor({ isOpen, rule, onClose }: RecurringEditorProps)
       onDidDismiss={onClose}
       initialBreakpoint={1}
       breakpoints={[0, 1]}
-      className="rec-editor-modal"
-      aria-label={rule ? e.titleEdit : e.titleNew}
+      className="recurring-editor-modal"
+      aria-label={recurring ? e.titleEdit : e.titleNew}
     >
-      {isOpen && categories && accounts && <EditorBody rule={rule} categories={categories} accounts={accounts} onClose={onClose} />}
+      {isOpen && categories && accounts && (
+        <EditorBody recurring={recurring} categories={categories} accounts={accounts} onClose={onClose} />
+      )}
     </IonModal>
   );
 }
@@ -48,36 +50,36 @@ export function RecurringEditor({ isOpen, rule, onClose }: RecurringEditorProps)
 const FREQUENCIES: RecurringFrequency[] = ['weekly', 'monthly', 'yearly'];
 
 function EditorBody({
-  rule,
+  recurring,
   categories,
   accounts,
   onClose,
 }: {
-  rule?: Recurring;
+  recurring?: Recurring;
   categories: Category[];
   accounts: Account[];
   onClose: () => void;
 }) {
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const accountsOn = useAccountsEnabled();
   const digits = currencyDigits(ledger.baseCurrency);
   const today = useToday();
-  const active = accounts.filter((a) => !a.isArchived || a.id === rule?.accountId);
+  const active = accounts.filter((a) => !a.isArchived || a.id === recurring?.accountId);
   const e = t.recurring.editor;
 
-  const [type, setType] = useState<'expense' | 'income'>(rule?.type ?? 'expense');
-  const [amountText, setAmountText] = useState(rule ? minorToDecimalString(rule.amountMinor, digits) : '');
-  const [name, setName] = useState(rule?.name ?? '');
+  const [type, setType] = useState<'expense' | 'income'>(recurring?.type ?? 'expense');
+  const [amountText, setAmountText] = useState(recurring ? minorToDecimalString(recurring.amountMinor, digits) : '');
+  const [name, setName] = useState(recurring?.name ?? '');
   const [categoryByType, setCategoryByType] = useState<Record<'expense' | 'income', string | null>>({
-    expense: rule?.type === 'expense' ? rule.categoryId : null,
-    income: rule?.type === 'income' ? rule.categoryId : null,
+    expense: recurring?.type === 'expense' ? recurring.categoryId : null,
+    income: recurring?.type === 'income' ? recurring.categoryId : null,
   });
-  const [accountId, setAccountId] = useState(rule?.accountId ?? active[0]?.id ?? '');
-  const [frequency, setFrequency] = useState<RecurringFrequency>(rule?.frequency ?? 'monthly');
+  const [accountId, setAccountId] = useState(recurring?.accountId ?? active[0]?.id ?? '');
+  const [frequency, setFrequency] = useState<RecurringFrequency>(recurring?.frequency ?? 'monthly');
   // Editing: the schedule's next day reads more naturally than the original start.
-  const [startDate, setStartDate] = useState<DateKey>(rule ? (nextOccurrence(rule, today) ?? rule.startDate) : today);
-  const [endDate, setEndDate] = useState<DateKey | null>(rule?.endDate ?? null);
-  const [mode, setMode] = useState<RecurringMode>(rule?.mode ?? 'confirm');
+  const [startDate, setStartDate] = useState<DateKey>(recurring ? (nextOccurrence(recurring, today) ?? recurring.startDate) : today);
+  const [endDate, setEndDate] = useState<DateKey | null>(recurring?.endDate ?? null);
+  const [mode, setMode] = useState<RecurringMode>(recurring?.mode ?? 'confirm');
   const [picker, setPicker] = useState<'start' | 'end' | 'end-menu' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState(false);
@@ -108,12 +110,14 @@ function EditorBody({
       frequency,
       // Editing keeps the original anchor unless the user moved the date.
       startDate:
-        rule && startDate === (nextOccurrence(rule, today) ?? rule.startDate) && frequency === rule.frequency ? rule.startDate : startDate,
+        recurring && startDate === (nextOccurrence(recurring, today) ?? recurring.startDate) && frequency === recurring.frequency
+          ? recurring.startDate
+          : startDate,
       endDate: endDate !== null && endDate < startDate ? startDate : endDate,
       mode,
     };
     try {
-      if (rule) await updateRecurring(ctx, rule.id, input, today);
+      if (recurring) await updateRecurring(ctx, recurring.id, input, today);
       else await addRecurring(ctx, input, today);
       onClose();
     } catch (err) {
@@ -124,26 +128,26 @@ function EditorBody({
   }
 
   return (
-    <IonContent className="acced-content">
+    <IonContent className="editor-content">
       <form
-        className="acced"
+        className="editor"
         onSubmit={(ev) => {
           ev.preventDefault();
           void save();
         }}
       >
-        <div className="acced-head">
-          <button type="button" className="acced-link" onClick={onClose}>
+        <div className="editor-head">
+          <button type="button" className="editor-link" onClick={onClose}>
             {t.common.cancel}
           </button>
-          <h2 className="acced-title">{rule ? e.titleEdit : e.titleNew}</h2>
-          <button type="submit" className="acced-link strong" disabled={!canSave}>
+          <h2 className="editor-title">{recurring ? e.titleEdit : e.titleNew}</h2>
+          <button type="submit" className="editor-link strong" disabled={!canSave}>
             {e.save}
           </button>
         </div>
 
         <IonSegment
-          className="rec-seg"
+          className="recurring-seg"
           value={type}
           onIonChange={(ev) => {
             const v = ev.detail.value;
@@ -154,10 +158,10 @@ function EditorBody({
           <IonSegmentButton value="income">{t.composer.types.income}</IonSegmentButton>
         </IonSegment>
 
-        <label className="acced-field">
+        <label className="editor-field">
           <span>{e.amount}</span>
-          <div className="acced-amount">
-            <span className="acced-rm">RM</span>
+          <div className="editor-amount">
+            <span className="editor-rm">RM</span>
             <input
               inputMode="decimal"
               placeholder="0.00"
@@ -170,7 +174,7 @@ function EditorBody({
           </div>
         </label>
 
-        <label className="acced-field">
+        <label className="editor-field">
           <span>{e.name}</span>
           <input
             value={name}
@@ -183,16 +187,16 @@ function EditorBody({
           />
         </label>
 
-        <div className="acced-field" role="radiogroup" aria-label={e.category}>
+        <div className="editor-field" role="radiogroup" aria-label={e.category}>
           <span>{e.category}</span>
-          <div className="flt-chips">
+          <div className="filter-chips">
             {shown.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 role="radio"
                 aria-checked={c.id === categoryId}
-                className={`flt-chip${c.id === categoryId ? ' on' : ''}`}
+                className={`filter-chip${c.id === categoryId ? ' on' : ''}`}
                 onClick={() => {
                   setCategoryByType((prev) => ({ ...prev, [type]: c.id }));
                 }}
@@ -205,16 +209,16 @@ function EditorBody({
         </div>
 
         {(accountsOn || active.length > 1) && (
-          <div className="acced-field" role="radiogroup" aria-label={e.account}>
+          <div className="editor-field" role="radiogroup" aria-label={e.account}>
             <span>{e.account}</span>
-            <div className="flt-chips">
+            <div className="filter-chips">
               {active.map((a) => (
                 <button
                   key={a.id}
                   type="button"
                   role="radio"
                   aria-checked={a.id === accountId}
-                  className={`flt-chip${a.id === accountId ? ' on' : ''}`}
+                  className={`filter-chip${a.id === accountId ? ' on' : ''}`}
                   onClick={() => {
                     setAccountId(a.id);
                   }}
@@ -227,16 +231,16 @@ function EditorBody({
           </div>
         )}
 
-        <div className="acced-field">
+        <div className="editor-field">
           <span>{e.repeat}</span>
-          <div className="rec-freq" role="radiogroup" aria-label={e.repeat}>
+          <div className="recurring-freq" role="radiogroup" aria-label={e.repeat}>
             {FREQUENCIES.map((f) => (
               <button
                 key={f}
                 type="button"
                 role="radio"
                 aria-checked={f === frequency}
-                className={`rec-freq-b${f === frequency ? ' on' : ''}`}
+                className={`recurring-freq-b${f === frequency ? ' on' : ''}`}
                 onClick={() => {
                   setFrequency(f);
                 }}
@@ -247,13 +251,13 @@ function EditorBody({
           </div>
           <button
             type="button"
-            className="rec-row"
+            className="recurring-row"
             onClick={() => {
               setPicker('start');
             }}
           >
-            <span className="rec-row-k">{rule ? e.nextDate : e.firstDate}</span>
-            <span className="rec-row-v num">
+            <span className="recurring-row-k">{recurring ? e.nextDate : e.firstDate}</span>
+            <span className="recurring-row-v num">
               {dateLabel(startDate, today)}
               <em>{scheduleLabel({ frequency, startDate })}</em>
             </span>
@@ -262,18 +266,18 @@ function EditorBody({
           {startDate < today && <small>{e.firstHint}</small>}
           <button
             type="button"
-            className="rec-row"
+            className="recurring-row"
             onClick={() => {
               setPicker('end-menu');
             }}
           >
-            <span className="rec-row-k">{e.end}</span>
-            <span className="rec-row-v num">{endDate === null ? e.endNever : dateLabel(endDate, today)}</span>
+            <span className="recurring-row-k">{e.end}</span>
+            <span className="recurring-row-v num">{endDate === null ? e.endNever : dateLabel(endDate, today)}</span>
             <IonIcon icon={chevronForward} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="acced-field" role="radiogroup" aria-label={e.whenDue}>
+        <div className="editor-field" role="radiogroup" aria-label={e.whenDue}>
           <span>{e.whenDue}</span>
           {(
             [
@@ -286,7 +290,7 @@ function EditorBody({
               type="button"
               role="radio"
               aria-checked={mode === value}
-              className={`rec-choice${mode === value ? ' on' : ''}`}
+              className={`recurring-choice${mode === value ? ' on' : ''}`}
               onClick={() => {
                 setMode(value);
               }}
@@ -297,12 +301,12 @@ function EditorBody({
           ))}
         </div>
 
-        {error && <p className="acced-error rec-error">{e.failed}</p>}
+        {error && <p className="editor-error recurring-error">{e.failed}</p>}
 
-        {rule && (
+        {recurring && (
           <button
             type="button"
-            className="rec-delete"
+            className="recurring-delete"
             onClick={() => {
               setConfirmDelete(true);
             }}
@@ -342,14 +346,14 @@ function EditorBody({
         isOpen={picker === 'start' || picker === 'end'}
         initialBreakpoint={1}
         breakpoints={[0, 1]}
-        className="cmp-time-modal"
+        className="composer-time-modal"
         onDidDismiss={() => {
           setPicker(null);
         }}
       >
-        <div className="rec-datehead">
+        <div className="recurring-datehead">
           <IonIcon icon={calendarOutline} aria-hidden="true" />
-          {picker === 'end' ? e.end : rule ? e.nextDate : e.firstDate}
+          {picker === 'end' ? e.end : recurring ? e.nextDate : e.firstDate}
         </div>
         <IonDatetime
           presentation="date"
@@ -383,7 +387,7 @@ function EditorBody({
             text: e.deleteConfirm,
             role: 'destructive',
             handler: () => {
-              if (rule) void deleteRecurring(ctx, rule.id).then(onClose);
+              if (recurring) void deleteRecurring(ctx, recurring.id).then(onClose);
             },
           },
         ]}

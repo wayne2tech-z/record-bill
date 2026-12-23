@@ -52,7 +52,7 @@ export function EntryComposer({ isOpen, editing, preset, presentingElement, onCl
       isOpen={isOpen}
       presentingElement={presentingElement}
       onDidDismiss={onClose}
-      className="cmp-modal"
+      className="composer-modal"
       aria-label={editing ? t.composer.titleEdit : t.composer.titleNew}
     >
       {isOpen && <ComposerBody editing={editing} preset={preset} onClose={onClose} onSaved={onSaved} />}
@@ -71,15 +71,14 @@ type BodyProps = Omit<EntryComposerProps, 'isOpen' | 'presentingElement'>;
 
 /** Waits for the accounts so the draft starts with the real default account in its state. */
 function ComposerBody(props: BodyProps) {
-  const { ctx, personalLedger } = useServices();
-  const accounts = useAccounts(ctx, personalLedger.id);
-  if (!accounts) return <IonContent className="cmp-content" />;
+  const { ctx, ledger } = useServices();
+  const accounts = useAccounts(ctx, ledger.id);
+  if (!accounts) return <IonContent className="composer-content" />;
   return <ComposerForm {...props} accounts={accounts} />;
 }
 
 function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps & { accounts: Account[] }) {
-  const { ctx, prefs, personalLedger } = useServices();
-  const ledger = personalLedger;
+  const { ctx, prefs, ledger } = useServices();
   const digits = currencyDigits(ledger.baseCurrency);
   const categories = useCategories(ctx, ledger.id);
   const allEntries = useLedgerEntries(ctx, ledger.id);
@@ -152,15 +151,15 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
   const accountType = (id: string | null): Account['type'] | undefined => (id ? accountById.get(id)?.type : undefined);
 
   return (
-    <IonContent scrollY={false} className="cmp-content">
-      <div className="cmp" ref={sheetBox}>
-        <div className="cmp-head">
-          <button type="button" className="cmp-cancel" onClick={onClose}>
+    <IonContent scrollY={false} className="composer-content">
+      <div className="composer" ref={sheetBox}>
+        <div className="composer-head">
+          <button type="button" className="composer-cancel" onClick={onClose}>
             {t.common.cancel}
           </button>
           <IonSegment
             value={effective.type}
-            className="cmp-seg"
+            className="composer-seg"
             onIonChange={(e) => {
               const value = e.detail.value as EntryType | undefined;
               if (value) dispatch({ kind: 'type', type: value, accounts });
@@ -175,28 +174,28 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
               </IonSegmentButton>
             ))}
           </IonSegment>
-          <span className="cmp-head-spacer" />
+          <span className="composer-head-spacer" />
         </div>
 
-        <div className="cmp-amount" aria-live="polite">
-          <div className="cmp-amount-text">
-            <div className="cmp-amount-label">{t.composer.amountLabel[effective.type]}</div>
-            <div className="cmp-amount-line" data-testid="composer-amount" aria-label={formatMinor(amount, ledger.baseCurrency)}>
-              <span className="cmp-amount-rm">RM</span>
+        <div className="composer-amount" aria-live="polite">
+          <div className="composer-amount-text">
+            <div className="composer-amount-label">{t.composer.amountLabel[effective.type]}</div>
+            <div className="composer-amount-line" data-testid="composer-amount" aria-label={formatMinor(amount, ledger.baseCurrency)}>
+              <span className="composer-amount-rm">RM</span>
               <span
-                className={`cmp-amount-num num${effective.amountText === '' ? ' empty' : ''}`}
-                style={fitFigure(groupTyped(effective.amountText) || '0', 'var(--cmp-amount-size)', '100vw - 150px')}
+                className={`composer-amount-num num${effective.amountText === '' ? ' empty' : ''}`}
+                style={fitFigure(groupTyped(effective.amountText) || '0', 'var(--composer-amount-size)', '100vw - 150px')}
               >
                 {effective.amountText === '' ? '0' : groupTyped(effective.amountText)}
               </span>
-              <span className="cmp-caret" aria-hidden="true" />
+              <span className="composer-caret" aria-hidden="true" />
             </div>
           </div>
         </div>
 
-        <div className="cmp-middle" ref={middleBox}>
+        <div className="composer-middle" ref={middleBox}>
           {effective.type === 'transfer' ? (
-            <div className="cmp-move">
+            <div className="composer-move">
               {(['account', 'toAccount'] as const).map((which) => {
                 const id = which === 'account' ? effective.accountId : effective.toAccountId;
                 const dead = which === 'toAccount' && !canTransfer;
@@ -204,25 +203,25 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
                   <button
                     key={which}
                     type="button"
-                    className="cmp-move-row"
+                    className="composer-move-row"
                     disabled={dead}
                     onClick={() => {
                       setPicker(which);
                     }}
                   >
-                    <span className="cmp-move-k">{which === 'account' ? t.composer.from : t.composer.to}</span>
+                    <span className="composer-move-k">{which === 'account' ? t.composer.from : t.composer.to}</span>
                     <IonIcon icon={accountIcon(accountType(id))} aria-hidden="true" />
-                    <span className="cmp-move-name">
+                    <span className="composer-move-name">
                       {accountName(id) || (canTransfer ? t.composer.pickAccount : t.composer.noOtherAccount)}
                     </span>
-                    {!dead && <IonIcon icon={chevronForward} className="cmp-move-chev" aria-hidden="true" />}
+                    {!dead && <IonIcon icon={chevronForward} className="composer-move-chev" aria-hidden="true" />}
                   </button>
                 );
               })}
-              <p className="cmp-move-note">{canTransfer ? t.composer.transferNote : t.composer.needTwoAccounts}</p>
+              <p className="composer-move-note">{canTransfer ? t.composer.transferNote : t.composer.needTwoAccounts}</p>
             </div>
           ) : (
-            <div className="cmp-cats" role="radiogroup" aria-label="分类">
+            <div className="composer-cats" role="radiogroup" aria-label="分类">
               {orderedCategories.map((category) => {
                 const on = selectedCategory(effective) === category.id;
                 return (
@@ -231,7 +230,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    className={`cmp-cat${on ? ' on' : ''}`}
+                    className={`composer-cat${on ? ' on' : ''}`}
                     onClick={() => {
                       dispatch({ kind: 'category', id: category.id });
                     }}
@@ -246,12 +245,12 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
           {/* In the scrolling middle with the categories: at large text it scrolls with them
               instead of squeezing them. */}
           {noteSuggestions.length > 0 && (
-            <div className="cmp-sugg" role="group" aria-label={t.composer.noteSuggestions}>
+            <div className="composer-sugg" role="group" aria-label={t.composer.noteSuggestions}>
               {noteSuggestions.map((suggestion) => (
                 <button
                   key={suggestion.note}
                   type="button"
-                  className="cmp-sugg-chip"
+                  className="composer-sugg-chip"
                   onClick={() => {
                     dispatch({ kind: 'note', text: suggestion.note });
                     // Picked before a category: file it where this note usually goes.
@@ -270,23 +269,23 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
           )}
         </div>
 
-        <div className="cmp-meta" ref={metaRow}>
+        <div className="composer-meta" ref={metaRow}>
           {effective.type !== 'transfer' && accountsOn && (
             <button
               type="button"
-              className="cmp-chip"
+              className="composer-chip"
               onClick={() => {
                 setPicker('account');
               }}
             >
               <IonIcon icon={accountIcon(accountType(effective.accountId))} aria-hidden="true" />
               <span>{accountName(effective.accountId) || t.composer.pickAccount}</span>
-              <IonIcon icon={chevronDown} className="cmp-chip-chev" aria-hidden="true" />
+              <IonIcon icon={chevronDown} className="composer-chip-chev" aria-hidden="true" />
             </button>
           )}
           <button
             type="button"
-            className="cmp-chip"
+            className="composer-chip"
             onClick={() => {
               setPicker('time');
             }}
@@ -296,7 +295,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
           </button>
           <input
             ref={noteInput}
-            className="cmp-note"
+            className="composer-note"
             placeholder={t.composer.notePlaceholder}
             value={effective.note}
             maxLength={100}
@@ -316,7 +315,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
             <button
               key="action"
               type="button"
-              className="cmp-save"
+              className="composer-save"
               disabled={blocker !== null || saving}
               onClick={() => void save()}
               aria-label={
@@ -325,9 +324,9 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
                   : `${t.composer.save}（${t.composer.blocker[blocker]}）`
               }
             >
-              <span className="cmp-save-label">{t.composer.save}</span>
+              <span className="composer-save-label">{t.composer.save}</span>
               {blocker !== null && blocker !== 'amount' && (
-                <span className="cmp-save-hint">
+                <span className="composer-save-hint">
                   {canTransfer || effective.type !== 'transfer' ? t.composer.blocker[blocker] : t.composer.addAccountFirst}
                 </span>
               )}
@@ -358,7 +357,7 @@ function ComposerForm({ editing, preset, onClose, onSaved, accounts }: BodyProps
         isOpen={picker === 'time'}
         initialBreakpoint={1}
         breakpoints={[0, 1]}
-        className="cmp-time-modal"
+        className="composer-time-modal"
         onDidDismiss={() => {
           setPicker(null);
         }}

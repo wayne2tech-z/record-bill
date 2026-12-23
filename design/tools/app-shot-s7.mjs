@@ -27,7 +27,7 @@ for (const scheme of ['light', 'dark']) {
     await page.waitForTimeout(450);
     await page.screenshot({ path: `${outDir}/${label}-${name}${size}-${scheme}.png` });
   };
-  const editor = page.locator('ion-modal.cat-editor-modal').filter({ visible: true });
+  const editor = page.locator('ion-modal.category-editor-modal').filter({ visible: true });
 
   await page.getByRole('tab', { name: '设置' }).click();
   await shot('settings');

@@ -29,7 +29,7 @@ async function recordLunch(page: Page) {
   await page.getByRole('button', { name: '记一笔' }).click();
   await typeAmount(page, '8.5');
   await composer(page).getByRole('radio', { name: '餐饮' }).click();
-  await composer(page).locator('.cmp-note').fill('午餐');
+  await composer(page).locator('.composer-note').fill('午餐');
   await composer(page)
     .getByRole('button', { name: /^记下 RM/ })
     .click();
@@ -53,7 +53,7 @@ test('with only the cash account, accounts stay out of the way', async ({ page }
   await expect(rows(page).first()).not.toContainText('现金');
 
   await page.getByRole('button', { name: '筛选' }).click();
-  const filter = page.locator('ion-modal.flt-modal').filter({ visible: true });
+  const filter = page.locator('ion-modal.filter-modal').filter({ visible: true });
   await expect(filter.getByRole('heading', { name: '分类' })).toBeVisible();
   await expect(filter.getByRole('heading', { name: '账户' })).toHaveCount(0);
 });

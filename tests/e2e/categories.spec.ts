@@ -12,7 +12,7 @@ function catRows(page: Page) {
 }
 
 function editor(page: Page) {
-  return page.locator('ion-modal.cat-editor-modal').filter({ visible: true });
+  return page.locator('ion-modal.category-editor-modal').filter({ visible: true });
 }
 
 async function composerCategories(page: Page): Promise<string[]> {

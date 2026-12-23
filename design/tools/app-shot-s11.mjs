@@ -30,7 +30,7 @@ for (const [size, scheme] of [[14, 'light'], [33, 'light'], [33, 'dark']]) {
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${outDir}/${label}-${name}-${String(size)}pt-${scheme}.png` });
   };
-  const sheet = page.locator('ion-modal.cmp-modal').filter({ visible: true });
+  const sheet = page.locator('ion-modal.composer-modal').filter({ visible: true });
 
   await shot('entries');
   await page.getByRole('button', { name: '记一笔' }).click();
@@ -48,7 +48,7 @@ for (const [size, scheme] of [[14, 'light'], [33, 'light'], [33, 'dark']]) {
   await shot('settings');
   await page.getByText('分类', { exact: true }).click();
   await page.getByTestId('category-row').nth(1).click();
-  await page.locator('ion-modal.cat-editor-modal').filter({ visible: true }).getByRole('button', { name: '上移' }).waitFor();
+  await page.locator('ion-modal.category-editor-modal').filter({ visible: true }).getByRole('button', { name: '上移' }).waitFor();
   await shot('cat-editor');
   await browser.close();
 }

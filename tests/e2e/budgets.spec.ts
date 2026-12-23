@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 function sheet(page: Page) {
-  return page.locator('ion-modal.bud-modal').filter({ visible: true });
+  return page.locator('ion-modal.budget-modal').filter({ visible: true });
 }
 
 async function typeBudget(page: Page, amount: string) {
@@ -41,7 +41,7 @@ test('账单 says so in red when the month went over its budget', async ({ page 
   await typeBudget(page, '100');
   await page.getByRole('button', { name: '返回账单' }).click();
   await expect(page.getByTestId('budget-line')).toHaveText('超出 RM\u00a020.00');
-  await expect(page.getByTestId('budget-line')).toHaveClass(/bud-over/);
+  await expect(page.getByTestId('budget-line')).toHaveClass(/budget-over/);
 });
 
 test('a category budget: over is red, typing replaces the old amount, 不设了 removes it', async ({ page }) => {
@@ -56,7 +56,7 @@ test('a category budget: over is red, typing replaces the old amount, 不设了 
 
   const row = page.getByTestId('budget-row').filter({ hasText: '餐饮' });
   await expect(row).toContainText('超出 RM\u00a010.00');
-  await expect(row.locator('.bud-over').first()).toBeVisible();
+  await expect(row.locator('.budget-over').first()).toBeVisible();
 
   await row.click();
   await expect(sheet(page).getByTestId('budget-amount')).toContainText('50');

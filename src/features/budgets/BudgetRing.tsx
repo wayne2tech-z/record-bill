@@ -10,7 +10,7 @@ export function BudgetRing({ percent, tick }: { percent: number | null; tick: nu
   const mid = SIZE / 2;
   const used = Math.min(100, percent ?? 0) / 100;
   return (
-    <span className="bud-ring">
+    <span className="budget-ring">
       <svg viewBox={`0 0 ${String(SIZE)} ${String(SIZE)}`} aria-hidden="true">
         <g transform={`rotate(-90 ${String(mid)} ${String(mid)})`}>
           <circle cx={mid} cy={mid} r={R} fill="none" stroke="var(--app-track)" strokeWidth={STROKE} />
@@ -40,13 +40,13 @@ export function BudgetRing({ percent, tick }: { percent: number | null; tick: nu
           )}
         </g>
       </svg>
-      <span className="bud-ringmid">
+      <span className="budget-ringmid">
         {percent === null ? (
-          <span className="bud-sub">{t.budget.ringEmpty}</span>
+          <span className="budget-sub">{t.budget.ringEmpty}</span>
         ) : (
           <>
-            <span className="bud-sub">{t.budget.ringUsed}</span>
-            <b className={`num${percent > 100 ? ' bud-over' : ''}`}>{percent}%</b>
+            <span className="budget-sub">{t.budget.ringUsed}</span>
+            <b className={`num${percent > 100 ? ' budget-over' : ''}`}>{percent}%</b>
           </>
         )}
       </span>

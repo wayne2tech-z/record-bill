@@ -107,8 +107,8 @@ export function DataSection() {
 
   return (
     <>
-      <h2 className="set-grouph">{s.dataGroup}</h2>
-      <div className="set-group">
+      <h2 className="settings-grouph">{s.dataGroup}</h2>
+      <div className="settings-group">
         <DataRow
           testId="export-backup"
           icon={cloudUploadOutline}
@@ -138,7 +138,7 @@ export function DataSection() {
           }}
         />
       </div>
-      <p className="set-foot" data-testid="last-backup">
+      <p className="settings-foot" data-testid="last-backup">
         {s.lastBackup(backupAgo(lastBackupAt, today))}
         <br />
         {s.dataFoot}
@@ -212,16 +212,16 @@ function DataRow(props: { testId: string; icon: string; label: string; hint?: st
       button
       detail={false}
       lines="none"
-      className="set-item"
+      className="settings-item"
       data-testid={props.testId}
       disabled={props.disabled}
       onClick={props.onClick}
     >
-      <div className="set-row">
-        <IonIcon icon={props.icon} className="set-icon" aria-hidden="true" />
-        <span className="set-label">
+      <div className="settings-row">
+        <IonIcon icon={props.icon} className="settings-icon" aria-hidden="true" />
+        <span className="settings-label">
           {props.label}
-          {props.hint && <span className="set-sub">{props.hint}</span>}
+          {props.hint && <span className="settings-sub">{props.hint}</span>}
         </span>
       </div>
     </IonItem>

@@ -1,10 +1,10 @@
 /* 账单 page top: the month, then one card with the big number, the budget ring and three figures. */
 
-.bill-top {
+.entries-top {
   padding: calc(env(safe-area-inset-top) + 6px) 20px 4px;
   color: var(--app-text);
 }
-.bill-topbar {
+.entries-topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -12,13 +12,13 @@
   min-height: 44px;
   margin: 0 -10px;
 }
-.bill-month {
+.entries-month {
   margin: 0;
   font-size: calc(17 * var(--u));
   font-weight: 600;
 }
 /* On the phone's 账单 page the month is the title, with its arrows after it. */
-.bill-top .bill-month {
+.entries-top .entries-month {
   margin: 0 2px 0 10px;
   padding: 0;
   /* Shares its line with four buttons, so the largest text sizes stop growing. */
@@ -26,28 +26,28 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.bill-top .bill-month small {
+.entries-top .entries-month small {
   margin-left: 6px;
   font-size: min(calc(14 * var(--u)), 18px);
   font-weight: 500;
   color: var(--app-muted);
 }
 /* The arrows step back behind the month. */
-.bill-top .bill-monthnav .bill-iconbtn {
+.entries-top .entries-monthnav .entries-iconbtn {
   font-size: 19px;
 }
-.bill-top .bill-monthnav .bill-iconbtn:not(:disabled) {
+.entries-top .entries-monthnav .entries-iconbtn:not(:disabled) {
   color: var(--app-muted);
 }
 /* 本月已花 and the 「预算 ›」 link on one line. */
-.bill-labelrow {
+.entries-labelrow {
   display: flex;
   align-items: center;
   margin-top: 6px;
   justify-content: space-between;
   gap: 12px;
 }
-.bill-budgetlink {
+.entries-budgetlink {
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -60,26 +60,26 @@
   font-family: inherit;
   font-size: calc(14 * var(--u));
 }
-.bill-budgetlink ion-icon {
+.entries-budgetlink ion-icon {
   font-size: 15px;
 }
-.bill-labelrow .bill-biglabel {
+.entries-labelrow .entries-biglabel {
   margin-top: 0;
 }
-.desk-card .bill-labelrow {
+.desk-card .entries-labelrow {
   margin-top: 0;
 }
-.desk-card .bill-budgetlink {
+.desk-card .entries-budgetlink {
   min-height: 0;
   margin: 0;
   font-size: 13px;
 }
-.bill-budgetline {
+.entries-budgetline {
   margin-top: 8px;
   font-size: calc(14 * var(--u));
   color: var(--app-muted);
 }
-.desk-card .bill-budgetline {
+.desk-card .entries-budgetline {
   margin-top: 4px;
   font-size: 12px;
 }
@@ -89,46 +89,46 @@
   font-size: 13px;
   color: var(--app-muted);
 }
-.bill-biglabel {
+.entries-biglabel {
   margin-top: 6px;
   font-size: calc(14 * var(--u));
   color: var(--app-muted);
 }
-.bill-bigline {
+.entries-bigline {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   column-gap: 6px;
   margin-top: 2px;
 }
-.bill-bigrm {
+.entries-bigrm {
   font-size: calc(20 * var(--u));
   font-weight: 600;
   font-stretch: 85%;
   padding-bottom: 0.4em;
 }
-.bill-big {
+.entries-big {
   font-size: min(calc(56 * var(--u)), 68px);
   line-height: 1;
   font-weight: 700;
   font-stretch: 78%;
   letter-spacing: -0.01em;
 }
-.bill-prog {
+.entries-prog {
   position: relative;
   height: 14px;
   margin-top: 14px;
   border-radius: 7px;
   background: var(--app-track);
 }
-.bill-prog-fill {
+.entries-prog-fill {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 7px;
   background: var(--app-orange);
   transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.bill-prog-tick {
+.entries-prog-tick {
   position: absolute;
   top: -5px;
   bottom: -5px;
@@ -137,7 +137,7 @@
   border-radius: 1px;
   background: var(--app-text);
 }
-.bill-proglab {
+.entries-proglab {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -145,42 +145,42 @@
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.bill-card {
+.entries-card {
   margin: 6px -4px 0;
   padding: 18px 18px 16px;
   border-radius: 18px;
   background: var(--app-surface);
 }
-.bill-cardtop {
+.entries-cardtop {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.bill-cardmain {
+.entries-cardmain {
   flex: 1;
   min-width: 0;
 }
-.bill-card .bill-biglabel {
+.entries-card .entries-biglabel {
   margin-top: 0;
 }
-.bill-card .bill-bigline {
+.entries-card .entries-bigline {
   flex-wrap: nowrap;
   align-items: baseline;
   column-gap: 5px;
   margin: 8px 0 9px;
 }
-.bill-card .bill-bigrm {
+.entries-card .entries-bigrm {
   padding: 0;
   font-size: min(calc(18 * var(--u)), 22px);
 }
-.bill-under {
+.entries-under {
   font-size: calc(14 * var(--u));
   line-height: 1.35;
   color: var(--app-muted);
 }
-.bill-ringbtn {
+.entries-ringbtn {
   flex: none;
   padding: 0;
   border-radius: 50%;
@@ -189,23 +189,23 @@
   font-family: inherit;
 }
 /* The whole upper part of the card opens the budget, not just the ring. */
-.bill-ringbtn::after {
+.entries-ringbtn::after {
   content: '';
   position: absolute;
   inset: -18px -18px 0;
 }
-.bill-ringbtn .bud-ring {
+.entries-ringbtn .budget-ring {
   display: block;
   width: 88px;
   height: 88px;
 }
-.bill-ringbtn .bud-ringmid b {
+.entries-ringbtn .budget-ringmid b {
   font-size: min(calc(21 * var(--u)), 23px);
 }
-.bill-ringbtn .bud-ringmid .bud-sub {
+.entries-ringbtn .budget-ringmid .budget-sub {
   font-size: min(calc(12 * var(--u)), 13px);
 }
-.bill-setbudget {
+.entries-setbudget {
   flex: none;
   min-height: var(--app-min-target);
   padding: 0 16px;
@@ -216,7 +216,7 @@
   font-size: min(calc(14 * var(--u)), 18px);
   font-weight: 600;
 }
-.bill-facts {
+.entries-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 14px;
@@ -224,17 +224,17 @@
   padding-top: 14px;
   border-top: 1px solid var(--app-hair);
 }
-.bill-facts > div {
+.entries-facts > div {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 4px;
 }
-.bill-lab {
+.entries-lab {
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.bill-v {
+.entries-v {
   line-height: 1.3;
   font-size: calc(16 * var(--u));
   font-weight: 650;
@@ -245,19 +245,19 @@
 }
 
 /* ---- top bar: month switcher, search, filter ---- */
-.bill-month-all {
+.entries-month-all {
   padding-left: 10px;
 }
-.bill-monthnav {
+.entries-monthnav {
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.bill-tools {
+.entries-tools {
   display: flex;
   align-items: center;
 }
-.bill-iconbtn {
+.entries-iconbtn {
   position: relative;
   min-width: var(--app-min-target);
   min-height: var(--app-min-target);
@@ -269,13 +269,13 @@
   color: var(--app-text);
   font-size: 22px;
 }
-.bill-iconbtn:disabled {
+.entries-iconbtn:disabled {
   color: var(--app-rail);
 }
-.bill-iconbtn.on {
+.entries-iconbtn.on {
   background: var(--app-surface2);
 }
-.bill-badge {
+.entries-badge {
   position: absolute;
   top: 6px;
   right: 4px;
@@ -289,7 +289,7 @@
   font-weight: 700;
   line-height: 16px;
 }
-.bill-search {
+.entries-search {
   flex: 1;
   padding: 0;
   --background: var(--app-surface2);
@@ -299,12 +299,12 @@
   --cancel-button-color: var(--app-text);
 }
 /* WebKit draws its own clear button in search inputs; Ionic already has one. */
-.bill-search input::-webkit-search-cancel-button {
+.entries-search input::-webkit-search-cancel-button {
   display: none;
 }
 
 /* ---- search / filter summary ---- */
-.bill-results {
+.entries-results {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -312,11 +312,11 @@
   padding: 10px 0 12px;
   border-bottom: 1px solid var(--app-hair);
 }
-.bill-results-n {
+.entries-results-n {
   font-size: calc(20 * var(--u));
   font-weight: 700;
 }
-.bill-clear {
+.entries-clear {
   margin-left: auto;
   min-height: var(--app-min-target);
   background: none;
@@ -338,20 +338,20 @@ ion-content.list-page::part(scroll) {
 ion-content.list-page > * {
   flex-shrink: 0;
 }
-ion-content.list-page > .el {
+ion-content.list-page > .entry {
   flex-grow: 1;
 }
 
-.el {
+.entry {
   margin-top: 12px;
   padding-bottom: 32px;
   border-radius: 16px 16px 0 0;
   background: var(--app-surface);
 }
-.el-day:first-child .el-dayh {
+.entry-day:first-child .entry-dayh {
   border-radius: 16px 16px 0 0;
 }
-.el-dayh {
+.entry-dayh {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -360,7 +360,7 @@ ion-content.list-page > .el {
   background: var(--app-band);
   border-bottom: 1px solid var(--app-hair);
 }
-.el-dayt {
+.entry-dayt {
   flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
@@ -371,19 +371,19 @@ ion-content.list-page > .el {
   font-size: calc(14 * var(--u));
   font-weight: 600;
 }
-.el-dsub {
+.entry-dsub {
   font-size: calc(13 * var(--u));
   font-weight: 400;
   color: var(--app-muted);
 }
-.el-dsum {
+.entry-dsum {
   margin-left: auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 2px 14px;
 }
-.el-dsum-item {
+.entry-dsum-item {
   display: flex;
   align-items: baseline;
   gap: 5px;
@@ -391,22 +391,22 @@ ion-content.list-page > .el {
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.el-dsum-item .num {
+.entry-dsum-item .num {
   font-size: calc(14 * var(--u));
   font-weight: 600;
   font-stretch: 92%;
   color: var(--app-text);
 }
-.el-dsum-item.mint,
-.el-dsum-item.mint .num {
+.entry-dsum-item.mint,
+.entry-dsum-item.mint .num {
   color: var(--app-mint-text);
 }
 
-.el-slide {
+.entry-slide {
   background: var(--app-surface);
 }
 /* A hairline between rows of one day, starting after the icon (iOS list style). */
-.el-slide + .el-slide::before {
+.entry-slide + .entry-slide::before {
   content: '';
   position: absolute;
   z-index: 2;
@@ -418,10 +418,10 @@ ion-content.list-page > .el {
   pointer-events: none;
 }
 /* iOS mode draws a bottom border under the swipe options; the rows have their own hairlines. */
-.el-slide ion-item-options {
+.entry-slide ion-item-options {
   border-bottom: 0;
 }
-.el-item {
+.entry-item {
   --background: var(--app-surface);
   --background-activated: var(--app-surface2);
   --background-focused: var(--app-surface2);
@@ -432,7 +432,7 @@ ion-content.list-page > .el {
   --min-height: 0;
   --color: var(--app-text);
 }
-.el-row {
+.entry-row {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
   column-gap: 12px;
@@ -441,7 +441,7 @@ ion-content.list-page > .el {
   min-height: 62px;
   padding: 10px 20px;
 }
-.el-ic {
+.entry-ic {
   display: grid;
   place-items: center;
   width: 40px;
@@ -451,10 +451,10 @@ ion-content.list-page > .el {
   color: var(--tone-fg);
   font-size: 20px;
 }
-.el-ic.fresh {
-  animation: el-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.entry-ic.fresh {
+  animation: entry-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-@keyframes el-pop {
+@keyframes entry-pop {
   from {
     transform: scale(0.4);
     opacity: 0;
@@ -465,17 +465,17 @@ ion-content.list-page > .el {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .el-ic.fresh {
+  .entry-ic.fresh {
     animation: none;
   }
 }
-.el-main {
+.entry-main {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
-.el-name {
+.entry-name {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -484,13 +484,13 @@ ion-content.list-page > .el {
   font-weight: 500;
   line-height: 1.3;
 }
-.el-title {
+.entry-title {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.el-fresh {
+.entry-fresh {
   flex: none;
   padding: 0 6px;
   border: 1px solid var(--app-rail);
@@ -500,7 +500,7 @@ ion-content.list-page > .el {
   line-height: 1.5;
   color: var(--app-muted);
 }
-.el-sub {
+.entry-sub {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -508,7 +508,7 @@ ion-content.list-page > .el {
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.el-amt {
+.entry-amt {
   justify-self: end;
   text-align: right;
   white-space: nowrap;
@@ -516,10 +516,10 @@ ion-content.list-page > .el {
   font-weight: 600;
   font-stretch: 92%;
 }
-.el-amt.in {
+.entry-amt.in {
   color: var(--app-mint-text);
 }
-.el-amt.move {
+.entry-amt.move {
   color: var(--app-muted);
   font-weight: 500;
 }
@@ -576,11 +576,11 @@ ion-content.desk-content {
   border-radius: 4px;
   background: #ff9f45;
 }
-.desk .bill-month {
+.desk .entries-month {
   font-size: 20px;
   font-weight: 700;
 }
-.desk .bill-iconbtn {
+.desk .entries-iconbtn {
   font-size: 19px;
 }
 .desk-tools {
@@ -589,21 +589,21 @@ ion-content.desk-content {
   align-items: center;
   gap: 10px;
 }
-.desk-tools .bill-search {
+.desk-tools .entries-search {
   width: 300px;
   flex: none;
   --border-radius: 10px;
   --background: var(--app-surface);
   --box-shadow: inset 0 0 0 1px var(--app-hair);
 }
-.desk-tools > .bill-iconbtn {
+.desk-tools > .entries-iconbtn {
   min-width: 40px;
   min-height: 40px;
   border-radius: 10px;
   background: var(--app-surface);
   box-shadow: inset 0 0 0 1px var(--app-hair);
 }
-.desk-tools > .bill-iconbtn.on {
+.desk-tools > .entries-iconbtn.on {
   background: var(--app-surface2);
 }
 .desk-add {
@@ -637,16 +637,16 @@ ion-content.desk-content {
   border-radius: 14px;
   background: var(--app-surface);
 }
-.desk-card .bill-prog,
-.desk-card .bud-bar {
+.desk-card .entries-prog,
+.desk-card .budget-bar {
   height: 8px;
   margin-top: 10px;
 }
-.desk-card .bill-prog-tick {
+.desk-card .entries-prog-tick {
   top: -3px;
   bottom: -3px;
 }
-.desk-card .bill-proglab {
+.desk-card .entries-proglab {
   margin-top: 6px;
   font-size: 12px;
 }
@@ -678,7 +678,7 @@ ion-content.desk-content {
   border-radius: 14px;
   background: var(--app-surface);
 }
-.desk-results .bill-results {
+.desk-results .entries-results {
   border-bottom: 0;
 }
 .desk-grid {
@@ -704,12 +704,12 @@ ion-content.desk-content {
   background: var(--app-surface);
   overflow: hidden;
 }
-.desk-list .el {
+.desk-list .entry {
   margin-top: 0;
   padding-bottom: 6px;
   border-radius: 0;
 }
-.desk-list .el-day:first-child .el-dayh {
+.desk-list .entry-day:first-child .entry-dayh {
   border-radius: 0;
 }
 .desk-lhead {
@@ -748,42 +748,42 @@ ion-content.desk-content {
 }
 
 /* month calendar */
-.cal {
+.monthcal {
   position: sticky;
   top: 16px;
   padding: 14px 16px 16px;
   border-radius: 16px;
   background: var(--app-surface);
 }
-.cal-h {
+.monthcal-h {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 8px;
 }
-.cal-h h2 {
+.monthcal-h h2 {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
 }
-.cal-h span {
+.monthcal-h span {
   font-size: 13px;
   color: var(--app-muted);
 }
-.cal-wk,
-.cal-grid {
+.monthcal-wk,
+.monthcal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
 }
-.cal-wk span {
+.monthcal-wk span {
   padding: 4px 0;
   text-align: center;
   font-size: 12px;
   color: var(--app-muted);
 }
-.cal-d {
+.monthcal-d {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -798,18 +798,18 @@ ion-content.desk-content {
   text-align: left;
   overflow: hidden;
 }
-button.cal-d {
+button.monthcal-d {
   cursor: pointer;
 }
-button.cal-d:hover {
+button.monthcal-d:hover {
   box-shadow: inset 0 0 0 1px var(--app-rail);
 }
-.cal-dn {
+.monthcal-dn {
   font-size: 14px;
   font-weight: 600;
 }
-.cal-out,
-.cal-in {
+.monthcal-out,
+.monthcal-in {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -818,13 +818,13 @@ button.cal-d:hover {
   font-weight: 600;
   font-stretch: 90%;
 }
-.cal-out {
+.monthcal-out {
   color: var(--app-orange-text);
 }
-.cal-in {
+.monthcal-in {
   color: var(--app-mint-text);
 }
-.cal-bar {
+.monthcal-bar {
   position: absolute;
   left: 8px;
   bottom: 8px;
@@ -832,34 +832,34 @@ button.cal-d:hover {
   border-radius: 3px;
   background: var(--app-orange);
 }
-.cal-d.other {
+.monthcal-d.other {
   background: transparent;
   color: var(--app-rail);
 }
-.cal-d.future {
+.monthcal-d.future {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--app-track);
 }
-.cal-d.future .cal-dn {
+.monthcal-d.future .monthcal-dn {
   font-weight: 400;
   color: var(--app-muted);
 }
-.cal-d.today {
+.monthcal-d.today {
   background: var(--app-surface);
   box-shadow: inset 0 0 0 2px var(--app-text);
 }
-.cal-d.sel {
+.monthcal-d.sel {
   background: var(--app-inv-bg);
   color: var(--app-inv-text);
   box-shadow: none;
 }
-.cal-d.sel .cal-out {
+.monthcal-d.sel .monthcal-out {
   color: #ffb066;
 }
-.cal-d.sel .cal-in {
+.monthcal-d.sel .monthcal-in {
   color: #6fe0b2;
 }
-.cal-d.sel .cal-bar {
+.monthcal-d.sel .monthcal-bar {
   background: #ffb066;
 }
 @media (prefers-color-scheme: dark) {
@@ -868,17 +868,17 @@ button.cal-d:hover {
     background: #22324c;
   }
   /* Selected day is light in dark mode: the money colours of the light theme read on it. */
-  .cal-d.sel .cal-out {
+  .monthcal-d.sel .monthcal-out {
     color: #b0510a;
   }
-  .cal-d.sel .cal-in {
+  .monthcal-d.sel .monthcal-in {
     color: #0c7a52;
   }
-  .cal-d.sel .cal-bar {
+  .monthcal-d.sel .monthcal-bar {
     background: #e0640a;
   }
 }
-.cal-legend {
+.monthcal-legend {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -886,7 +886,7 @@ button.cal-d:hover {
   font-size: 12px;
   color: var(--app-muted);
 }
-.cal-legend i {
+.monthcal-legend i {
   display: inline-block;
   width: 20px;
   height: 5px;
@@ -897,28 +897,28 @@ button.cal-d:hover {
 }
 
 /* ---- filter sheet ---- */
-.flt-content {
+.filter-content {
   --background: var(--app-surface);
 }
-.flt {
+.filter {
   padding: 0 20px calc(24px + env(safe-area-inset-bottom));
   color: var(--app-text);
 }
-.flt-head {
+.filter-head {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   min-height: 56px;
 }
-.flt-head .flt-link:last-child {
+.filter-head .filter-link:last-child {
   justify-self: end;
 }
-.flt-title {
+.filter-title {
   margin: 0;
   font-size: calc(17 * var(--u));
   font-weight: 600;
 }
-.flt-link {
+.filter-link {
   justify-self: start;
   min-width: var(--app-min-target);
   min-height: var(--app-min-target);
@@ -927,18 +927,18 @@ button.cal-d:hover {
   font-family: inherit;
   font-size: calc(16 * var(--u));
 }
-.flt-sec {
+.filter-sec {
   margin: 18px 0 10px;
   font-size: calc(14 * var(--u));
   font-weight: 600;
   color: var(--app-muted);
 }
-.flt-chips {
+.filter-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.flt-chip {
+.filter-chip {
   min-height: var(--app-min-target);
   padding: 0 12px;
   border-radius: 12px;
@@ -951,23 +951,23 @@ button.cal-d:hover {
   align-items: center;
   gap: 6px;
 }
-.flt-chip ion-icon {
+.filter-chip ion-icon {
   font-size: 18px;
   color: var(--app-muted);
 }
-.flt-chip.on {
+.filter-chip.on {
   border-color: var(--app-text);
   font-weight: 600;
 }
-.flt-chip.on ion-icon {
+.filter-chip.on ion-icon {
   color: var(--app-text);
 }
-.flt-range {
+.filter-range {
   display: flex;
   align-items: flex-end;
   gap: 10px;
 }
-.flt-field {
+.filter-field {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -976,7 +976,7 @@ button.cal-d:hover {
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.flt-field input {
+.filter-field input {
   width: 100%;
   min-width: 0;
   min-height: var(--app-min-target);
@@ -990,14 +990,14 @@ button.cal-d:hover {
   font-variant-numeric: tabular-nums;
   outline: none;
 }
-.flt-field input[aria-invalid='true'] {
+.filter-field input[aria-invalid='true'] {
   border-color: var(--app-orange-text);
 }
-.flt-dash {
+.filter-dash {
   padding-bottom: 12px;
   color: var(--app-muted);
 }
-.flt-apply {
+.filter-apply {
   width: 100%;
   min-height: 52px;
   margin-top: 28px;
@@ -1008,7 +1008,7 @@ button.cal-d:hover {
   font-size: calc(17 * var(--u));
   font-weight: 600;
 }
-.flt-apply:disabled {
+.filter-apply:disabled {
   background: var(--app-key);
   color: var(--app-muted);
 }

@@ -24,7 +24,7 @@ import './budgets.css';
 /** 账单 › 预算: what is left this month, then every expense category, with a budget or without. */
 export function BudgetPage() {
   const { month = '' } = useParams();
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const currency = ledger.baseCurrency;
   const budgets = useBudgets(ctx, ledger.id);
   const categories = useCategories(ctx, ledger.id);
@@ -73,7 +73,7 @@ export function BudgetPage() {
       <IonContent>
         <h1 className="sub-title">{t.budget.title(monthNo)}</h1>
         {/* Nothing until all is loaded, or 「还没设总预算」 would flash for someone who has one. */}
-        <div className="bud" hidden={!budgets || !categories || !loaded}>
+        <div className="budget" hidden={!budgets || !categories || !loaded}>
           <Overview
             total={set.total}
             spent={spent}
@@ -88,15 +88,15 @@ export function BudgetPage() {
 
           {withBudget.length > 0 && (
             <>
-              <h2 className="bud-sec">
+              <h2 className="budget-sec">
                 {t.budget.categories}
                 {spare !== null && (
-                  <span className={`num${spare < 0 ? ' bud-over' : ''}`}>
+                  <span className={`num${spare < 0 ? ' budget-over' : ''}`}>
                     {spare < 0 ? t.budget.overAllocated(formatMinor(-spare, currency)) : t.budget.unallocated(formatMinor(spare, currency))}
                   </span>
                 )}
               </h2>
-              <div className="bud-card">
+              <div className="budget-card">
                 {withBudget.map((category) => (
                   <SetRow
                     key={category.id}
@@ -116,29 +116,29 @@ export function BudgetPage() {
 
           {withoutBudget.length > 0 && (
             <>
-              <h2 className="bud-sec">
+              <h2 className="budget-sec">
                 {withBudget.length > 0 ? t.budget.notSet : t.budget.categories}
                 <span>{t.budget.categoriesHint}</span>
               </h2>
-              <div className="bud-card">
+              <div className="budget-card">
                 {withoutBudget.map((category) => {
                   const used = spentByCat.get(category.id) ?? 0;
                   return (
                     <button
                       key={category.id}
                       type="button"
-                      className="bud-row unset"
+                      className="budget-row unset"
                       data-testid="budget-unset"
                       onClick={() => {
                         edit(category);
                       }}
                     >
                       <Disc category={category} />
-                      <span className="bud-line">
+                      <span className="budget-line">
                         <b>{category.name}</b>
-                        {used > 0 && <span className="bud-sub num">{t.budget.spentShort(formatMinor(used, currency))}</span>}
+                        {used > 0 && <span className="budget-sub num">{t.budget.spentShort(formatMinor(used, currency))}</span>}
                       </span>
-                      <span className="bud-go">
+                      <span className="budget-go">
                         {t.budget.set}
                         <IonIcon icon={chevronForward} aria-hidden="true" />
                       </span>
@@ -148,7 +148,7 @@ export function BudgetPage() {
               </div>
             </>
           )}
-          <p className="bud-foot">{t.budget.foot}</p>
+          <p className="budget-foot">{t.budget.foot}</p>
         </div>
 
         <BudgetSheet
@@ -188,12 +188,12 @@ function Overview({
   const b = t.budget;
   if (total === null) {
     return (
-      <div className="bud-card bud-hero">
+      <div className="budget-card budget-hero">
         <BudgetRing percent={null} tick={null} />
-        <div className="bud-hmain">
-          <b className="bud-htitle">{b.noTotal}</b>
+        <div className="budget-hmain">
+          <b className="budget-htitle">{b.noTotal}</b>
           <p>{b.noTotalHint}</p>
-          <button type="button" className="bud-primary" onClick={onEdit}>
+          <button type="button" className="budget-primary" onClick={onEdit}>
             {b.setTotal}
           </button>
         </div>
@@ -204,35 +204,37 @@ function Overview({
   const over = pace.left < 0;
   const big = formatMinorParts(Math.abs(pace.left), currency);
   return (
-    <div className="bud-card" data-testid="budget-total">
-      <div className="bud-hero">
+    <div className="budget-card" data-testid="budget-total">
+      <div className="budget-hero">
         <BudgetRing percent={pace.percent} tick={tick} />
-        <div className="bud-hmain">
-          <span className="bud-lab">{over ? b.overLabel : b.leftLabel}</span>
-          <span className={`bud-bigline${over ? ' bud-over' : ''}`}>
-            <span className="bud-rm">{big.symbol}</span>
-            <span className="bud-big num" style={fitFigure(big.number, 'min(calc(34 * var(--u)), 44px)', 'min(100vw, 720px) - 214px')}>
+        <div className="budget-hmain">
+          <span className="budget-lab">{over ? b.overLabel : b.leftLabel}</span>
+          <span className={`budget-bigline${over ? ' budget-over' : ''}`}>
+            <span className="budget-rm">{big.symbol}</span>
+            <span className="budget-big num" style={fitFigure(big.number, 'min(calc(34 * var(--u)), 44px)', 'min(100vw, 720px) - 214px')}>
               {big.number}
             </span>
           </span>
           {pace.daysLeft > 0 && (
-            <span className="bud-sub num">
-              {pace.perDay !== null ? b.perDay(pace.daysLeft, formatRoughly(pace.perDay, currency)) : b.daysLeft(pace.daysLeft)}
+            <span className="budget-sub num">
+              {pace.spendablePerDay !== null
+                ? b.spendablePerDay(pace.daysLeft, formatRoughly(pace.spendablePerDay, currency))
+                : b.daysLeft(pace.daysLeft)}
             </span>
           )}
         </div>
       </div>
-      <div className="bud-facts">
-        <button type="button" className="bud-fact" aria-label={`${b.editTotal} ${formatMinor(total, currency)}`} onClick={onEdit}>
-          <span className="bud-lab">{b.totalName}</span>
-          <span className="bud-factv num">
+      <div className="budget-facts">
+        <button type="button" className="budget-fact" aria-label={`${b.editTotal} ${formatMinor(total, currency)}`} onClick={onEdit}>
+          <span className="budget-lab">{b.totalName}</span>
+          <span className="budget-factv num">
             {formatMinor(total, currency)}
             <IonIcon icon={createOutline} aria-hidden="true" />
           </span>
         </button>
-        <div className="bud-fact">
-          <span className="bud-lab">{b.spentLabel}</span>
-          <span className="bud-factv num">{formatMinor(spent, currency)}</span>
+        <div className="budget-fact">
+          <span className="budget-lab">{b.spentLabel}</span>
+          <span className="budget-factv num">{formatMinor(spent, currency)}</span>
         </div>
       </div>
     </div>
@@ -241,7 +243,7 @@ function Overview({
 
 function Disc({ category }: { category: Category }) {
   return (
-    <span className={`bud-ic tone-${categoryTone(category.icon)}`} aria-hidden="true">
+    <span className={`budget-ic tone-${categoryTone(category.icon)}`} aria-hidden="true">
       <IonIcon icon={categoryIcon(category.icon)} />
     </span>
   );
@@ -265,18 +267,18 @@ function SetRow({
   const percent = cap > 0 ? Math.round((spent * 100) / cap) : 0;
   const over = spent > cap;
   return (
-    <button type="button" className="bud-row" data-testid="budget-row" onClick={onEdit}>
+    <button type="button" className="budget-row" data-testid="budget-row" onClick={onEdit}>
       <Disc category={category} />
-      <span className="bud-main">
-        <span className="bud-line">
+      <span className="budget-main">
+        <span className="budget-line">
           <b>{category.name}</b>
-          <span className="bud-sub num">{percent}%</span>
-          <span className={`bud-left num${over ? ' bud-over' : ''}`}>
+          <span className="budget-sub num">{percent}%</span>
+          <span className={`budget-left num${over ? ' budget-over' : ''}`}>
             {over ? t.budget.overBy(formatMinor(spent - cap, currency)) : t.budget.leftShort(formatMinor(cap - spent, currency))}
           </span>
         </span>
         <BudgetBar percent={percent} tick={tick} thin />
-        <span className="bud-sub num">{t.budget.capAndSpent(formatMinor(cap, currency), formatMinor(spent, currency))}</span>
+        <span className="budget-sub num">{t.budget.capAndSpent(formatMinor(cap, currency), formatMinor(spent, currency))}</span>
       </span>
     </button>
   );

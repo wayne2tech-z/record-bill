@@ -8,73 +8,73 @@ import { markHandled, recordDue } from '../../persistence/recurringRepository';
 import { dateLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
 import { categoryIcon, categoryTone } from '../../shared/icons';
-import type { DueBill } from './dueBills';
+import type { DueRecurring } from './dueRecurring';
 import '../budgets/budgets.css';
 import './recurring.css';
 
 /** The bills waiting on 账单: record, skip, or record them all. */
 export function DueCard({
-  bills,
+  due,
   today,
   currency,
   categories,
   onRecord,
 }: {
-  bills: DueBill[];
+  due: DueRecurring[];
   today: DateKey;
   currency: string;
   categories: ReadonlyMap<UUID, Category>;
-  onRecord: (bill: DueBill) => void;
+  onRecord: (item: DueRecurring) => void;
 }) {
   const { ctx } = useServices();
-  if (bills.length === 0) return null;
+  if (due.length === 0) return null;
   const d = t.recurring.due;
   return (
-    <section className="due" aria-label={d.title(bills.length)} data-testid="due-card">
-      <header className="due-h">
+    <section className="recurring-due" aria-label={d.title(due.length)} data-testid="due-card">
+      <header className="recurring-due-h">
         <IonIcon icon={repeatOutline} aria-hidden="true" />
-        <span>{d.title(bills.length)}</span>
+        <span>{d.title(due.length)}</span>
         <button
           type="button"
-          className="due-all"
+          className="recurring-due-all"
           onClick={() => {
             void (async () => {
-              for (const bill of bills) await recordDue(ctx, bill.rule.id, today);
+              for (const item of due) await recordDue(ctx, item.recurring.id, today);
             })();
           }}
         >
           {d.recordAll}
         </button>
       </header>
-      {bills.map((bill) => {
-        const category = categories.get(bill.rule.categoryId);
-        const sub = [d.dueOn(dateLabel(bill.date, today)), formatMinor(bill.rule.amountMinor, currency)];
-        if (bill.more > 0) sub.push(d.more(bill.more));
+      {due.map((item) => {
+        const category = categories.get(item.recurring.categoryId);
+        const sub = [d.dueOn(dateLabel(item.date, today)), formatMinor(item.recurring.amountMinor, currency)];
+        if (item.more > 0) sub.push(d.more(item.more));
         return (
-          <div key={bill.rule.id} className="due-r" data-testid="due-row">
-            <span className={`bud-ic tone-${categoryTone(category?.icon ?? 'other')}`} aria-hidden="true">
+          <div key={item.recurring.id} className="recurring-due-r" data-testid="due-row">
+            <span className={`budget-ic tone-${categoryTone(category?.icon ?? 'other')}`} aria-hidden="true">
               <IonIcon icon={categoryIcon(category?.icon ?? 'other')} />
             </span>
-            <span className="due-main">
-              <span className="due-name">{bill.rule.name || category?.name}</span>
-              <span className={`due-sub num${bill.stuck ? ' stuck' : ''}`}>{bill.stuck ? d.stuck : sub.join(' · ')}</span>
+            <span className="recurring-due-main">
+              <span className="recurring-due-name">{item.recurring.name || category?.name}</span>
+              <span className={`recurring-due-sub num${item.stuck ? ' stuck' : ''}`}>{item.stuck ? d.stuck : sub.join(' · ')}</span>
             </span>
             <button
               type="button"
-              className="due-skip"
-              aria-label={`${d.skip} ${bill.rule.name}`}
+              className="recurring-due-skip"
+              aria-label={`${d.skip} ${item.recurring.name}`}
               onClick={() => {
-                void markHandled(ctx, bill.rule.id, bill.date);
+                void markHandled(ctx, item.recurring.id, item.date);
               }}
             >
               {d.skip}
             </button>
             <button
               type="button"
-              className="due-ok"
-              aria-label={`${d.record} ${bill.rule.name}`}
+              className="recurring-due-ok"
+              aria-label={`${d.record} ${item.recurring.name}`}
               onClick={() => {
-                onRecord(bill);
+                onRecord(item);
               }}
             >
               {d.record}
@@ -82,7 +82,7 @@ export function DueCard({
           </div>
         );
       })}
-      <p className="due-f">{d.hint}</p>
+      <p className="recurring-due-f">{d.hint}</p>
     </section>
   );
 }

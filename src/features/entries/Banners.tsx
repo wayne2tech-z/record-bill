@@ -42,7 +42,7 @@ export function BrowserBanner() {
       </div>
       <IonModal
         isOpen={guide}
-        className="onb-modal"
+        className="onboarding-modal"
         onDidDismiss={() => {
           setGuide(false);
         }}

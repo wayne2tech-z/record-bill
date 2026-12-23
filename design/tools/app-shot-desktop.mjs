@@ -36,7 +36,7 @@ for (const scheme of ['light', 'dark']) {
   await days.nth((await days.count()) - 2).click();
   await shot('day');
   await page.locator('.desk-daychip').click();
-  const sheet = page.locator('ion-modal.cmp-modal').filter({ visible: true });
+  const sheet = page.locator('ion-modal.composer-modal').filter({ visible: true });
   await page.locator('.desk-add').click();
   await sheet.getByRole('radio').first().waitFor();
   await page.keyboard.type('18');
@@ -47,9 +47,9 @@ for (const scheme of ['light', 'dark']) {
   await shot('filter');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
-  await page.locator('.bill-search input').fill('Grab');
+  await page.locator('.entries-search input').fill('Grab');
   await shot('search');
-  await page.locator('.bill-search input').fill('');
+  await page.locator('.entries-search input').fill('');
   await page.getByRole('tab', { name: '统计' }).click();
   await shot('stats');
   await page.getByRole('tab', { name: '账户' }).click();
@@ -67,12 +67,12 @@ for (const scheme of ['light', 'dark']) {
   };
   await shot('entries');
   await page.getByRole('button', { name: '记一笔' }).click();
-  await page.locator('ion-modal.cmp-modal').filter({ visible: true }).getByRole('radio').first().waitFor();
+  await page.locator('ion-modal.composer-modal').filter({ visible: true }).getByRole('radio').first().waitFor();
   await shot('composer');
-  await page.locator('ion-modal.cmp-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
+  await page.locator('ion-modal.composer-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
   await page.waitForTimeout(400);
   await page.getByRole('tab', { name: '账户' }).click();
-  await page.locator('.acc-row, [data-testid="account-row"]').first().click().catch(() => undefined);
+  await page.locator('.account-row, [data-testid="account-row"]').first().click().catch(() => undefined);
   await shot('account');
   await browser.close();
 }

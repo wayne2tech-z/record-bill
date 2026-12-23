@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
  *
  * Need = the sheet's height, plus whatever the shrinkable middle is hiding, minus the gap
  * that opens above the note row when there is room to spare. It is written to the modal
- * as `--cmp-fit`; the CSS still caps it at Ionic's own height, so short screens keep
+ * as `--composer-fit`; the CSS still caps it at Ionic's own height, so short screens keep
  * scrolling the middle. Until the first touch or key press it follows the content both
  * ways (while the sheet is being presented a measurement can come out too tall); after
  * that it only grows, so the card never jumps shorter under the finger when the note
@@ -33,7 +33,7 @@ export function useFitSheetHeight(
     const need = Math.ceil(box.clientHeight + hidden - Math.max(0, gap));
     if (need === largest.current || (touched.current && need < largest.current)) return;
     largest.current = need;
-    modal.style.setProperty('--cmp-fit', `${String(need)}px`);
+    modal.style.setProperty('--composer-fit', `${String(need)}px`);
   });
 
   // Content changes (note suggestions arriving, switching to 转账) come with a render.

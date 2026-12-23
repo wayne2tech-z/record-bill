@@ -127,7 +127,7 @@ for (const scheme of ['light', 'dark']) {
   await page.getByTestId('search-summary').waitFor({ state: 'detached', timeout: 5000 });
 
   await page.getByRole('button', { name: '筛选', exact: true }).click();
-  const sheet = page.locator('ion-modal.flt-modal');
+  const sheet = page.locator('ion-modal.filter-modal');
   await sheet.getByRole('button', { name: '餐饮', exact: true }).click();
   await page.waitForTimeout(500);
   await shot('filter-sheet');

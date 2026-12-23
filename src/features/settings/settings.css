@@ -1,10 +1,10 @@
 /* Settings and its sub-pages: iOS-style grouped lists on the navy/grey ground. */
 
-.set-top {
+.settings-top {
   padding: calc(env(safe-area-inset-top) + 6px) 20px 4px;
   color: var(--app-text);
 }
-.set-title {
+.settings-title {
   margin: 0;
   min-height: 44px;
   font-size: calc(30 * var(--u));
@@ -12,29 +12,29 @@
   line-height: 1.2;
   padding-top: 4px;
 }
-.set-grouph {
+.settings-grouph {
   margin: 22px 32px 8px;
   font-size: calc(13 * var(--u));
   font-weight: 500;
   color: var(--app-muted);
 }
-.set-group {
+.settings-group {
   margin: 0 16px;
   border-radius: 14px;
   overflow: hidden;
   background: var(--app-surface);
 }
-.set-foot {
+.settings-foot {
   margin: 8px 32px 0;
   font-size: calc(13 * var(--u));
   line-height: 1.6;
   color: var(--app-muted);
 }
 /* Room at the very end of a settings page (above the tab bar and the home indicator). */
-.set-end {
+.settings-end {
   height: calc(32px + env(safe-area-inset-bottom));
 }
-.set-item {
+.settings-item {
   --background: transparent;
   --background-activated: var(--app-surface2);
   --padding-start: 0;
@@ -42,10 +42,10 @@
   --min-height: 0;
   --color: var(--app-text);
 }
-.set-item + .set-item .set-row {
+.settings-item + .settings-item .settings-row {
   border-top: 1px solid var(--app-hair);
 }
-.set-row {
+.settings-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -53,26 +53,26 @@
   min-height: 52px;
   padding: 8px 14px;
 }
-.set-icon {
+.settings-icon {
   flex: none;
   font-size: 22px;
   color: var(--app-muted);
 }
-.set-label {
+.settings-label {
   flex: 1;
   min-width: 0;
   font-size: calc(16 * var(--u));
 }
-.set-sub {
+.settings-sub {
   display: block;
   margin-top: 2px;
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
 }
-.set-sub:empty {
+.settings-sub:empty {
   display: none;
 }
-.set-value {
+.settings-value {
   /* Wraps at the right instead of pushing the label down to one character a line. */
   flex: 0 1 auto;
   max-width: 55%;
@@ -81,7 +81,7 @@
   color: var(--app-muted);
 }
 /* A switch row: the toggle's own label is the row text, so the whole row is one target. */
-.set-toggle {
+.settings-toggle {
   flex: 1;
   min-width: 0;
   min-height: 36px;
@@ -91,7 +91,7 @@
   --track-background-checked: var(--app-inv-bg);
   --handle-background-checked: var(--app-inv-text);
 }
-.set-chev {
+.settings-chev {
   flex: none;
   font-size: 16px;
   color: var(--app-rail);

@@ -1,28 +1,28 @@
 /* 记一笔 sheet. Sizes follow design/design-demos/dir-3.html; fonts scale with Dynamic Type via var(--u). */
 
-.cmp-modal {
+.composer-modal {
   --background: var(--app-surface);
 }
 /* On a tall phone the card would reach almost to the status bar with empty space inside.
-   --cmp-fit is what the content needs, measured when the sheet opens (fitSheet.ts), so the
+   --composer-fit is what the content needs, measured when the sheet opens (fitSheet.ts), so the
    card starts lower and stays in thumb reach. Ionic's own height stays the cap: short
    screens and very large text keep the full card. Same inside the wide-screen column. */
-.cmp-modal.modal-card {
-  --height: min(calc(100% - max(30px, var(--ion-safe-area-top)) - 10px), var(--cmp-fit, 100%));
+.composer-modal.modal-card {
+  --height: min(calc(100% - max(30px, var(--ion-safe-area-top)) - 10px), var(--composer-fit, 100%));
 }
 /* Tablet and computer sizes (Ionic's own breakpoint, where the card stops being a sheet):
    a 440px dialog in the middle over a dimmed page. Ionic leaves the page undimmed here. */
 @media screen and (min-width: 768px) {
-  .cmp-modal.modal-card {
+  .composer-modal.modal-card {
     --width: 440px;
-    --height: min(calc(100% - 40px), var(--cmp-fit, 720px));
+    --height: min(calc(100% - 40px), var(--composer-fit, 720px));
     --border-radius: 18px;
     --backdrop-opacity: 0.42;
   }
 }
 
 /* Keyboard hint, only where there is a real keyboard and mouse. */
-.cmp-kbd {
+.composer-kbd {
   display: none;
   flex: none;
   margin: 12px 0 2px;
@@ -30,7 +30,7 @@
   font-size: 12px;
   color: var(--app-muted);
 }
-.cmp-kbd kbd {
+.composer-kbd kbd {
   display: inline-block;
   min-width: 20px;
   margin: 0 2px;
@@ -44,17 +44,17 @@
   font-size: 11px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .cmp-kbd {
+  .composer-kbd {
     display: block;
   }
 }
 
-.cmp-content {
+.composer-content {
   --background: var(--app-surface);
 }
 
-.cmp {
-  --cmp-amount-size: min(calc(60 * var(--u)), 72px);
+.composer {
+  --composer-amount-size: min(calc(60 * var(--u)), 72px);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -63,14 +63,14 @@
 }
 
 /* ---- header: 取消 + 支出/收入/转账 ---- */
-.cmp-head {
+.composer-head {
   display: grid;
   grid-template-columns: 64px 1fr 64px;
   align-items: center;
   min-height: 56px;
   flex: none;
 }
-.cmp-cancel {
+.composer-cancel {
   min-width: var(--app-min-target);
   min-height: var(--app-min-target);
   text-align: left;
@@ -79,13 +79,13 @@
   font-size: calc(16 * var(--u));
   font-family: inherit;
 }
-.cmp-seg {
+.composer-seg {
   justify-self: center;
   width: 100%;
   max-width: 240px;
   --background: var(--app-surface2);
 }
-.cmp-seg ion-segment-button {
+.composer-seg ion-segment-button {
   --indicator-color: var(--app-seg-on);
   --color: var(--app-muted);
   --color-checked: var(--app-text);
@@ -94,7 +94,7 @@
 }
 
 /* ---- amount: RM + big number ---- */
-.cmp-amount {
+.composer-amount {
   display: flex;
   align-items: flex-end;
   gap: 14px;
@@ -102,67 +102,67 @@
   padding: 0 4px 10px;
   flex: none;
 }
-.cmp-amount-text {
+.composer-amount-text {
   min-width: 0;
 }
-.cmp-amount-label {
+.composer-amount-label {
   font-size: calc(13 * var(--u));
   color: var(--app-muted);
   margin-bottom: 4px;
 }
-.cmp-amount-line {
+.composer-amount-line {
   display: flex;
   align-items: flex-end;
   gap: 6px;
 }
-.cmp-amount-rm {
+.composer-amount-rm {
   font-size: calc(22 * var(--u));
   font-weight: 600;
   font-stretch: 85%;
   padding-bottom: 0.35em;
 }
-.cmp-amount-num {
-  /* size set inline by fitFigure from --cmp-amount-size */
+.composer-amount-num {
+  /* size set inline by fitFigure from --composer-amount-size */
   line-height: 1;
   font-weight: 700;
   font-stretch: 78%;
   white-space: nowrap;
 }
-.cmp-amount-num.empty {
+.composer-amount-num.empty {
   color: var(--app-muted);
 }
-.cmp-caret {
+.composer-caret {
   width: 3px;
   height: min(calc(46 * var(--u)), 56px);
   margin-bottom: 6px;
   border-radius: 2px;
   background: var(--app-text);
-  animation: cmp-blink 1.1s steps(1) infinite;
+  animation: composer-blink 1.1s steps(1) infinite;
 }
-@keyframes cmp-blink {
+@keyframes composer-blink {
   50% {
     opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cmp-caret {
+  .composer-caret {
     animation: none;
   }
 }
 
 /* ---- middle: categories, or transfer accounts. Shrinks (and scrolls) on short screens. ---- */
-.cmp-middle {
+.composer-middle {
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding-bottom: 8px;
 }
-.cmp-cats {
+.composer-cats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
-.cmp-cat {
+.composer-cat {
   min-height: 58px;
   padding: 6px 2px;
   border-radius: 14px;
@@ -177,21 +177,21 @@
   justify-content: center;
   gap: 4px;
 }
-.cmp-cat ion-icon {
+.composer-cat ion-icon {
   font-size: 22px;
 }
-.cmp-cat.on {
+.composer-cat.on {
   background: var(--app-surface2);
   border-color: var(--app-text);
   color: var(--app-text);
   font-weight: 600;
 }
-.cmp-move {
+.composer-move {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.cmp-move-row {
+.composer-move-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -204,30 +204,30 @@
   font-size: calc(16 * var(--u));
   text-align: left;
 }
-.cmp-move-row ion-icon {
+.composer-move-row ion-icon {
   font-size: 22px;
   flex: none;
 }
-.cmp-move-k {
+.composer-move-k {
   width: 1.2em;
   color: var(--app-muted);
   font-size: calc(13 * var(--u));
 }
-.cmp-move-name {
+.composer-move-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cmp-move-row:disabled {
+.composer-move-row:disabled {
   color: var(--app-muted);
 }
-.cmp-move-chev {
+.composer-move-chev {
   color: var(--app-muted);
   font-size: 16px;
 }
-.cmp-move-note {
+.composer-move-note {
   margin: 4px 4px 0;
   font-size: calc(13 * var(--u));
   line-height: 1.5;
@@ -235,7 +235,7 @@
 }
 
 /* ---- account / time / note ---- */
-.cmp-meta {
+.composer-meta {
   display: flex;
   gap: 8px;
   flex: none;
@@ -244,7 +244,7 @@
 }
 
 /* ---- notes typed before: one line under the categories that scrolls sideways ---- */
-.cmp-sugg {
+.composer-sugg {
   display: flex;
   gap: 8px;
   flex: none;
@@ -255,10 +255,10 @@
   /* Fade the last few pixels: a chip cut by the edge reads as "more this way", not as clipped. */
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 }
-.cmp-sugg::-webkit-scrollbar {
+.composer-sugg::-webkit-scrollbar {
   display: none;
 }
-.cmp-sugg-chip {
+.composer-sugg-chip {
   flex: none;
   max-width: 70%;
   min-height: var(--app-min-target);
@@ -273,10 +273,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cmp-sugg-chip:active {
+.composer-sugg-chip:active {
   background: var(--app-surface2);
 }
-.cmp-chip {
+.composer-chip {
   min-height: var(--app-min-target);
   max-width: 40%;
   padding: 0 12px;
@@ -291,19 +291,19 @@
   white-space: nowrap;
   flex: none;
 }
-.cmp-chip span {
+.composer-chip span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cmp-chip ion-icon {
+.composer-chip ion-icon {
   color: var(--app-muted);
   font-size: 18px;
   flex: none;
 }
-.cmp-chip .cmp-chip-chev {
+.composer-chip .composer-chip-chev {
   font-size: 12px;
 }
-.cmp-note {
+.composer-note {
   flex: 1;
   min-width: 0;
   min-height: var(--app-min-target);
@@ -317,12 +317,12 @@
   font-size: max(16px, calc(15 * var(--u)));
   outline: none;
 }
-.cmp-note::placeholder {
+.composer-note::placeholder {
   color: var(--app-muted);
 }
 
 /* ---- keypad: digits light, delete and dot mid, 记下 the one dark key ---- */
-.cmp-keys {
+.composer-keys {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   /* Keys stay short (56px, 50px on short screens): a taller pad pushed the sheet up to the status bar. */
@@ -332,7 +332,7 @@
   flex: 1 0 auto;
   max-height: calc(4 * 56px + 3 * 7px);
 }
-.cmp-key {
+.composer-key {
   border-radius: 13px;
   background: var(--app-key);
   color: var(--app-text);
@@ -345,17 +345,17 @@
   justify-content: center;
   transition: transform 0.06s;
 }
-.cmp-key:active {
+.composer-key:active {
   transform: translateY(1px);
   filter: brightness(0.92);
 }
-.cmp-key ion-icon {
+.composer-key ion-icon {
   font-size: 26px;
 }
-.cmp-key.zero {
+.composer-key.zero {
   grid-column: span 2;
 }
-.cmp-save {
+.composer-save {
   grid-column: 4;
   grid-row: 2 / span 3;
   border-radius: 13px;
@@ -368,26 +368,26 @@
   justify-content: center;
   gap: 6px;
 }
-.cmp-save-label {
+.composer-save-label {
   font-size: min(calc(18 * var(--u)), 24px);
   font-weight: 600;
 }
-.cmp-save-hint {
+.composer-save-hint {
   font-size: calc(12 * var(--u));
   line-height: 1.3;
   padding: 0 4px;
   text-align: center;
 }
-.cmp-save:disabled {
+.composer-save:disabled {
   background: var(--app-key);
   color: var(--app-muted);
 }
 
 /* time picker sheet */
-.cmp-time-modal {
+.composer-time-modal {
   --height: auto;
 }
-.cmp-time-modal ion-datetime {
+.composer-time-modal ion-datetime {
   margin: 0 auto;
   --background: var(--app-surface);
 }
@@ -395,32 +395,32 @@
 /* Short screens (Safari tab on iPhone 15 is 659pt tall, iPhone SE 667pt): tighten the
    fixed parts so all 11 expense categories stay visible without hidden scrolling. */
 @media (max-height: 760px) {
-  .cmp-head {
+  .composer-head {
     min-height: 50px;
   }
-  .cmp-amount {
+  .composer-amount {
     min-height: 76px;
     padding-bottom: 6px;
   }
-  .cmp {
-    --cmp-amount-size: min(calc(48 * var(--u)), 60px);
+  .composer {
+    --composer-amount-size: min(calc(48 * var(--u)), 60px);
   }
-  .cmp-caret {
+  .composer-caret {
     height: min(calc(36 * var(--u)), 46px);
     margin-bottom: 4px;
   }
-  .cmp-cats {
+  .composer-cats {
     gap: 4px;
   }
-  .cmp-cat {
+  .composer-cat {
     min-height: 50px;
     padding: 4px 2px;
     gap: 2px;
   }
-  .cmp-cat ion-icon {
+  .composer-cat ion-icon {
     font-size: 20px;
   }
-  .cmp-keys {
+  .composer-keys {
     grid-template-rows: repeat(4, minmax(50px, 1fr));
     gap: 6px;
     margin-top: 8px;

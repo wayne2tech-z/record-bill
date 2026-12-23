@@ -62,20 +62,20 @@ test('left open overnight: 今天 moves on, and a bill due that day is recorded'
   await openApp(page);
   await seedAutoBill(page, '2026-12-23');
   await seed(page, { entries: [{ amountMinor: 950, occurredAt: at('2026-12-22', '12:00'), note: '午餐' }] });
-  await expect(page.locator('.el-dayt')).toContainText(['今天']);
+  await expect(page.locator('.entry-dayt')).toContainText(['今天']);
   await expect(rows(page)).toHaveCount(1);
 
   await comeBackAt(page, at('2026-12-23', '09:30'));
 
   await expect(rows(page).filter({ hasText: '房租' })).toHaveCount(1);
-  await expect(page.locator('.el-dayt')).toContainText([/12月23日[\s\S]*今天/, /12月22日[\s\S]*昨天/]);
+  await expect(page.locator('.entry-dayt')).toContainText([/12月23日[\s\S]*今天/, /12月22日[\s\S]*昨天/]);
 });
 
 test('left open over the end of a month: 账单, 统计 and 日历 move to the new month', async ({ page }) => {
   await page.clock.setFixedTime(new Date(at('2026-12-31', '22:00')));
   await openApp(page);
   await page.getByRole('tab', { name: '日历' }).click();
-  await expect(page.locator('.cday .bill-month')).toHaveText('2026年12月');
+  await expect(page.locator('.calendar .entries-month')).toHaveText('2026年12月');
   await page.getByRole('tab', { name: '统计' }).click();
   await expect(page.getByTestId('stats-month')).toHaveText('2026年12月');
   await page.getByRole('tab', { name: '账单' }).click();
@@ -87,7 +87,7 @@ test('left open over the end of a month: 账单, 统计 and 日历 move to the n
   await page.getByRole('tab', { name: '统计' }).click();
   await expect(page.getByTestId('stats-month')).toHaveText('2027年1月');
   await page.getByRole('tab', { name: '日历' }).click();
-  await expect(page.locator('.cday .bill-month')).toHaveText('2027年1月');
+  await expect(page.locator('.calendar .entries-month')).toHaveText('2027年1月');
 });
 
 test('a month picked by hand stays put when the day changes', async ({ page }) => {

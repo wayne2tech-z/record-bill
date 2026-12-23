@@ -12,7 +12,7 @@ export const PURGE_AFTER_DAYS = 30;
 export interface AppServices {
   ctx: RepoContext;
   prefs: PreferenceStore;
-  personalLedger: Ledger;
+  ledger: Ledger;
 }
 
 function browserStorage(): KeyValueStorage {
@@ -42,7 +42,7 @@ export async function bootstrap(options: { dbName?: string; storage?: KeyValueSt
   performance.mark('rb:seed-purge');
   if (prefs.read().firstLaunchAt === null) prefs.update({ firstLaunchAt: now });
 
-  const personalLedger = await getPersonalLedger(ctx);
+  const ledger = await getPersonalLedger(ctx);
   performance.mark('rb:ledger');
-  return { ctx, prefs, personalLedger };
+  return { ctx, prefs, ledger };
 }

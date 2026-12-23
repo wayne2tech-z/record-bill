@@ -13,8 +13,8 @@ export function accountsEnabled(setting: boolean | null, accounts: readonly Acco
 }
 
 export function useAccountsEnabled(): boolean {
-  const { ctx, prefs, personalLedger } = useServices();
+  const { ctx, prefs, ledger } = useServices();
   const { multiAccount } = usePreferences(prefs);
-  const accounts = useAccounts(ctx, personalLedger.id);
+  const accounts = useAccounts(ctx, ledger.id);
   return accountsEnabled(multiAccount, accounts ?? []);
 }

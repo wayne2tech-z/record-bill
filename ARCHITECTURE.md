@@ -47,21 +47,24 @@
 
 ## 词汇表
 
-同一个东西在界面、代码和样式里的叫法。**有几处不一致，是历史原因，改之前先看这里。**
+同一个东西在界面、代码和样式里的叫法。
 
 | 界面 | 代码 | 样式前缀 | 注意 |
 |---|---|---|---|
-| 账单（一笔账） | `Entry` | `el-` | |
-| 账单页 | `EntriesPage` | 手机 `bill-`，电脑 `desk-` | 这里的 `bill` 是账单页，不是固定账单 |
-| 固定账单 | `Recurring`，变量常叫 `rule`，到期的叫 `DueBill` | `rec-`、`due-` | 三种叫法是同一个东西 |
-| 记一笔面板 | `EntryComposer` | `cmp-` | 预算面板也用它的键盘和样式 |
-| 日历页（手机） | `CalendarPage` | `cday-` | |
-| 月历（电脑，在账单页右边） | `MonthCalendar` | `cal-` | 和上面是两个组件 |
-| 预算 | `Budget` | `bud-` | |
-| 每天还能花 | `budgetPace().perDay` | | 剩下的预算除以剩下的天数 |
-| 平均每天 | `calendarFacts().perDay` | | 已经花的除以过了的天数，和上一行不是一回事 |
-| 账户 | `Account` | 列表 `acc-`，详情 `accd-`，编辑 `acced-` | 固定账单的编辑页也用 `acced-` |
-| 账本 | `Ledger` | | 现在只有「个人账本」一个 |
+| 账单（一笔账） | `Entry` | `entry-` | |
+| 账单页 | `EntriesPage` | 手机 `entries-`，电脑 `desk-` | |
+| 固定账单 | `Recurring`，到期的叫 `DueRecurring` | `recurring-`，账单页上的到期卡片 `recurring-due-` | 代码注释里的 bill 指固定账单 |
+| 记一笔面板 | `EntryComposer` | `composer-` | 预算面板也用它的键盘和样式 |
+| 日历页（手机） | `CalendarPage` | `calendar-` | |
+| 月历（电脑，在账单页右边） | `MonthCalendar` | `monthcal-` | 和上面是两个组件 |
+| 预算 | `Budget` | `budget-` | |
+| 每天还能花 | `budgetPace().spendablePerDay` | | 剩下的预算除以剩下的天数 |
+| 平均每天 | `calendarFacts().spentPerDay` | | 已经花的除以过了的天数 |
+| 账户 | `Account` | 列表 `account-`，详情 `account-detail-` | |
+| 编辑面板 | `AccountEditor`、`RecurringEditor` | `editor-` | 两个共用 |
+| 账本 | `Ledger` | | 只有「个人账本」一个 |
+
+测试用的 `data-testid` 和数据库、备份里的名字没有跟着改（比如 `due-row`、`cal-day`、`recurrings` 表）。
 
 ## 容易踩的地方
 

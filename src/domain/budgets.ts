@@ -46,7 +46,7 @@ export interface BudgetPace {
   /** Days still to go in the month, today included; 0 for a past month. */
   daysLeft: number;
   /** What can be spent per remaining day (whole minor units, rounded down); null when none is left or the month is over. */
-  perDay: Minor | null;
+  spendablePerDay: Minor | null;
   /** Share of the budget spent, in whole percent (may exceed 100). */
   percent: number;
 }
@@ -56,9 +56,9 @@ export function budgetPace(spent: Minor, budget: Minor, month: MonthKey, today: 
   const left = subtractMinor(budget, spent);
   const days = daysInMonth(month);
   const daysLeft = today.startsWith(month) ? days - Number(today.slice(8, 10)) + 1 : month > today ? days : 0;
-  const perDay = left > 0 && daysLeft > 0 ? Math.floor(left / daysLeft) : null;
+  const spendablePerDay = left > 0 && daysLeft > 0 ? Math.floor(left / daysLeft) : null;
   const percent = budget > 0 ? Math.round((spent * 100) / budget) : 0;
-  return { left, daysLeft, perDay, percent };
+  return { left, daysLeft, spendablePerDay, percent };
 }
 
 /** What was spent before `month`, as starting points for a budget. */

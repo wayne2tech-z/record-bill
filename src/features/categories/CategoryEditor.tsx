@@ -35,7 +35,7 @@ export function CategoryEditor(props: CategoryEditorProps) {
       onDidDismiss={onClose}
       initialBreakpoint={1}
       breakpoints={[0, 1]}
-      className="cat-editor-modal"
+      className="category-editor-modal"
       aria-label={category ? t.categories.editor.titleEdit : t.categories.editor.titleNew}
     >
       {isOpen && <EditorBody {...props} />}
@@ -44,7 +44,7 @@ export function CategoryEditor(props: CategoryEditorProps) {
 }
 
 function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) {
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const e = t.categories.editor;
   const [name, setName] = useState(category?.name ?? '');
   const [icon, setIcon] = useState(category?.icon ?? 'other');
@@ -86,27 +86,27 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
   }
 
   return (
-    <IonContent className="cated-content">
+    <IonContent className="category-editor-content">
       <form
-        className="cated"
+        className="category-editor"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        <div className="cated-head">
-          <button type="button" className="cated-link" onClick={onClose}>
+        <div className="category-editor-head">
+          <button type="button" className="category-editor-link" onClick={onClose}>
             {t.common.cancel}
           </button>
-          <h2 className="cated-title">{category ? e.titleEdit : e.titleNew}</h2>
-          <button type="submit" className="cated-link strong" disabled={problem !== null || saving}>
+          <h2 className="category-editor-title">{category ? e.titleEdit : e.titleNew}</h2>
+          <button type="submit" className="category-editor-link strong" disabled={problem !== null || saving}>
             {e.save}
           </button>
         </div>
 
-        <label className="cated-field">
+        <label className="category-editor-field">
           <span>{e.name}</span>
-          <div className="cated-name">
+          <div className="category-editor-name">
             <IonIcon icon={categoryIcon(icon)} aria-hidden="true" />
             <input
               value={name}
@@ -119,12 +119,12 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
               }}
             />
           </div>
-          {taken && <small className="cated-error">{problem}</small>}
+          {taken && <small className="category-editor-error">{problem}</small>}
         </label>
 
-        <div className="cated-field" role="radiogroup" aria-label={e.icon}>
+        <div className="category-editor-field" role="radiogroup" aria-label={e.icon}>
           <span>{e.icon}</span>
-          <div className="cated-icons">
+          <div className="category-editor-icons">
             {CATEGORY_ICON_KEYS.map((key) => (
               <button
                 key={key}
@@ -132,7 +132,7 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
                 role="radio"
                 aria-checked={icon === key}
                 aria-label={t.categories.iconNames[key] ?? key}
-                className={`cated-icon${icon === key ? ' on' : ''}`}
+                className={`category-editor-icon${icon === key ? ' on' : ''}`}
                 onClick={() => {
                   setIcon(key);
                 }}
@@ -145,16 +145,16 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
 
         {category && place >= 0 && (
           // Dragging needs a long press and is hard with VoiceOver; these do the same, one place at a time.
-          <div className="cated-field">
+          <div className="category-editor-field">
             <span>{e.order}</span>
-            <div className="cated-order">
-              <span className="cated-place" aria-live="polite">
+            <div className="category-editor-order">
+              <span className="category-editor-place" aria-live="polite">
                 {e.orderOf(place + 1, order.length)}
               </span>
-              <span className="cated-moves">
+              <span className="category-editor-moves">
                 <button
                   type="button"
-                  className="cated-move"
+                  className="category-editor-move"
                   disabled={place === 0}
                   onClick={() => {
                     move(-1);
@@ -165,7 +165,7 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
                 </button>
                 <button
                   type="button"
-                  className="cated-move"
+                  className="category-editor-move"
                   disabled={place === order.length - 1}
                   onClick={() => {
                     move(1);
@@ -179,7 +179,7 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
           </div>
         )}
 
-        <div className="cated-toggle">
+        <div className="category-editor-toggle">
           <IonToggle
             checked={hidden}
             onIonChange={(ev) => {
@@ -192,10 +192,10 @@ function EditorBody({ category, kind, siblings, onClose }: CategoryEditorProps) 
         </div>
 
         {category && (
-          <div className="cated-danger">
+          <div className="category-editor-danger">
             <button
               type="button"
-              className="cated-delete"
+              className="category-editor-delete"
               disabled={inUse !== false}
               onClick={() => {
                 setConfirmDelete(true);

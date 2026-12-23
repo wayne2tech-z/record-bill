@@ -38,17 +38,17 @@ export function YearView({ review, year, today, currency, categories, hasRecurri
   const { highest, lowest, biggest } = review;
 
   return (
-    <div className="yr" data-testid="year-review">
-      <div className="yr-col">
-        <section className="yr-card" data-testid="year-totals">
-          <div className="yr-lab">{y.total(year)}</div>
-          <div className="yr-bigline">
-            <span className="yr-rm">{big.symbol}</span>
-            <span className="yr-big num" style={fitFigure(big.number, 'min(calc(40 * var(--u)), 52px)', 'min(100vw, 520px) - 100px')}>
+    <div className="year" data-testid="year-review">
+      <div className="year-col">
+        <section className="year-card" data-testid="year-totals">
+          <div className="year-lab">{y.total(year)}</div>
+          <div className="year-bigline">
+            <span className="year-rm">{big.symbol}</span>
+            <span className="year-big num" style={fitFigure(big.number, 'min(calc(40 * var(--u)), 52px)', 'min(100vw, 520px) - 100px')}>
               {big.number}
             </span>
           </div>
-          <dl className="yr-split">
+          <dl className="year-split">
             <div>
               <dt>{t.stats.income}</dt>
               <dd className="num mint">{formatMinor(review.income, currency, { sign: 'always' })}</dd>
@@ -63,7 +63,7 @@ export function YearView({ review, year, today, currency, categories, hasRecurri
             </div>
           </dl>
         </section>
-        <section className="yr-card">
+        <section className="year-card">
           <Heading title={y.months} hint={y.monthsHint} />
           <TrendBars
             months={review.months}
@@ -77,25 +77,25 @@ export function YearView({ review, year, today, currency, categories, hasRecurri
           />
         </section>
       </div>
-      <div className="yr-col">
+      <div className="year-col">
         {review.ranking.length > 0 && (
-          <section className="yr-card">
+          <section className="year-card">
             <Heading title={y.where} />
-            <ul className="yr-rank">
+            <ul className="year-rank">
               {review.ranking.map((row) => {
                 const category = categories.get(row.categoryId);
                 const icon = category?.icon ?? 'other';
                 return (
-                  <li key={row.categoryId} className="yr-row" data-testid="year-rank-row">
-                    <span className={`yr-ic tone-${categoryTone(icon)}`} aria-hidden="true">
+                  <li key={row.categoryId} className="year-row" data-testid="year-rank-row">
+                    <span className={`year-ic tone-${categoryTone(icon)}`} aria-hidden="true">
                       <IonIcon icon={categoryIcon(icon)} />
                     </span>
-                    <span className="yr-line">
+                    <span className="year-line">
                       <b>{category?.name ?? '未分类'}</b>
-                      <span className="yr-pct num">{(row.shareBp / 100).toFixed(1)}%</span>
-                      <span className="yr-amt num">{money(row.total)}</span>
+                      <span className="year-pct num">{(row.shareBp / 100).toFixed(1)}%</span>
+                      <span className="year-amt num">{money(row.total)}</span>
                     </span>
-                    <span className="yr-bar" aria-hidden="true">
+                    <span className="year-bar" aria-hidden="true">
                       <span style={{ width: `${String(row.shareBp / 100)}%` }} />
                     </span>
                   </li>
@@ -104,9 +104,9 @@ export function YearView({ review, year, today, currency, categories, hasRecurri
             </ul>
           </section>
         )}
-        <section className="yr-card">
+        <section className="year-card">
           <Heading title={y.facts} />
-          <dl className="yr-facts" data-testid="year-facts">
+          <dl className="year-facts" data-testid="year-facts">
             {highest && <Fact name={y.highest} value={monthAmount(highest.month, money(highest.expense))} note={versus(highest.expense)} />}
             {lowest && <Fact name={y.lowest} value={monthAmount(lowest.month, money(lowest.expense))} note={versus(lowest.expense)} />}
             {biggest && (
@@ -137,14 +137,14 @@ function monthAmount(month: MonthKey, amount: string): ReactNode {
   return (
     <>
       {`${String(Number(month.slice(5, 7)))}月 `}
-      <span className="yr-nowrap">{amount}</span>
+      <span className="year-nowrap">{amount}</span>
     </>
   );
 }
 
 function Heading({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="yr-h">
+    <div className="year-h">
       <h2>{title}</h2>
       {hint && <span>{hint}</span>}
     </div>
@@ -153,10 +153,10 @@ function Heading({ title, hint }: { title: string; hint?: string }) {
 
 function Fact({ name, value, note }: { name: string; value: ReactNode; note: string }) {
   return (
-    <div className="yr-fact">
+    <div className="year-fact">
       <dt>{name}</dt>
-      <dd className="yr-factv num">{value}</dd>
-      <dd className="yr-factn num">{note}</dd>
+      <dd className="year-factv num">{value}</dd>
+      <dd className="year-factn num">{note}</dd>
     </div>
   );
 }

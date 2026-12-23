@@ -18,13 +18,13 @@ test('groups the month by day, newest first, with day subtotals', async ({ page 
     ],
   });
 
-  const days = page.locator('.el-day');
+  const days = page.locator('.entry-day');
   await expect(days).toHaveCount(2);
-  await expect(days.nth(0).locator('.el-dayt')).toContainText('今天');
+  await expect(days.nth(0).locator('.entry-dayt')).toContainText('今天');
   await expect(days.nth(0).getByTestId('day-total')).toContainText('RM\u00a027.50');
   await expect(days.nth(0).getByTestId('entry-row').nth(0)).toContainText('午餐 椰浆饭');
   await expect(days.nth(0).getByTestId('entry-row').nth(1)).toContainText('Grab 上班');
-  await expect(days.nth(1).locator('.el-dayt')).toContainText('昨天');
+  await expect(days.nth(1).locator('.entry-dayt')).toContainText('昨天');
   await expect(days.nth(1).getByTestId('day-total')).toContainText('+RM\u00a06,500.00');
   await expect(days.nth(1).getByTestId('day-total')).toContainText('RM\u00a0126.40');
   // 16:05 groceries is newer than the 09:00 salary.
@@ -40,12 +40,12 @@ test('each row shows a round category icon, the time, category and account', asy
     ],
   });
   const grab = rows(page).filter({ hasText: 'Grab 上班' });
-  await expect(grab.locator('.el-ic.tone-blue')).toHaveCount(1);
-  await expect(grab.locator('.el-sub')).toHaveText(/^08:40 · 交通 · /);
+  await expect(grab.locator('.entry-ic.tone-blue')).toHaveCount(1);
+  await expect(grab.locator('.entry-sub')).toHaveText(/^08:40 · 交通 · /);
   // Without a note the title is the category, so the line below does not repeat it.
   const plain = rows(page).filter({ hasText: '09:10' });
-  await expect(plain.locator('.el-title')).toHaveText('餐饮');
-  await expect(plain.locator('.el-sub')).not.toContainText('餐饮');
+  await expect(plain.locator('.entry-title')).toHaveText('餐饮');
+  await expect(plain.locator('.entry-sub')).not.toContainText('餐饮');
   await expect(page.locator('.tl-cap')).toHaveCount(0);
 });
 
@@ -114,7 +114,7 @@ test('switches months, and cannot go past the current month', async ({ page }) =
 });
 
 test('without a budget: last month for reference, and the same daily average as the calendar', async ({ page }) => {
-  const under = page.locator('.bill-under');
+  const under = page.locator('.entries-under');
   await expect(under).toHaveText('上个月没有记录');
   const lastMonth15 = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 15)).toISOString().slice(0, 10);
   await seed(page, {
@@ -124,7 +124,7 @@ test('without a budget: last month for reference, and the same daily average as 
     ],
   });
   await expect(under).toHaveText(/ 月全月 RM\u00a090\.00$/);
-  const average = await page.locator('.bill-facts > div', { hasText: '平均每天' }).locator('.bill-v').innerText();
+  const average = await page.locator('.entries-facts > div', { hasText: '平均每天' }).locator('.entries-v').innerText();
   expect(average).toMatch(/^约 RM/);
   await page.getByRole('tab', { name: '日历' }).click();
   await expect(page.getByTestId('calendar-facts')).toContainText(`平均每天${average}`);
@@ -193,7 +193,7 @@ test('filters by category and amount range', async ({ page }) => {
     ],
   });
   await page.getByRole('button', { name: '筛选' }).click();
-  const sheet = page.locator('ion-modal.flt-modal');
+  const sheet = page.locator('ion-modal.filter-modal');
   await sheet.getByRole('button', { name: '买菜', exact: true }).click();
   await sheet.getByLabel('最少').fill('50');
   await sheet.getByRole('button', { name: '看结果' }).click();
@@ -208,7 +208,7 @@ test('filters by category and amount range', async ({ page }) => {
 
 test('an invalid amount range cannot be applied', async ({ page }) => {
   await page.getByRole('button', { name: '筛选' }).click();
-  const sheet = page.locator('ion-modal.flt-modal');
+  const sheet = page.locator('ion-modal.filter-modal');
   await sheet.getByLabel('最少').fill('100');
   await sheet.getByLabel('最多').fill('20');
   await expect(sheet.getByRole('button', { name: '看结果' })).toBeDisabled();

@@ -27,12 +27,12 @@ async function save(sheet) {
 
 async function record(page, { type, amount, category, note }) {
   await page.getByRole('button', { name: '记一笔' }).click();
-  const sheet = page.locator('ion-modal.cmp-modal');
+  const sheet = page.locator('ion-modal.composer-modal');
   await sheet.waitFor({ state: 'visible' });
   if (type) await sheet.locator('ion-segment-button', { hasText: type }).click();
   await tapKeys(sheet, amount);
   if (category) await sheet.getByRole('radio', { name: category }).click();
-  if (note) await sheet.locator('.cmp-note').fill(note);
+  if (note) await sheet.locator('.composer-note').fill(note);
   await save(sheet);
 }
 
@@ -54,7 +54,7 @@ for (const scheme of ['light', 'dark']) {
 
   // Composer: blank, then mid-entry (12.5, 餐饮), then transfer mode.
   await page.getByRole('button', { name: '记一笔' }).click();
-  const sheet = page.locator('ion-modal.cmp-modal');
+  const sheet = page.locator('ion-modal.composer-modal');
   await sheet.waitFor({ state: 'visible' });
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${outDir}/${label}-composer-blank${size()}-${scheme}.png` });

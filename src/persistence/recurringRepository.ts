@@ -24,8 +24,8 @@ export interface RecurringInput {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export async function listRecurring(ctx: RepoContext, ledgerId: UUID): Promise<Recurring[]> {
-  const rules = await ctx.db.recurrings.where('ledgerId').equals(ledgerId).toArray();
-  return rules.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const recurrings = await ctx.db.recurrings.where('ledgerId').equals(ledgerId).toArray();
+  return recurrings.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 async function check(ctx: RepoContext, input: RecurringInput): Promise<void> {
@@ -54,7 +54,7 @@ function lastBefore(schedule: Pick<Recurring, 'frequency' | 'startDate'>, today:
 
 /**
  * Adds a recurring bill. Due days before today are treated as already handled: the bill
- * is new, so whatever happened before was recorded by hand (or not at all), and a rule
+ * is new, so whatever happened before was recorded by hand (or not at all), and a recurring
  * started "from 1 January" must not fill the list with a year of copies. Today counts.
  */
 export async function addRecurring(ctx: RepoContext, input: RecurringInput, today: DateKey): Promise<Recurring> {
@@ -63,9 +63,9 @@ export async function addRecurring(ctx: RepoContext, input: RecurringInput, toda
     await check(ctx, input);
     const handledThrough = lastBefore(input, today);
     const now = ctx.now();
-    const rule: Recurring = { ...input, name: input.name.trim(), id: ctx.newId(), handledThrough, createdAt: now, updatedAt: now };
-    await db.recurrings.add(rule);
-    return rule;
+    const recurring: Recurring = { ...input, name: input.name.trim(), id: ctx.newId(), handledThrough, createdAt: now, updatedAt: now };
+    await db.recurrings.add(recurring);
+    return recurring;
   });
 }
 
@@ -88,7 +88,7 @@ export async function updateRecurring(ctx: RepoContext, id: UUID, input: Recurri
   });
 }
 
-/** Removes the rule; the entries it made stay. */
+/** Removes the bill; the entries it made stay. */
 export async function deleteRecurring(ctx: RepoContext, id: UUID): Promise<void> {
   await ctx.db.recurrings.delete(id);
 }
@@ -97,14 +97,14 @@ export async function deleteRecurring(ctx: RepoContext, id: UUID): Promise<void>
 export async function markHandled(ctx: RepoContext, id: UUID, date: DateKey): Promise<void> {
   const { db } = ctx;
   await db.transaction('rw', [db.recurrings], async () => {
-    const rule = await db.recurrings.get(id);
-    if (!rule || (rule.handledThrough !== null && rule.handledThrough >= date)) return;
+    const recurring = await db.recurrings.get(id);
+    if (!recurring || (recurring.handledThrough !== null && recurring.handledThrough >= date)) return;
     await db.recurrings.update(id, { handledThrough: date, updatedAt: ctx.now() });
   });
 }
 
 /**
- * Records the rule's due days up to today, oldest first, each with its own entry and in
+ * Records the bill's due days up to today, oldest first, each with its own entry and in
  * its own transaction together with moving `handledThrough`, so a day is never recorded
  * twice (two tabs, a double-run effect) and a failure leaves earlier days recorded.
  * Stops at the first day that cannot be recorded (an archived account, a deleted
@@ -116,17 +116,17 @@ export async function recordDue(ctx: RepoContext, id: UUID, today: DateKey): Pro
   for (;;) {
     const done = await db
       .transaction('rw', [db.recurrings, db.ledgers, db.accounts, db.categories, db.entries], async () => {
-        const rule = await db.recurrings.get(id);
-        const date = rule ? dueOccurrences(rule, today)[0] : undefined;
-        if (!rule || date === undefined) return false;
+        const recurring = await db.recurrings.get(id);
+        const date = recurring ? dueOccurrences(recurring, today)[0] : undefined;
+        if (!recurring || date === undefined) return false;
         await addEntry(ctx, {
-          ledgerId: rule.ledgerId,
-          type: rule.type,
-          amountMinor: rule.amountMinor,
-          categoryId: rule.categoryId,
-          accountId: rule.accountId,
+          ledgerId: recurring.ledgerId,
+          type: recurring.type,
+          amountMinor: recurring.amountMinor,
+          categoryId: recurring.categoryId,
+          accountId: recurring.accountId,
           occurredAt: appLocalToIso(date, RECURRING_TIME),
-          note: rule.name,
+          note: recurring.name,
         });
         await db.recurrings.update(id, { handledThrough: date, updatedAt: ctx.now() });
         return true;
@@ -142,10 +142,10 @@ export async function recordDue(ctx: RepoContext, id: UUID, today: DateKey): Pro
 
 /** Records every due day of the ledger's 「自动记」 bills. Safe to run as often as wanted. */
 export async function runAutoRecurring(ctx: RepoContext, ledgerId: UUID, today: DateKey): Promise<number> {
-  const rules = await listRecurring(ctx, ledgerId);
+  const recurrings = await listRecurring(ctx, ledgerId);
   let recorded = 0;
-  for (const rule of rules) {
-    if (rule.mode === 'auto' && dueOccurrences(rule, today).length > 0) recorded += await recordDue(ctx, rule.id, today);
+  for (const recurring of recurrings) {
+    if (recurring.mode === 'auto' && dueOccurrences(recurring, today).length > 0) recorded += await recordDue(ctx, recurring.id, today);
   }
   return recorded;
 }

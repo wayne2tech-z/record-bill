@@ -51,12 +51,12 @@ describe('spentByCategory', () => {
 describe('budgetPace', () => {
   it('counts today among the days left and rounds the daily amount down', () => {
     // RM 3,412.65 of RM 4,000 on 22 December: 10 days left including today.
-    expect(budgetPace(341265, 400000, '2026-12', '2026-12-22')).toEqual({ left: 58735, daysLeft: 10, perDay: 5873, percent: 85 });
+    expect(budgetPace(341265, 400000, '2026-12', '2026-12-22')).toEqual({ left: 58735, daysLeft: 10, spendablePerDay: 5873, percent: 85 });
   });
 
   it('has nothing per day when over, or when the month is over', () => {
-    expect(budgetPace(421240, 400000, '2026-12', '2026-12-22')).toMatchObject({ left: -21240, perDay: null, percent: 105 });
-    expect(budgetPace(100000, 400000, '2026-11', '2026-12-22')).toMatchObject({ daysLeft: 0, perDay: null });
+    expect(budgetPace(421240, 400000, '2026-12', '2026-12-22')).toMatchObject({ left: -21240, spendablePerDay: null, percent: 105 });
+    expect(budgetPace(100000, 400000, '2026-11', '2026-12-22')).toMatchObject({ daysLeft: 0, spendablePerDay: null });
   });
 });
 

@@ -47,27 +47,27 @@ export function EntryList({
   onDelete,
 }: EntryListProps) {
   return (
-    <div className="el" data-testid="entry-list">
+    <div className="entry" data-testid="entry-list">
       {days.map((day) => {
         const relative = relativeDayLabel(day.date, today);
         const date = dateLabel(day.date, today);
         return (
-          <section key={day.date} className="el-day" aria-label={`${relative} ${weekdayLabel(day.date)}`}>
-            <header className="el-dayh">
-              <h2 className="el-dayt">
-                <span className="el-date">{date}</span>
-                <span className="el-dsub">{weekdayLabel(day.date)}</span>
-                {relative !== date && <span className="el-dsub">{relative}</span>}
+          <section key={day.date} className="entry-day" aria-label={`${relative} ${weekdayLabel(day.date)}`}>
+            <header className="entry-dayh">
+              <h2 className="entry-dayt">
+                <span className="entry-date">{date}</span>
+                <span className="entry-dsub">{weekdayLabel(day.date)}</span>
+                {relative !== date && <span className="entry-dsub">{relative}</span>}
               </h2>
-              <span className="el-dsum" data-testid="day-total">
+              <span className="entry-dsum" data-testid="day-total">
                 {day.income > 0 && (
-                  <span className="el-dsum-item mint">
+                  <span className="entry-dsum-item mint">
                     {t.entries.dayIncome}
                     <span className="num">{formatMinor(day.income, currency, { sign: 'always' })}</span>
                   </span>
                 )}
                 {(day.expense > 0 || day.income === 0) && (
-                  <span className="el-dsum-item">
+                  <span className="entry-dsum-item">
                     {t.entries.daySpent}
                     <span className="num">{formatMinor(day.expense, currency)}</span>
                   </span>
@@ -153,29 +153,29 @@ function Row({
   const tone = entry.type === 'transfer' ? 'slate' : categoryTone(category?.icon ?? 'other');
 
   return (
-    <IonItemSliding className="el-slide">
+    <IonItemSliding className="entry-slide">
       <IonItem
         button
         detail={false}
         lines="none"
-        className="el-item"
+        className="entry-item"
         data-testid="entry-row"
         onClick={() => {
           onEdit(entry);
         }}
       >
-        <div className="el-row">
-          <span className={`el-ic tone-${tone}${fresh ? ' fresh' : ''}`} aria-hidden="true">
+        <div className="entry-row">
+          <span className={`entry-ic tone-${tone}${fresh ? ' fresh' : ''}`} aria-hidden="true">
             <IonIcon icon={icon} />
           </span>
-          <span className="el-main">
-            <span className="el-name">
-              <span className="el-title">{title}</span>
-              {fresh && <span className="el-fresh">{t.entries.fresh}</span>}
+          <span className="entry-main">
+            <span className="entry-name">
+              <span className="entry-title">{title}</span>
+              {fresh && <span className="entry-fresh">{t.entries.fresh}</span>}
             </span>
-            <span className="el-sub num">{sub.join(' · ')}</span>
+            <span className="entry-sub num">{sub.join(' · ')}</span>
           </span>
-          <span className={`el-amt num ${kind}`} data-testid="entry-amount">
+          <span className={`entry-amt num ${kind}`} data-testid="entry-amount">
             {amountText}
           </span>
         </div>

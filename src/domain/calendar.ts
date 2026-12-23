@@ -28,7 +28,7 @@ export function spendLevels(days: readonly DayGroup[]): Map<DateKey, SpendLevel>
 
 export interface CalendarFacts {
   /** Spending per day over the days that count; null when none do. */
-  perDay: Minor | null;
+  spentPerDay: Minor | null;
   /** The day with the most spending (the later one on a tie); null without spending. */
   topDay: DateKey | null;
   /** Past days without a single entry: maybe forgotten. Today is not over, so it never counts. */
@@ -56,5 +56,5 @@ export function calendarFacts(days: readonly DayGroup[], month: MonthKey, today:
     (best, d) => (d.expense > 0 && (!best || d.expense > best.expense || (d.expense === best.expense && d.date > best.date)) ? d : best),
     null,
   );
-  return { perDay: counted > 0 ? Math.round(total / counted) : null, topDay: top?.date ?? null, emptyDays };
+  return { spentPerDay: counted > 0 ? Math.round(total / counted) : null, topDay: top?.date ?? null, emptyDays };
 }

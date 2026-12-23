@@ -30,30 +30,30 @@ export function MonthCalendar({ month, today, days, currency, selected, onSelect
   const spentDays = days.filter((d) => d.expense > 0).length;
 
   return (
-    <section className="cal" aria-label={t.entries.calTitle(monthNo)}>
-      <header className="cal-h">
+    <section className="monthcal" aria-label={t.entries.calTitle(monthNo)}>
+      <header className="monthcal-h">
         <h2>{t.entries.calTitle(monthNo)}</h2>
         <span>{t.entries.calHint}</span>
       </header>
-      <div className="cal-wk" aria-hidden="true">
+      <div className="monthcal-wk" aria-hidden="true">
         {WEEK.map((w) => (
           <span key={w}>{w}</span>
         ))}
       </div>
-      <div className="cal-grid">
+      <div className="monthcal-grid">
         {monthCells(month).map((date) => {
           const dayNo = Number(date.slice(8, 10));
           if (!date.startsWith(month)) {
             return (
-              <span key={date} className="cal-d other" aria-hidden="true">
-                <span className="cal-dn">{dayNo}</span>
+              <span key={date} className="monthcal-d other" aria-hidden="true">
+                <span className="monthcal-dn">{dayNo}</span>
               </span>
             );
           }
           if (date > today) {
             return (
-              <span key={date} className="cal-d future" aria-hidden="true">
-                <span className="cal-dn">{dayNo}</span>
+              <span key={date} className="monthcal-d future" aria-hidden="true">
+                <span className="monthcal-dn">{dayNo}</span>
               </span>
             );
           }
@@ -66,7 +66,7 @@ export function MonthCalendar({ month, today, days, currency, selected, onSelect
             <button
               key={date}
               type="button"
-              className={`cal-d${on ? ' sel' : ''}${date === today ? ' today' : ''}`}
+              className={`monthcal-d${on ? ' sel' : ''}${date === today ? ' today' : ''}`}
               aria-pressed={on}
               aria-label={dayCellLabel(date, today, day, currency)}
               data-testid="cal-day"
@@ -74,15 +74,15 @@ export function MonthCalendar({ month, today, days, currency, selected, onSelect
                 onSelect(on ? null : date);
               }}
             >
-              <span className="cal-dn">{date === today ? t.entries.today : dayNo}</span>
-              {spent > 0 && <span className="cal-out num">{`−${compactAmount(spent, currency)}`}</span>}
-              {earned > 0 && <span className="cal-in num">{`+${compactAmount(earned, currency)}`}</span>}
-              {ratio > 0 && <span className="cal-bar" style={{ width: `calc((100% - 16px) * ${ratio.toFixed(3)})` }} />}
+              <span className="monthcal-dn">{date === today ? t.entries.today : dayNo}</span>
+              {spent > 0 && <span className="monthcal-out num">{`−${compactAmount(spent, currency)}`}</span>}
+              {earned > 0 && <span className="monthcal-in num">{`+${compactAmount(earned, currency)}`}</span>}
+              {ratio > 0 && <span className="monthcal-bar" style={{ width: `calc((100% - 16px) * ${ratio.toFixed(3)})` }} />}
             </button>
           );
         })}
       </div>
-      <footer className="cal-legend">
+      <footer className="monthcal-legend">
         <span>
           <i aria-hidden="true" />
           {t.entries.calLegend}

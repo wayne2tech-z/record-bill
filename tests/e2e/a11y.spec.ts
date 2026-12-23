@@ -79,14 +79,14 @@ async function auditEverything(page: Page): Promise<string[]> {
   await composer(page).getByRole('button', { name: '取消' }).click();
   await page.getByRole('button', { name: '筛选' }).click();
   await check('筛选');
-  await page.locator('ion-modal.flt-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
+  await page.locator('ion-modal.filter-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
   await page.getByRole('button', { name: '设预算' }).click();
   await expect(page.getByRole('button', { name: '设总预算' })).toBeVisible();
   await check('预算');
   await page.getByRole('button', { name: '设总预算' }).click();
   await expect(page.getByTestId('budget-amount')).toBeVisible();
   await check('预算·设金额');
-  await page.locator('ion-modal.bud-modal').getByRole('button', { name: '取消' }).click();
+  await page.locator('ion-modal.budget-modal').getByRole('button', { name: '取消' }).click();
   await page.getByRole('button', { name: '返回账单' }).click();
 
   await page.getByRole('tab', { name: '统计' }).click();
@@ -106,7 +106,7 @@ async function auditEverything(page: Page): Promise<string[]> {
   await check('账户·详情');
   await page.getByRole('button', { name: '编辑' }).click();
   await check('账户·编辑');
-  await page.locator('ion-modal.acc-editor-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
+  await page.locator('ion-modal.account-editor-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
 
   await page.getByRole('button', { name: '返回账户' }).click();
   await page.getByRole('button', { name: '返回设置' }).click();
@@ -115,7 +115,7 @@ async function auditEverything(page: Page): Promise<string[]> {
   await expect(page.getByRole('heading', { name: '还没有固定账单' })).toBeVisible();
   await check('固定账单');
   await page.getByRole('button', { name: '加一笔固定账单' }).first().click();
-  const recEditor = page.locator('ion-modal.rec-editor-modal').filter({ visible: true });
+  const recEditor = page.locator('ion-modal.recurring-editor-modal').filter({ visible: true });
   await expect(recEditor.getByRole('radio').first()).toBeVisible();
   await check('固定账单·编辑');
   await recEditor.getByRole('button', { name: '取消' }).click();

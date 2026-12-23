@@ -22,7 +22,7 @@ import './stats.css';
 /** 统计 › one category in one month: the entries behind a ranking row. */
 export function CategoryDrilldownPage() {
   const { categoryId = '', month = '' } = useParams();
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const entries = useLedgerEntries(ctx, ledger.id);
   const categories = useCategories(ctx, ledger.id);
   const accounts = useAccounts(ctx, ledger.id);

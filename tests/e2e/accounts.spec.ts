@@ -9,7 +9,7 @@ function row(page: Page, name: string) {
 
 async function addAccount(page: Page, name: string, type: '现金' | '借记卡' | '信用卡' | '电子钱包', amount: string) {
   await page.getByRole('button', { name: '加账户' }).click();
-  const sheet = page.locator('ion-modal.acc-editor-modal');
+  const sheet = page.locator('ion-modal.account-editor-modal');
   await sheet.getByPlaceholder('比如：Maybank 借记卡').fill(name);
   await sheet.getByRole('radio', { name: type }).click();
   await sheet.getByPlaceholder('0.00').fill(amount);
@@ -58,7 +58,7 @@ test('转账 from the accounts page moves money without counting as spending', a
   await addAccount(page, 'Maybank 借记卡', '借记卡', '1000');
   await page.getByRole('button', { name: '转账' }).click();
   await expect(composer(page).getByText('转多少')).toBeVisible();
-  const rows = composer(page).locator('.cmp-move-row');
+  const rows = composer(page).locator('.composer-move-row');
   // From: last-used/first account (现金). Switch the source to the debit card.
   await rows.nth(0).click();
   await page.locator('ion-action-sheet').getByRole('button', { name: 'Maybank 借记卡' }).click();
@@ -85,7 +85,7 @@ test('editing the balance sets what is in the account now and leaves entries alo
   await row(page, '现金').click();
   await expect(page.getByTestId('account-detail-balance')).toBeVisible();
   await page.getByRole('button', { name: '编辑' }).click();
-  const sheet = page.locator('ion-modal.acc-editor-modal');
+  const sheet = page.locator('ion-modal.account-editor-modal');
   await expect(sheet.getByPlaceholder('0.00')).toHaveValue('-30.00');
   await sheet.getByPlaceholder('0.00').fill('250');
   await sheet.getByRole('button', { name: '保存' }).click();

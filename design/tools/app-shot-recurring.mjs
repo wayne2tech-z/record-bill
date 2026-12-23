@@ -64,7 +64,7 @@ for (const scheme of ['light', 'dark']) {
   await shot('due');
   await page.getByTestId('due-row').first().getByRole('button', { name: /^记下/ }).click();
   await shot('record');
-  await page.locator('ion-modal.cmp-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
+  await page.locator('ion-modal.composer-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
   await page.getByRole('tab', { name: '设置' }).click();
   await shot('settings');
   await page.getByText('固定账单', { exact: true }).click();

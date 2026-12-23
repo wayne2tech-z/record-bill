@@ -8,7 +8,7 @@ async function openApp(page: Page) {
 }
 
 function sheet(page: Page) {
-  return page.locator('ion-modal.cmp-modal').filter({ visible: true });
+  return page.locator('ion-modal.composer-modal').filter({ visible: true });
 }
 
 async function typeAmount(page: Page, keys: string) {
@@ -40,7 +40,7 @@ test('3 taps plus the amount: 记一笔 → 12.5 → 餐饮 → 记下', async (
 test('记下 stays disabled until there is an amount and a category, and says why', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: '记一笔' }).click();
-  const save = sheet(page).locator('.cmp-save');
+  const save = sheet(page).locator('.composer-save');
 
   await expect(save).toBeDisabled();
   await typeAmount(page, '0.');
@@ -92,7 +92,7 @@ test('all 11 expense categories are visible above the account/time row', async (
   await page.getByRole('button', { name: '记一笔' }).click();
   const radios = sheet(page).getByRole('radio');
   await expect(radios).toHaveCount(11);
-  const meta = await sheet(page).locator('.cmp-meta').boundingBox();
+  const meta = await sheet(page).locator('.composer-meta').boundingBox();
   if (!meta) throw new Error('meta row has no box');
   for (const radio of await radios.all()) {
     const box = await radio.boundingBox();
@@ -106,11 +106,11 @@ test('with only the cash account, 转账 explains what to do instead of pairing 
   await openApp(page);
   await page.getByRole('button', { name: '记一笔' }).click();
   await sheet(page).locator('ion-segment-button', { hasText: '转账' }).click();
-  const rows = sheet(page).locator('.cmp-move-row');
+  const rows = sheet(page).locator('.composer-move-row');
   await expect(rows.nth(0)).toContainText('现金');
   await expect(rows.nth(1)).toContainText('还没有别的账户');
   await expect(sheet(page)).toContainText('转账要两个账户');
   await typeAmount(page, '10');
-  await expect(sheet(page).locator('.cmp-save')).toBeDisabled();
-  await expect(sheet(page).locator('.cmp-save-hint')).toHaveText('先加账户');
+  await expect(sheet(page).locator('.composer-save')).toBeDisabled();
+  await expect(sheet(page).locator('.composer-save-hint')).toHaveText('先加账户');
 });

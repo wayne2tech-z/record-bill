@@ -8,7 +8,7 @@ import { t } from '../../shared/i18n';
 
 /** 加载 / 清除示例数据. Sample data is only ever written from here, and removed exactly. */
 export function SampleDataSection() {
-  const { ctx, prefs, personalLedger } = useServices();
+  const { ctx, prefs, ledger } = useServices();
   const { sampleDataIds } = usePreferences(prefs);
   const [confirmClear, setConfirmClear] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -19,7 +19,7 @@ export function SampleDataSection() {
   async function load() {
     setBusy(true);
     try {
-      const loaded = await loadSampleData(ctx, personalLedger.id);
+      const loaded = await loadSampleData(ctx, ledger.id);
       prefs.update({ sampleDataIds: loaded.ids });
       setToast(s.sampleLoaded(loaded.entries));
     } catch (error) {
@@ -46,13 +46,13 @@ export function SampleDataSection() {
 
   return (
     <>
-      <h2 className="set-grouph">{s.sampleGroup}</h2>
-      <div className="set-group">
+      <h2 className="settings-grouph">{s.sampleGroup}</h2>
+      <div className="settings-group">
         <IonItem
           button
           detail={false}
           lines="none"
-          className="set-item"
+          className="settings-item"
           data-testid={loaded ? 'clear-sample' : 'load-sample'}
           disabled={busy}
           onClick={() => {
@@ -60,11 +60,11 @@ export function SampleDataSection() {
             else void load();
           }}
         >
-          <div className="set-row">
-            <IonIcon icon={loaded ? trashOutline : flaskOutline} className="set-icon" aria-hidden="true" />
-            <span className="set-label">
+          <div className="settings-row">
+            <IonIcon icon={loaded ? trashOutline : flaskOutline} className="settings-icon" aria-hidden="true" />
+            <span className="settings-label">
               {loaded ? s.clearSample : s.loadSample}
-              <span className="set-sub">{loaded ? s.clearSampleHint : s.loadSampleHint}</span>
+              <span className="settings-sub">{loaded ? s.clearSampleHint : s.loadSampleHint}</span>
             </span>
           </div>
         </IonItem>

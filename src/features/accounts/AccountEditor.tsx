@@ -19,7 +19,7 @@ interface AccountEditorProps {
 }
 
 export function AccountEditor({ isOpen, account, onClose }: AccountEditorProps) {
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   // The balance field starts from the CURRENT balance, so wait until entries are loaded.
   const entries = useLedgerEntries(ctx, ledger.id);
   return (
@@ -28,7 +28,7 @@ export function AccountEditor({ isOpen, account, onClose }: AccountEditorProps) 
       onDidDismiss={onClose}
       initialBreakpoint={1}
       breakpoints={[0, 1]}
-      className="acc-editor-modal"
+      className="account-editor-modal"
       aria-label={account ? t.accounts.editor.titleEdit : t.accounts.editor.titleNew}
     >
       {isOpen && entries && <EditorBody account={account} entries={entries} onClose={onClose} />}
@@ -46,7 +46,7 @@ function toFieldText(balance: number, type: AccountType, digits: number): string
 }
 
 function EditorBody({ account, entries, onClose }: { account?: Account; entries: Entry[]; onClose: () => void }) {
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const digits = currencyDigits(ledger.baseCurrency);
   const currentBalance = account ? accountBalance(account, entries) : 0;
 
@@ -82,25 +82,25 @@ function EditorBody({ account, entries, onClose }: { account?: Account; entries:
 
   const e = t.accounts.editor;
   return (
-    <IonContent className="acced-content">
+    <IonContent className="editor-content">
       <form
-        className="acced"
+        className="editor"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        <div className="acced-head">
-          <button type="button" className="acced-link" onClick={onClose}>
+        <div className="editor-head">
+          <button type="button" className="editor-link" onClick={onClose}>
             {t.common.cancel}
           </button>
-          <h2 className="acced-title">{account ? e.titleEdit : e.titleNew}</h2>
-          <button type="submit" className="acced-link strong" disabled={!canSave}>
+          <h2 className="editor-title">{account ? e.titleEdit : e.titleNew}</h2>
+          <button type="submit" className="editor-link strong" disabled={!canSave}>
             {e.save}
           </button>
         </div>
 
-        <label className="acced-field">
+        <label className="editor-field">
           <span>{e.name}</span>
           <input
             value={name}
@@ -113,16 +113,16 @@ function EditorBody({ account, entries, onClose }: { account?: Account; entries:
           />
         </label>
 
-        <div className="acced-field" role="radiogroup" aria-label={e.type}>
+        <div className="editor-field" role="radiogroup" aria-label={e.type}>
           <span>{e.type}</span>
-          <div className="acced-types">
+          <div className="editor-types">
             {TYPES.map((value) => (
               <button
                 key={value}
                 type="button"
                 role="radio"
                 aria-checked={type === value}
-                className={`acced-type${type === value ? ' on' : ''}`}
+                className={`editor-type${type === value ? ' on' : ''}`}
                 onClick={() => {
                   setType(value);
                 }}
@@ -134,10 +134,10 @@ function EditorBody({ account, entries, onClose }: { account?: Account; entries:
           </div>
         </div>
 
-        <label className="acced-field">
+        <label className="editor-field">
           <span>{type === 'creditCard' ? e.debtNow : e.balanceNow}</span>
-          <div className="acced-amount">
-            <span className="acced-rm">RM</span>
+          <div className="editor-amount">
+            <span className="editor-rm">RM</span>
             <input
               inputMode="decimal"
               placeholder="0.00"
@@ -148,7 +148,7 @@ function EditorBody({ account, entries, onClose }: { account?: Account; entries:
               }}
             />
           </div>
-          <small className={target === null ? 'acced-error' : ''}>
+          <small className={target === null ? 'editor-error' : ''}>
             {target === null ? e.invalidAmount : account ? e.editBalanceHint : e.balanceHint}
           </small>
         </label>

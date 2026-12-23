@@ -28,11 +28,11 @@ const POINT_ICONS = [lockClosedOutline, trashOutline, cloudUploadOutline];
 export function InstallGuide({ onDone, doneLabel }: { onDone: () => void; doneLabel: string }) {
   const o = t.onboarding;
   return (
-    <div className="onb" data-testid="install-guide">
-      <h2 className="onb-title">
+    <div className="onboarding" data-testid="install-guide">
+      <h2 className="onboarding-title">
         <KeepName text={o.browserTitle} />
       </h2>
-      <ol className="onb-list">
+      <ol className="onboarding-list">
         {o.browserSteps.map((step, i) => (
           <li key={step}>
             <IonIcon icon={STEP_ICONS[i] ?? addCircleOutline} aria-hidden="true" />
@@ -42,10 +42,10 @@ export function InstallGuide({ onDone, doneLabel }: { onDone: () => void; doneLa
           </li>
         ))}
       </ol>
-      <p className="onb-warn">
+      <p className="onboarding-warn">
         <KeepName text={o.browserWarning} />
       </p>
-      <button type="button" className="onb-ok" onClick={onDone}>
+      <button type="button" className="onboarding-ok" onClick={onDone}>
         {doneLabel}
       </button>
     </div>
@@ -55,9 +55,9 @@ export function InstallGuide({ onDone, doneLabel }: { onDone: () => void; doneLa
 function HomeNotice({ onDone }: { onDone: () => void }) {
   const o = t.onboarding;
   return (
-    <div className="onb" data-testid="home-notice">
-      <h2 className="onb-title">{o.homeTitle}</h2>
-      <ul className="onb-list">
+    <div className="onboarding" data-testid="home-notice">
+      <h2 className="onboarding-title">{o.homeTitle}</h2>
+      <ul className="onboarding-list">
         {o.homePoints.map((point, i) => (
           <li key={point}>
             <IonIcon icon={POINT_ICONS[i] ?? lockClosedOutline} aria-hidden="true" />
@@ -67,7 +67,7 @@ function HomeNotice({ onDone }: { onDone: () => void }) {
           </li>
         ))}
       </ul>
-      <button type="button" className="onb-ok" onClick={onDone}>
+      <button type="button" className="onboarding-ok" onClick={onDone}>
         {o.homeOk}
       </button>
     </div>
@@ -85,7 +85,7 @@ export function FirstLaunch() {
     prefs.update({ firstLaunchNoticeSeen: true });
   };
   return (
-    <IonModal isOpen={!seen} backdropDismiss={false} className="onb-modal" aria-label={t.onboarding.homeTitle}>
+    <IonModal isOpen={!seen} backdropDismiss={false} className="onboarding-modal" aria-label={t.onboarding.homeTitle}>
       {isStandalone() ? <HomeNotice onDone={done} /> : <InstallGuide onDone={done} doneLabel={t.onboarding.browserLater} />}
     </IonModal>
   );

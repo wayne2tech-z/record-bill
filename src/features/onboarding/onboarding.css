@@ -1,22 +1,22 @@
 /* First-launch notice and install guide: a centred card, not a full-screen sheet. */
-.onb-modal {
+.onboarding-modal {
   --width: min(92vw, 420px);
   --height: auto;
   --max-height: 90vh;
   --border-radius: 22px;
   --background: var(--app-surface);
 }
-.onb {
+.onboarding {
   padding: 24px 22px 20px;
   color: var(--app-text);
 }
-.onb-title {
+.onboarding-title {
   margin: 0 0 16px;
   font-size: calc(20 * var(--u));
   font-weight: 700;
   line-height: 1.35;
 }
-.onb-list {
+.onboarding-list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -24,7 +24,7 @@
   flex-direction: column;
   gap: 14px;
 }
-.onb-list li {
+.onboarding-list li {
   display: grid;
   grid-template-columns: 26px 1fr;
   gap: 12px;
@@ -32,12 +32,12 @@
   font-size: calc(16 * var(--u));
   line-height: 1.5;
 }
-.onb-list ion-icon {
+.onboarding-list ion-icon {
   margin-top: 1px;
   font-size: 24px;
   color: var(--app-text);
 }
-.onb-warn {
+.onboarding-warn {
   margin: 18px 0 0;
   padding: 12px 14px;
   border-radius: 12px;
@@ -46,7 +46,7 @@
   line-height: 1.6;
   color: var(--app-text);
 }
-.onb-ok {
+.onboarding-ok {
   width: 100%;
   min-height: 50px;
   margin-top: 20px;

@@ -25,7 +25,7 @@ import '../settings/settings.css';
 import './categories.css';
 
 export function CategoriesPage() {
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const categories = useCategories(ctx, ledger.id);
   const [kind, setKind] = useState<CategoryKind>('expense');
   const [editor, setEditor] = useState<{ open: boolean; category?: Category }>({ open: false });
@@ -43,7 +43,7 @@ export function CategoriesPage() {
           <IonButtons slot="end">
             <button
               type="button"
-              className="cat-add"
+              className="category-add"
               onClick={() => {
                 setEditor({ open: true });
               }}
@@ -58,7 +58,7 @@ export function CategoriesPage() {
         <h1 className="sub-title">{c.title}</h1>
         <IonSegment
           value={kind}
-          className="cat-seg"
+          className="category-seg"
           onIonChange={(e) => {
             if (e.detail.value === 'expense' || e.detail.value === 'income') setKind(e.detail.value);
           }}
@@ -67,7 +67,7 @@ export function CategoriesPage() {
           <IonSegmentButton value="income">{c.income}</IonSegmentButton>
         </IonSegment>
 
-        <div className="set-group cat-list" data-testid="category-list">
+        <div className="settings-group category-list" data-testid="category-list">
           <IonReorderGroup
             disabled={false}
             onIonReorderEnd={(e) => {
@@ -85,23 +85,23 @@ export function CategoriesPage() {
                 button
                 detail={false}
                 lines="none"
-                className="set-item cat-item"
+                className="settings-item category-item"
                 data-testid="category-row"
                 onClick={() => {
                   setEditor({ open: true, category });
                 }}
               >
-                <div className={`set-row${category.isHidden ? ' cat-hidden' : ''}`}>
-                  <IonIcon icon={categoryIcon(category.icon)} className="set-icon" aria-hidden="true" />
-                  <span className="set-label">{category.name}</span>
-                  {category.isHidden && <span className="cat-tag">{c.hidden}</span>}
+                <div className={`settings-row${category.isHidden ? ' category-hidden' : ''}`}>
+                  <IonIcon icon={categoryIcon(category.icon)} className="settings-icon" aria-hidden="true" />
+                  <span className="settings-label">{category.name}</span>
+                  {category.isHidden && <span className="category-tag">{c.hidden}</span>}
                 </div>
-                <IonReorder slot="end" className="cat-handle" aria-label={`拖动排序：${category.name}`} />
+                <IonReorder slot="end" className="category-handle" aria-label={`拖动排序：${category.name}`} />
               </IonItem>
             ))}
           </IonReorderGroup>
         </div>
-        <p className="set-foot">{c.reorderHint}</p>
+        <p className="settings-foot">{c.reorderHint}</p>
       </IonContent>
 
       <CategoryEditor

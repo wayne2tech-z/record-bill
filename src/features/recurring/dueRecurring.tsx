@@ -8,8 +8,8 @@ import { runAutoRecurring } from '../../persistence/recurringRepository';
 import { useRecurring } from '../../shared/data';
 import type { ComposerPreset } from '../entries/composerState';
 
-export interface DueBill {
-  rule: Recurring;
+export interface DueRecurring {
+  recurring: Recurring;
   /** The oldest due day: one at a time, so a later day never hides an earlier one. */
   date: DateKey;
   /** Due days after this one, still waiting. */
@@ -18,13 +18,13 @@ export interface DueBill {
   stuck: boolean;
 }
 
-const DueBillsContext = createContext<DueBill[] | null>(null);
+const DueRecurringContext = createContext<DueRecurring[] | null>(null);
 
 /** Bills waiting to be recorded or skipped, oldest first. */
-export function useDueBills(): DueBill[] {
-  const bills = useContext(DueBillsContext);
-  if (!bills) throw new Error('useDueBills must be used inside <DueBillsProvider>');
-  return bills;
+export function useDueRecurring(): DueRecurring[] {
+  const due = useContext(DueRecurringContext);
+  if (!due) throw new Error('useDueRecurring must be used inside <DueRecurringProvider>');
+  return due;
 }
 
 /**
@@ -33,22 +33,22 @@ export function useDueBills(): DueBill[] {
  * failed. It wraps the whole app, so this happens whichever page is open. Automatic bills
  * are only listed after a run, so they do not flash up before being recorded.
  */
-export function DueBillsProvider({ children }: { children: ReactNode }) {
-  const { ctx, personalLedger: ledger } = useServices();
+export function DueRecurringProvider({ children }: { children: ReactNode }) {
+  const { ctx, ledger } = useServices();
   const today = useToday();
-  const rules = useRecurring(ctx, ledger.id);
-  const [ran, setRan] = useState<{ rules: Recurring[]; today: DateKey } | null>(null);
+  const recurrings = useRecurring(ctx, ledger.id);
+  const [ran, setRan] = useState<{ recurrings: Recurring[]; today: DateKey } | null>(null);
 
   useEffect(() => {
-    if (!rules) return;
+    if (!recurrings) return;
     let live = true;
     void runAutoRecurring(ctx, ledger.id, today).then(() => {
-      if (live) setRan({ rules, today });
+      if (live) setRan({ recurrings, today });
     });
     return () => {
       live = false;
     };
-  }, [ctx, ledger.id, today, rules]);
+  }, [ctx, ledger.id, today, recurrings]);
 
   useEffect(() => {
     const onShow = () => {
@@ -60,30 +60,30 @@ export function DueBillsProvider({ children }: { children: ReactNode }) {
     };
   }, [ctx, ledger.id, today]);
 
-  const autoRan = ran !== null && ran.rules === rules && ran.today === today;
-  const due: DueBill[] = [];
-  for (const rule of rules ?? []) {
-    const days = dueOccurrences(rule, today);
+  const autoRan = ran !== null && ran.recurrings === recurrings && ran.today === today;
+  const due: DueRecurring[] = [];
+  for (const recurring of recurrings ?? []) {
+    const days = dueOccurrences(recurring, today);
     const first = days[0];
     if (first === undefined) continue;
-    if (rule.mode === 'auto' && !autoRan) continue;
-    due.push({ rule, date: first, more: days.length - 1, stuck: rule.mode === 'auto' });
+    if (recurring.mode === 'auto' && !autoRan) continue;
+    due.push({ recurring, date: first, more: days.length - 1, stuck: recurring.mode === 'auto' });
   }
   due.sort((a, b) => a.date.localeCompare(b.date));
 
-  return <DueBillsContext.Provider value={due}>{children}</DueBillsContext.Provider>;
+  return <DueRecurringContext.Provider value={due}>{children}</DueRecurringContext.Provider>;
 }
 
 /** The composer preset that records a due bill, amount and all filled in. */
-export function presetFor(bill: DueBill): ComposerPreset {
-  const { rule, date } = bill;
+export function presetFor(item: DueRecurring): ComposerPreset {
+  const { recurring, date } = item;
   return {
-    type: rule.type,
-    accountId: rule.accountId,
-    categoryId: rule.categoryId,
-    amountMinor: rule.amountMinor,
-    note: rule.name,
+    type: recurring.type,
+    accountId: recurring.accountId,
+    categoryId: recurring.categoryId,
+    amountMinor: recurring.amountMinor,
+    note: recurring.name,
     date,
-    recurring: { id: rule.id, date },
+    recurring: { id: recurring.id, date },
   };
 }

@@ -24,7 +24,7 @@ import './accounts.css';
 
 export function AccountDetailPage() {
   const { accountId } = useParams();
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const accounts = useAccounts(ctx, ledger.id);
   const entries = useLedgerEntries(ctx, ledger.id);
   const categories = useCategories(ctx, ledger.id);
@@ -64,32 +64,32 @@ export function AccountDetailPage() {
         {/* The balance needs the entries; without them it would flash a wrong one. */}
         {account && entries && (
           <>
-            <header className="accd-top">
-              <div className="accd-kind">
+            <header className="account-detail-top">
+              <div className="account-detail-kind">
                 <IonIcon icon={accountIcon(account.type)} aria-hidden="true" />
                 {t.accounts.types[account.type]}
-                {account.isArchived && <span className="accd-tag">{d.archive}</span>}
+                {account.isArchived && <span className="account-detail-tag">{d.archive}</span>}
               </div>
-              <h1 className="accd-name">{account.name}</h1>
-              <div className="acc-biglabel">{isDebt ? d.owes : d.balance}</div>
+              <h1 className="account-detail-name">{account.name}</h1>
+              <div className="account-biglabel">{isDebt ? d.owes : d.balance}</div>
               <div
-                className="acc-bigline"
+                className="account-bigline"
                 data-testid="account-detail-balance"
                 aria-label={`${isDebt ? d.owes : d.balance} ${formatMinor(isDebt ? -balance : balance, currency)}`}
               >
-                <span className="acc-bigrm">
+                <span className="account-bigrm">
                   {big.sign}
                   {big.symbol}
                 </span>
-                <span className="acc-big num" style={fitFigure(big.number, 'min(calc(52 * var(--u)), 64px)', '100vw - 110px')}>
+                <span className="account-big num" style={fitFigure(big.number, 'min(calc(52 * var(--u)), 64px)', '100vw - 110px')}>
                   {big.number}
                 </span>
               </div>
-              <div className="accd-actions">
+              <div className="account-detail-actions">
                 {!account.isArchived && (
                   <button
                     type="button"
-                    className="acc-tool"
+                    className="account-tool"
                     onClick={() => {
                       actions.openNew({ type: 'transfer', accountId: account.id });
                     }}
@@ -100,7 +100,7 @@ export function AccountDetailPage() {
                 )}
                 <button
                   type="button"
-                  className="acc-tool"
+                  className="account-tool"
                   onClick={() => {
                     setEditorOpen(true);
                   }}
@@ -110,7 +110,7 @@ export function AccountDetailPage() {
                 </button>
                 <button
                   type="button"
-                  className="acc-tool"
+                  className="account-tool"
                   onClick={() => {
                     if (account.isArchived) void setAccountArchived(ctx, account.id, false);
                     else setConfirmArchive(true);
@@ -180,7 +180,7 @@ export function AccountDetailPage() {
 function DetailHeader() {
   return (
     <IonHeader className="ion-no-border">
-      <IonToolbar className="accd-toolbar">
+      <IonToolbar className="account-detail-toolbar">
         <IonButtons slot="start">
           <IonBackButton defaultHref="/settings/accounts" text={t.accounts.detail.back} aria-label={`返回${t.accounts.detail.back}`} />
         </IonButtons>

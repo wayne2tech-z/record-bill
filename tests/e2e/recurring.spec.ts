@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 function editor(page: Page) {
-  return page.locator('ion-modal.rec-editor-modal').filter({ visible: true });
+  return page.locator('ion-modal.recurring-editor-modal').filter({ visible: true });
 }
 
 /** Adds a bill due today from 设置 › 固定账单, then returns to 账单. */

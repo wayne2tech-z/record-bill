@@ -130,7 +130,7 @@ export async function openAccounts(page: Page) {
 
 /** The open 记一笔 sheet. Every page that lists entries keeps its own (hidden) one in the DOM. */
 export function composer(page: Page) {
-  return page.locator('ion-modal.cmp-modal').filter({ visible: true });
+  return page.locator('ion-modal.composer-modal').filter({ visible: true });
 }
 
 export async function typeAmount(page: Page, keys: string) {

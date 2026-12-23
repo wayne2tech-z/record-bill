@@ -38,7 +38,7 @@ for (const scheme of ['light', 'dark']) {
 
   await page.getByRole('button', { name: '编辑' }).click();
   await shot('editor-edit');
-  await page.locator('ion-modal.acc-editor-modal').getByRole('button', { name: '取消' }).click();
+  await page.locator('ion-modal.account-editor-modal').getByRole('button', { name: '取消' }).click();
 
   await page.getByRole('button', { name: '归档' }).click();
   await shot('archive-alert');
@@ -48,7 +48,7 @@ for (const scheme of ['light', 'dark']) {
   await page.getByTestId('net-worth').waitFor();
   await page.getByRole('button', { name: '加账户' }).click();
   await shot('editor-new');
-  await page.locator('ion-modal.acc-editor-modal').getByRole('button', { name: '取消' }).click();
+  await page.locator('ion-modal.account-editor-modal').getByRole('button', { name: '取消' }).click();
 
   await page.getByRole('button', { name: '转账' }).click();
   await shot('transfer');

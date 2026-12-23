@@ -19,7 +19,7 @@ test('a day picked in the calendar narrows the list to that day, and ✕ goes ba
       { amountMinor: 12640, categoryId: SEED.groceries, occurredAt: at(other, '16:05'), note: '买菜' },
     ],
   });
-  await expect(page.locator('.cal')).toBeVisible();
+  await expect(page.locator('.monthcal')).toBeVisible();
   await expect(rows(page)).toHaveCount(2);
 
   await page.getByTestId('cal-day').filter({ hasText: '今天' }).click();

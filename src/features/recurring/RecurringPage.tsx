@@ -23,36 +23,36 @@ import './recurring.css';
 
 /** 设置 › 固定账单: every recurring bill, expenses then income. */
 export function RecurringPage() {
-  const { ctx, personalLedger: ledger } = useServices();
-  const rules = useRecurring(ctx, ledger.id);
+  const { ctx, ledger } = useServices();
+  const recurrings = useRecurring(ctx, ledger.id);
   const categories = indexById(useCategories(ctx, ledger.id) ?? []);
   const accounts = indexById(useAccounts(ctx, ledger.id) ?? []);
   const accountsOn = useAccountsEnabled();
   const wide = useWide();
-  const [editing, setEditing] = useState<{ rule?: Recurring } | null>(null);
+  const [editing, setEditing] = useState<{ recurring?: Recurring } | null>(null);
   const today = useToday();
   const currency = ledger.baseCurrency;
 
-  const expenses = (rules ?? []).filter((r) => r.type === 'expense');
-  const incomes = (rules ?? []).filter((r) => r.type === 'income');
+  const expenses = (recurrings ?? []).filter((r) => r.type === 'expense');
+  const incomes = (recurrings ?? []).filter((r) => r.type === 'income');
   const roughly = expenses.some((r) => r.frequency !== 'monthly');
 
   const group = (title: string, list: Recurring[]) =>
     list.length > 0 && (
       <>
-        <h2 className="rec-sec">{title}</h2>
-        <div className="rec-card">
-          {list.map((rule) => (
+        <h2 className="recurring-sec">{title}</h2>
+        <div className="recurring-card">
+          {list.map((recurring) => (
             <Row
-              key={rule.id}
-              rule={rule}
+              key={recurring.id}
+              recurring={recurring}
               today={today}
               currency={currency}
               categories={categories}
               accounts={accounts}
               showAccount={accountsOn && wide}
               onEdit={() => {
-                setEditing({ rule });
+                setEditing({ recurring });
               }}
             />
           ))}
@@ -70,7 +70,7 @@ export function RecurringPage() {
           <IonButtons slot="end">
             <button
               type="button"
-              className="rec-addbtn"
+              className="recurring-addbtn"
               aria-label={t.recurring.add}
               onClick={() => {
                 setEditing({});
@@ -83,13 +83,13 @@ export function RecurringPage() {
       </IonHeader>
       <IonContent>
         <h1 className="sub-title">{t.recurring.title}</h1>
-        {rules && rules.length === 0 ? (
+        {recurrings && recurrings.length === 0 ? (
           <>
             <EmptyState icon={repeatOutline} title={t.recurring.emptyTitle} message={t.recurring.emptyMessage} />
-            <div className="rec-emptyadd">
+            <div className="recurring-emptyadd">
               <button
                 type="button"
-                className="bud-primary"
+                className="budget-primary"
                 onClick={() => {
                   setEditing({});
                 }}
@@ -99,21 +99,21 @@ export function RecurringPage() {
             </div>
           </>
         ) : (
-          <div className="rec">
+          <div className="recurring">
             {expenses.length > 0 && (
-              <div className="rec-sum num" data-testid="recurring-monthly">
+              <div className="recurring-sum num" data-testid="recurring-monthly">
                 <span>{t.recurring.monthlyCost}</span>
                 <b>{`${roughly ? `${t.recurring.roughly} ` : ''}${formatMinor(monthlyCost(expenses), currency)}`}</b>
               </div>
             )}
             {group(t.recurring.expenses, expenses)}
             {group(t.recurring.incomes, incomes)}
-            <p className="rec-foot">{t.recurring.foot}</p>
+            <p className="recurring-foot">{t.recurring.foot}</p>
           </div>
         )}
         <RecurringEditor
           isOpen={editing !== null}
-          rule={editing?.rule}
+          recurring={editing?.recurring}
           onClose={() => {
             setEditing(null);
           }}
@@ -129,7 +129,7 @@ function shortDate(date: string): string {
 }
 
 function Row({
-  rule,
+  recurring,
   today,
   currency,
   categories,
@@ -137,7 +137,7 @@ function Row({
   showAccount,
   onEdit,
 }: {
-  rule: Recurring;
+  recurring: Recurring;
   today: string;
   currency: string;
   categories: ReadonlyMap<UUID, Category>;
@@ -145,29 +145,29 @@ function Row({
   showAccount: boolean;
   onEdit: () => void;
 }) {
-  const category = categories.get(rule.categoryId);
-  const waiting = dueOccurrences(rule, today)[0];
-  const next = nextOccurrence(rule, today);
+  const category = categories.get(recurring.categoryId);
+  const waiting = dueOccurrences(recurring, today)[0];
+  const next = nextOccurrence(recurring, today);
   const sub = [
-    scheduleLabel(rule),
+    scheduleLabel(recurring),
     waiting ? t.recurring.waiting(shortDate(waiting)) : next ? t.recurring.next(shortDate(next)) : t.recurring.ended,
   ];
   // Room is short on a phone: the account shows in the editor, and here only on wide screens.
-  if (showAccount) sub.push(accounts.get(rule.accountId)?.name ?? '');
-  const amount = formatMinor(rule.type === 'expense' ? -rule.amountMinor : rule.amountMinor, currency, { sign: 'always' });
+  if (showAccount) sub.push(accounts.get(recurring.accountId)?.name ?? '');
+  const amount = formatMinor(recurring.type === 'expense' ? -recurring.amountMinor : recurring.amountMinor, currency, { sign: 'always' });
   return (
-    <button type="button" className="rec-item" data-testid="recurring-row" onClick={onEdit}>
-      <span className={`el-ic tone-${categoryTone(category?.icon ?? 'other')}`} aria-hidden="true">
+    <button type="button" className="recurring-item" data-testid="recurring-row" onClick={onEdit}>
+      <span className={`entry-ic tone-${categoryTone(category?.icon ?? 'other')}`} aria-hidden="true">
         <IonIcon icon={categoryIcon(category?.icon ?? 'other')} />
       </span>
-      <span className="rec-main">
-        <span className="rec-name">{rule.name || category?.name}</span>
-        <span className="rec-subl num">{sub.filter(Boolean).join(' · ')}</span>
+      <span className="recurring-main">
+        <span className="recurring-name">{recurring.name || category?.name}</span>
+        <span className="recurring-subl num">{sub.filter(Boolean).join(' · ')}</span>
       </span>
-      <span className="rec-right">
-        <span className={`rec-amt num${rule.type === 'income' ? ' in' : ''}`}>{amount}</span>
-        <span className={`rec-mode${rule.mode === 'auto' ? ' auto' : ''}`}>
-          {rule.mode === 'auto' ? t.recurring.modeAuto : t.recurring.modeConfirm}
+      <span className="recurring-right">
+        <span className={`recurring-amt num${recurring.type === 'income' ? ' in' : ''}`}>{amount}</span>
+        <span className={`recurring-mode${recurring.mode === 'auto' ? ' auto' : ''}`}>
+          {recurring.mode === 'auto' ? t.recurring.modeAuto : t.recurring.modeConfirm}
         </span>
       </span>
     </button>

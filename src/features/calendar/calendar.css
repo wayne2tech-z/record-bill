@@ -1,5 +1,5 @@
 /* 日历: shade = how much was spent (design/polish-log-app.md). */
-.cday {
+.calendar {
   --cday-1: #fdeedf;
   --cday-2: #fbd5b1;
   --cday-3: #f5ad70;
@@ -7,41 +7,41 @@
   color: var(--app-text);
 }
 @media (prefers-color-scheme: dark) {
-  .cday {
+  .calendar {
     --cday-1: #46372c;
     --cday-2: #6e4527;
     --cday-3: #9a5719;
   }
 }
-.cday-nav {
+.calendar-nav {
   margin-left: -6px;
 }
-.cday-facts {
+.calendar-facts {
   margin: 0;
   padding: 2px 6px 12px;
   font-size: calc(14 * var(--u));
   line-height: 1.5;
   color: var(--app-muted);
 }
-.cday-card {
+.calendar-card {
   padding: 8px 6px 12px;
   border-radius: 16px;
   background: var(--app-surface);
 }
-.cday-week,
-.cday-grid {
+.calendar-week,
+.calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
-.cday-week span {
+.calendar-week span {
   padding: 4px 0 6px;
   text-align: center;
   font-size: min(calc(12 * var(--u)), 16px);
   color: var(--app-muted);
 }
 /* Seven columns leave about 45pt each, so the text inside stops growing early. */
-.cday-d {
+.calendar-d {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -57,13 +57,13 @@
   font-family: inherit;
   overflow: hidden;
 }
-.cday-n {
+.calendar-n {
   font-size: min(calc(15 * var(--u)), 19px);
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
 }
-.cday-v {
+.calendar-v {
   min-height: 1.1em;
   max-width: 100%;
   overflow: hidden;
@@ -74,38 +74,38 @@
   font-stretch: 86%;
   line-height: 1.1;
 }
-.cday .l1 {
+.calendar .l1 {
   background: var(--cday-1);
 }
-.cday .l2 {
+.calendar .l2 {
   background: var(--cday-2);
 }
-.cday .l3 {
+.calendar .l3 {
   background: var(--cday-3);
 }
-.cday-d.future {
+.calendar-d.future {
   background: none;
 }
-.cday-d.future .cday-n {
+.calendar-d.future .calendar-n {
   font-weight: 400;
   color: var(--app-muted);
 }
-.cday .cday-d.sel {
+.calendar .calendar-d.sel {
   background: var(--app-inv-bg);
   color: var(--app-inv-text);
 }
-.cday-in {
+.calendar-in {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--app-mint);
 }
-.cday-d .cday-in {
+.calendar-d .calendar-in {
   position: absolute;
   top: 5px;
   right: 5px;
 }
-.cday-legend {
+.calendar-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -114,60 +114,60 @@
   font-size: calc(12 * var(--u));
   color: var(--app-muted);
 }
-.cday-legend span {
+.calendar-legend span {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-.cday-legend i:not(.cday-in) {
+.calendar-legend i:not(.calendar-in) {
   width: 14px;
   height: 14px;
   border-radius: 4px;
 }
-.cday-empty {
+.calendar-empty {
   margin-left: auto;
 }
 
 /* The picked day: one card, so the list's grey day band becomes the card's heading. */
-.cday-list {
+.calendar-list {
   margin-top: 12px;
   border-radius: 16px;
   overflow: hidden;
   background: var(--app-surface);
 }
-.cday-list .el {
+.calendar-list .entry {
   margin: 0;
   padding: 0 0 4px;
 }
-.cday-list .el-dayh {
+.calendar-list .entry-dayh {
   padding: 12px 16px 4px;
   border: 0;
   background: none;
 }
-.cday-none {
+.calendar-none {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 0 16px 18px;
 }
-.cday-none h2 {
+.calendar-none h2 {
   flex: none;
   align-self: flex-start;
   margin: 12px 0 4px;
 }
-.cday-none p,
-.cday-hint {
+.calendar-none p,
+.calendar-hint {
   margin: 10px 0 0;
   font-size: calc(14 * var(--u));
   line-height: 1.5;
   text-align: center;
   color: var(--app-muted);
 }
-.cday-hint {
+.calendar-hint {
   margin: 0;
   padding: 22px 16px;
 }
-.cday-fill {
+.calendar-fill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -181,6 +181,6 @@
   font-size: calc(15 * var(--u));
   font-weight: 600;
 }
-.cday-fill ion-icon {
+.calendar-fill ion-icon {
   font-size: 20px;
 }

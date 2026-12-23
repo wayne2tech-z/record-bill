@@ -25,7 +25,7 @@ import './calendar.css';
  * month beside its bill list instead (MonthCalendar).
  */
 export function CalendarPage() {
-  const { ctx, personalLedger: ledger } = useServices();
+  const { ctx, ledger } = useServices();
   const entries = useLedgerEntries(ctx, ledger.id);
   const categories = useCategories(ctx, ledger.id);
   const accounts = useAccounts(ctx, ledger.id);
@@ -76,11 +76,11 @@ export function CalendarPage() {
   return (
     <IonPage ref={setPage}>
       <IonContent fullscreen>
-        <div className="cday">
-          <div className="bill-monthnav cday-nav">
+        <div className="calendar">
+          <div className="entries-monthnav calendar-nav">
             <button
               type="button"
-              className="bill-iconbtn"
+              className="entries-iconbtn"
               aria-label={t.entries.prevMonth}
               onClick={() => {
                 changeMonth(-1);
@@ -88,10 +88,10 @@ export function CalendarPage() {
             >
               <IonIcon icon={chevronBack} aria-hidden="true" />
             </button>
-            <h1 className="bill-month">{monthLabel(month)}</h1>
+            <h1 className="entries-month">{monthLabel(month)}</h1>
             <button
               type="button"
-              className="bill-iconbtn"
+              className="entries-iconbtn"
               aria-label={t.entries.nextMonth}
               disabled={month >= currentMonth}
               onClick={() => {
@@ -104,26 +104,26 @@ export function CalendarPage() {
 
           {ready && (
             <>
-              <p className="cday-facts num" data-testid="calendar-facts">
-                {facts.topDay !== null && facts.perDay !== null
-                  ? t.calendar.facts(formatRoughly(facts.perDay, currency), Number(facts.topDay.slice(8, 10)))
+              <p className="calendar-facts num" data-testid="calendar-facts">
+                {facts.topDay !== null && facts.spentPerDay !== null
+                  ? t.calendar.facts(formatRoughly(facts.spentPerDay, currency), Number(facts.topDay.slice(8, 10)))
                   : t.calendar.noSpending}
               </p>
 
-              <section className="cday-card" aria-label={t.entries.calTitle(Number(month.slice(5, 7)))}>
-                <div className="cday-week" aria-hidden="true">
+              <section className="calendar-card" aria-label={t.entries.calTitle(Number(month.slice(5, 7)))}>
+                <div className="calendar-week" aria-hidden="true">
                   {WEEK.map((w) => (
                     <span key={w}>{w}</span>
                   ))}
                 </div>
-                <div className="cday-grid">
+                <div className="calendar-grid">
                   {monthCells(month).map((date) => {
                     const dayNo = Number(date.slice(8, 10));
                     if (!date.startsWith(month)) return <span key={date} aria-hidden="true" />;
                     if (date > today) {
                       return (
-                        <span key={date} className="cday-d future" aria-hidden="true">
-                          <span className="cday-n">{dayNo}</span>
+                        <span key={date} className="calendar-d future" aria-hidden="true">
+                          <span className="calendar-n">{dayNo}</span>
                         </span>
                       );
                     }
@@ -133,7 +133,7 @@ export function CalendarPage() {
                       <button
                         key={date}
                         type="button"
-                        className={`cday-d l${String(levels.get(date) ?? 0)}${on ? ' sel' : ''}`}
+                        className={`calendar-d l${String(levels.get(date) ?? 0)}${on ? ' sel' : ''}`}
                         aria-pressed={on}
                         aria-label={dayCellLabel(date, today, group, currency)}
                         data-testid="calendar-day"
@@ -141,14 +141,14 @@ export function CalendarPage() {
                           pick(date);
                         }}
                       >
-                        <span className="cday-n">{date === today ? t.entries.today : dayNo}</span>
-                        <span className="cday-v num">{group && group.expense > 0 ? compactAmount(group.expense, currency) : ''}</span>
-                        {group && group.income > 0 && <i className="cday-in" />}
+                        <span className="calendar-n">{date === today ? t.entries.today : dayNo}</span>
+                        <span className="calendar-v num">{group && group.expense > 0 ? compactAmount(group.expense, currency) : ''}</span>
+                        {group && group.income > 0 && <i className="calendar-in" />}
                       </button>
                     );
                   })}
                 </div>
-                <footer className="cday-legend">
+                <footer className="calendar-legend">
                   <span>
                     <i className="l1" aria-hidden="true" />
                     <i className="l2" aria-hidden="true" />
@@ -156,18 +156,18 @@ export function CalendarPage() {
                     {t.calendar.legendSpent}
                   </span>
                   <span>
-                    <i className="cday-in" aria-hidden="true" />
+                    <i className="calendar-in" aria-hidden="true" />
                     {t.calendar.legendIncome}
                   </span>
                   {facts.emptyDays > 0 && (
-                    <span className="cday-empty num" data-testid="calendar-empty-days">
+                    <span className="calendar-empty num" data-testid="calendar-empty-days">
                       {t.calendar.emptyDays(facts.emptyDays)}
                     </span>
                   )}
                 </footer>
               </section>
 
-              <div className="cday-list" data-testid="calendar-list">
+              <div className="calendar-list" data-testid="calendar-list">
                 {day ? (
                   <EntryList
                     days={[day]}
@@ -181,16 +181,16 @@ export function CalendarPage() {
                     onDelete={actions.remove}
                   />
                 ) : selected ? (
-                  <div className="cday-none">
-                    <h2 className="el-dayt">
+                  <div className="calendar-none">
+                    <h2 className="entry-dayt">
                       <span>{dateLabel(selected, today)}</span>
-                      <span className="el-dsub">{weekdayLabel(selected)}</span>
+                      <span className="entry-dsub">{weekdayLabel(selected)}</span>
                     </h2>
                     <p>{selected === today ? t.calendar.emptyToday : t.entries.emptyDay}</p>
                     {selected !== today && (
                       <button
                         type="button"
-                        className="cday-fill"
+                        className="calendar-fill"
                         onClick={() => {
                           actions.openNew({ date: selected });
                         }}
@@ -201,7 +201,7 @@ export function CalendarPage() {
                     )}
                   </div>
                 ) : (
-                  <p className="cday-hint">{t.calendar.pick}</p>
+                  <p className="calendar-hint">{t.calendar.pick}</p>
                 )}
               </div>
             </>

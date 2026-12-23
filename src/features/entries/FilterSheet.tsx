@@ -26,7 +26,7 @@ export function FilterSheet(props: FilterSheetProps) {
       // Fully open: at a partial breakpoint the bottom of the sheet (the apply button) is unreachable.
       initialBreakpoint={1}
       breakpoints={[0, 1]}
-      className="flt-modal"
+      className="filter-modal"
       aria-label={t.filter.title}
     >
       {props.isOpen && <FilterBody {...props} />}
@@ -68,19 +68,19 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
   const income = categories.filter((c) => c.kind === 'income');
 
   const chip = (selected: boolean, onClick: () => void, icon: string, label: string, key: string) => (
-    <button key={key} type="button" className={`flt-chip${selected ? ' on' : ''}`} aria-pressed={selected} onClick={onClick}>
+    <button key={key} type="button" className={`filter-chip${selected ? ' on' : ''}`} aria-pressed={selected} onClick={onClick}>
       <IonIcon icon={icon} aria-hidden="true" />
       <span>{label}</span>
     </button>
   );
 
   return (
-    <IonContent className="flt-content">
-      <div className="flt">
-        <div className="flt-head">
+    <IonContent className="filter-content">
+      <div className="filter">
+        <div className="filter-head">
           <button
             type="button"
-            className="flt-link"
+            className="filter-link"
             onClick={() => {
               setCategoryIds([]);
               setAccountIds([]);
@@ -90,14 +90,14 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
           >
             {t.filter.clear}
           </button>
-          <h2 className="flt-title">{t.filter.title}</h2>
-          <button type="button" className="flt-link" onClick={onClose}>
+          <h2 className="filter-title">{t.filter.title}</h2>
+          <button type="button" className="filter-link" onClick={onClose}>
             {t.common.cancel}
           </button>
         </div>
 
-        <h3 className="flt-sec">{t.filter.categories}</h3>
-        <div className="flt-chips">
+        <h3 className="filter-sec">{t.filter.categories}</h3>
+        <div className="filter-chips">
           {[...expense, ...income].map((c) =>
             chip(
               categoryIds.includes(c.id),
@@ -113,8 +113,8 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
 
         {accounts.length > 0 && (
           <>
-            <h3 className="flt-sec">{t.filter.accounts}</h3>
-            <div className="flt-chips">
+            <h3 className="filter-sec">{t.filter.accounts}</h3>
+            <div className="filter-chips">
               {accounts.map((a) =>
                 chip(
                   accountIds.includes(a.id),
@@ -130,9 +130,9 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
           </>
         )}
 
-        <h3 className="flt-sec">{t.filter.amount}</h3>
-        <div className="flt-range">
-          <label className="flt-field">
+        <h3 className="filter-sec">{t.filter.amount}</h3>
+        <div className="filter-range">
+          <label className="filter-field">
             <span>{t.filter.min}</span>
             <input
               inputMode="decimal"
@@ -144,10 +144,10 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
               }}
             />
           </label>
-          <span className="flt-dash" aria-hidden="true">
+          <span className="filter-dash" aria-hidden="true">
             至
           </span>
-          <label className="flt-field">
+          <label className="filter-field">
             <span>{t.filter.max}</span>
             <input
               inputMode="decimal"
@@ -163,7 +163,7 @@ function FilterBody({ filter, categories, accounts, digits, onApply, onClose }: 
 
         <button
           type="button"
-          className="flt-apply"
+          className="filter-apply"
           disabled={invalid}
           onClick={() => {
             if (invalid) return;

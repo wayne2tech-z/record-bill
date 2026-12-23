@@ -117,11 +117,11 @@ test('restoring replaces what is there now', async ({ page }, info) => {
 
   await page.getByRole('button', { name: '记一笔' }).click();
   for (const key of '99') {
-    await page.locator('ion-modal.cmp-modal').filter({ visible: true }).getByRole('button', { name: key, exact: true }).click();
+    await page.locator('ion-modal.composer-modal').filter({ visible: true }).getByRole('button', { name: key, exact: true }).click();
   }
-  await page.locator('ion-modal.cmp-modal').filter({ visible: true }).getByRole('radio', { name: '餐饮' }).click();
+  await page.locator('ion-modal.composer-modal').filter({ visible: true }).getByRole('radio', { name: '餐饮' }).click();
   await page
-    .locator('ion-modal.cmp-modal')
+    .locator('ion-modal.composer-modal')
     .filter({ visible: true })
     .getByRole('button', { name: /^记下 RM/ })
     .click();

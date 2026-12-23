@@ -24,7 +24,7 @@ test('offers notes typed before; tapping one fills it in and picks its usual cat
   await expect(chips(page)).toHaveText(['午餐 椰浆饭', 'Grab 上班', "Lotus's 买菜"]);
 
   await chips(page).filter({ hasText: 'Grab 上班' }).click();
-  await expect(composer(page).locator('.cmp-note')).toHaveValue('Grab 上班');
+  await expect(composer(page).locator('.composer-note')).toHaveValue('Grab 上班');
   await expect(composer(page).getByRole('radio', { name: '交通' })).toHaveAttribute('aria-checked', 'true');
 
   await typeAmount(page, '23');
@@ -45,18 +45,18 @@ test('a picked category narrows the notes; typing filters them', async ({ page }
   await expect(composer(page).getByRole('radio', { name: '买菜' })).toHaveAttribute('aria-checked', 'true');
 
   await composer(page).getByRole('radio', { name: '餐饮' }).click();
-  await composer(page).locator('.cmp-note').fill('');
+  await composer(page).locator('.composer-note').fill('');
   await expect(chips(page)).toHaveText(['午餐 椰浆饭']);
-  await composer(page).locator('.cmp-note').fill('椰');
+  await composer(page).locator('.composer-note').fill('椰');
   await expect(chips(page)).toHaveText(['午餐 椰浆饭']);
-  await composer(page).locator('.cmp-note').fill('咖啡');
+  await composer(page).locator('.composer-note').fill('咖啡');
   await expect(chips(page)).toHaveCount(0);
 });
 
 test('with notes offered, every category still shows without scrolling', async ({ page }) => {
   await page.getByRole('button', { name: '记一笔' }).click();
   await expect(chips(page).first()).toBeVisible();
-  const middle = await composer(page).locator('.cmp-middle').boundingBox();
+  const middle = await composer(page).locator('.composer-middle').boundingBox();
   if (!middle) throw new Error('no category area');
   for (const radio of await composer(page).getByRole('radio').all()) {
     const box = await radio.boundingBox();
