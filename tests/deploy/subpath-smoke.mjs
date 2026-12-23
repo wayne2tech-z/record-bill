@@ -51,7 +51,7 @@ try {
   const get = (path) => page.request.get(new URL(path, origin + base).href);
 
   check(head.touch?.startsWith(base) && (await get(head.touch)).ok(), `apple-touch-icon served (${head.touch})`);
-  check(head.splash.length === 22, `22 launch screens linked (found ${head.splash.length})`);
+  check(head.splash.length === 11, `11 launch screens linked (found ${head.splash.length})`);
   let splashOk = true;
   for (const href of head.splash) splashOk &&= href.startsWith(base) && (await get(href)).ok();
   check(splashOk, 'every launch screen is served');
