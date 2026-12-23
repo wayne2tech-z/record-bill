@@ -42,11 +42,6 @@ async function check(ctx: RepoContext, input: RecurringInput): Promise<void> {
   if (problems.length) throw new RepoError('invalid-recurring', problems);
 }
 
-/**
- * Adds a recurring bill. Due days before today are treated as already handled: the bill
- * is new, so whatever happened before was recorded by hand (or not at all), and a rule
- * started "from 1 January" must not fill the list with a year of copies. Today counts.
- */
 /** The last due day before today, or null: what a new or rescheduled bill counts as done. */
 function lastBefore(schedule: Pick<Recurring, 'frequency' | 'startDate'>, today: DateKey): DateKey | null {
   let last: DateKey | null = null;
@@ -57,6 +52,11 @@ function lastBefore(schedule: Pick<Recurring, 'frequency' | 'startDate'>, today:
   }
 }
 
+/**
+ * Adds a recurring bill. Due days before today are treated as already handled: the bill
+ * is new, so whatever happened before was recorded by hand (or not at all), and a rule
+ * started "from 1 January" must not fill the list with a year of copies. Today counts.
+ */
 export async function addRecurring(ctx: RepoContext, input: RecurringInput, today: DateKey): Promise<Recurring> {
   const { db } = ctx;
   return db.transaction('rw', [db.recurrings, db.categories, db.accounts], async () => {

@@ -1,5 +1,7 @@
 # 打磨记录：dir-3「钱有形状」
 
+> **历史文档**：最初选设计方向时的材料，和现在的 App 不一致。现状看 [ARCHITECTURE.md](../ARCHITECTURE.md)。
+
 ## 第 1 轮（r1 → r2）
 
 截图：`design/design-demos/shots/dir-3-r1-*.png`（浅色）、`dir-3-r1-dark-*.png`（深色）；逐台手机 2 倍特写另看过。页面错误 0。

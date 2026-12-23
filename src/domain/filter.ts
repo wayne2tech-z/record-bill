@@ -1,7 +1,7 @@
 import type { Minor } from './money';
 import type { Entry, UUID } from './types';
 
-/** List filters (spec: 按分类、账户、金额区间、备注关键词筛选). Empty fields mean "any". */
+/** List filters: by category, account, amount range and words in the note. Empty fields mean "any". */
 export interface EntryFilter {
   categoryIds?: readonly UUID[];
   /** Matches the paying account or, for transfers, the receiving account. */

@@ -3,7 +3,7 @@ import type { Account } from '../../domain/types';
 import { useAccounts, usePreferences } from '../../shared/data';
 
 /**
- * Whether the app shows accounts at all: the 账户 tab, the account picker, 转账, account
+ * Whether the app shows accounts at all: 账户 in 设置, the account picker, 转账, account
  * names on rows and the account filter. With them off, everything is recorded on the
  * default account (现金) and nothing about accounts is shown; the data is unchanged.
  * An explicit setting wins; otherwise accounts appear once there is more than one.

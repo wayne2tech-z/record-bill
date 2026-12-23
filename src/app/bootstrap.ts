@@ -6,7 +6,7 @@ import { getPersonalLedger } from '../persistence/ledgerRepository';
 import { MemoryStorage, PreferenceStore, type KeyValueStorage } from '../persistence/preferences';
 import { ensurePersonalSeed } from '../persistence/seeder';
 
-/** Soft-deleted entries older than this are removed for good (spec: 30 days). */
+/** Soft-deleted entries older than this are removed for good. */
 export const PURGE_AFTER_DAYS = 30;
 
 export interface AppServices {

@@ -40,7 +40,7 @@ function firstOtherAccount(accounts: readonly Account[], notId: UUID | null): UU
 
 /**
  * A blank draft: now (UTC+8), the last-used account if it is still active, and no
- * category picked. Spec: open → 记一笔 → amount → category → save is the 3-tap path,
+ * category picked. Open → 记一笔 → amount → category → save is the 3-tap path,
  * so the category is a deliberate tap, never a silent default.
  */
 export function newDraft(nowIso: string, accounts: readonly Account[], lastAccountId: UUID | null): ComposerDraft {

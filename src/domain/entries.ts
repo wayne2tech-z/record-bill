@@ -14,10 +14,10 @@ export function compareEntriesNewestFirst(a: Entry, b: Entry): number {
 /**
  * Live entries with at most one record per id.
  *
- * Without unique constraints, the same entry id can briefly exist twice: moving an
- * entry between ledgers writes the copy before soft-deleting the original, and a
- * sync could import a duplicate. Every total is computed from this, so a
- * duplicate is never counted twice. The most recently updated copy wins (the
+ * Today only the "live" part does anything: `id` is the primary key, so the database
+ * cannot hold two copies. The de-duplication is for shared ledgers and sync, which do
+ * not exist yet (ARCHITECTURE.md, 家庭账本): moving an entry between ledgers or a sync
+ * could then produce a second copy, and it must not be counted twice. The most recently updated copy wins (the
  * moved copy is written after the original); ties fall back to ledgerId so the
  * result does not depend on input order.
  */

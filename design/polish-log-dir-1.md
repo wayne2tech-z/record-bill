@@ -1,5 +1,7 @@
 # 打磨记录：dir-1「计算器」
 
+> **历史文档**：最初选设计方向时的材料，和现在的 App 不一致。现状看 [ARCHITECTURE.md](../ARCHITECTURE.md)。
+
 ## 第 1 轮（r1 → r2）
 
 截图：`design/design-demos/shots/dir-1-r1-*`（浅色）、`dir-1-r1-dark-*`（深色），页面错误 0。

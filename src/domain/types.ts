@@ -19,7 +19,7 @@ export type AccountType = 'cash' | 'debitCard' | 'creditCard' | 'eWallet';
 export type CategoryKind = 'expense' | 'income';
 export type EntryType = 'expense' | 'income' | 'transfer';
 
-/** Member id used until there is any notion of other people (spec 4.2 rule 7). */
+/** Member id used until there is any notion of other people (ARCHITECTURE.md, 家庭账本). */
 export const SELF_MEMBER_ID = 'self';
 
 export interface Ledger {

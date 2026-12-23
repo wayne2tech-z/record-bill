@@ -1,5 +1,7 @@
 # 正式版打磨记录（真实 App，方向 3「钱有形状」）
 
+> 按时间记录，越往下越新；前面写的界面可能后来又改过。
+
 截图工具：`node design/tools/app-shot.mjs <round>`（WebKit，iPhone 15 设备参数，浅色 + 深色），截图在 `design/app-shots/`。
 
 ## S4 第 1 轮（s4-r1）：记一笔面板 + 账单页顶部

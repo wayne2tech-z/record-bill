@@ -7,7 +7,7 @@ import type { Account, Budget, Category, Entry, Ledger, Recurring } from '../dom
  * MIGRATIONS: never edit a published version. To change the schema, add
  *   this.version(N + 1).stores({...changed tables...}).upgrade(tx => ...)
  * below the previous one, keep every older version() call, and add a test in
- * tests/unit/persistence/migrations.test.ts that opens a vN database with data
+ * tests/unit/persistence/schema.test.ts that opens a vN database with data
  * and checks it survives the upgrade. Dexie runs upgrades in order on open.
  *
  * Only fields used in queries are indexed. Booleans and nulls cannot be

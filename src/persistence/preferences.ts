@@ -1,7 +1,7 @@
 import type { IsoDateTime, UUID } from '../domain/types';
 
 /**
- * Device-local preferences (spec 4.1 "本地偏好"). Never synced, never in backups.
+ * Device-local preferences. Never synced, never in backups.
  * Stored in localStorage under one versioned key; unknown or corrupt values fall
  * back to defaults instead of breaking the app.
  */

@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages serves the app under /<repo>/; set APP_BASE at deploy time (S12).
+// GitHub Pages serves the app under /<repo>/; the deploy workflow sets APP_BASE.
 const base = process.env.APP_BASE ?? '/';
 
 export default defineConfig({

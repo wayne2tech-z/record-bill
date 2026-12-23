@@ -9,6 +9,8 @@
 
 ## 开发
 
+第一次接手先读 [ARCHITECTURE.md](ARCHITECTURE.md)：目录、必须守的规则、词汇表和容易踩的地方。
+
 ```bash
 npm ci
 npm run dev      # 本地开发
