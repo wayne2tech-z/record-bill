@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   categoriesByRecentUse,
   categoryRanking,
-  cumulativeSpend,
   groupByDay,
   monthlyTrend,
   monthTotals,
@@ -27,31 +26,6 @@ describe('month totals', () => {
     const newYear = entry('expense', 500, '2027-01-01 00:10', { category: 'dining' });
     expect(monthTotals([newYear], '2027-01', TZ).expense).toBe(500);
     expect(monthTotals([newYear], '2026-12', TZ).expense).toBe(0);
-  });
-});
-
-describe('cumulativeSpend', () => {
-  it('adds spending up day by day and ends on the month total', () => {
-    const line = cumulativeSpend(DECEMBER, '2026-12', 31, TZ);
-    expect(line).toHaveLength(31);
-    expect(line[0]).toBe(150000); // rent on the 1st
-    expect(line[1]).toBe(150000); // nothing on the 2nd: the line stays flat
-    expect(line.at(-1)).toBe(monthTotals(DECEMBER, '2026-12', TZ).expense);
-  });
-
-  it('stops at the day asked for, and ignores income, transfers and deleted entries', () => {
-    const list = [
-      entry('expense', 500, '2026-12-01 10:00', { category: 'dining' }),
-      entry('income', 9900, '2026-12-01 11:00', { category: 'salary' }),
-      entry('expense', 700, '2026-12-03 23:59', { category: 'dining' }),
-      entry('expense', 800, '2026-12-04 00:01', { category: 'dining' }),
-      { ...entry('expense', 100, '2026-12-02 10:00', { category: 'dining' }), deletedAt: '2026-12-02T05:00:00.000Z' },
-    ];
-    expect(cumulativeSpend(list, '2026-12', 3, TZ)).toEqual([500, 500, 1200]);
-  });
-
-  it('is all zeros for an empty month', () => {
-    expect(cumulativeSpend([], '2026-02', 3, TZ)).toEqual([0, 0, 0]);
   });
 });
 

@@ -167,9 +167,14 @@ export async function listLiveEntries(ctx: RepoContext, ledgerId: UUID, since: I
   return entries.reverse().filter(isLive);
 }
 
-/** Whether the ledger has any live entry; stops at the first one. */
-export async function hasLiveEntries(ctx: RepoContext, ledgerId: UUID): Promise<boolean> {
-  return (await ctx.db.entries.where('ledgerId').equals(ledgerId).filter(isLive).first()) !== undefined;
+/** When the ledger's oldest live entry happened, or null without entries; reads only as far as that one. */
+export async function firstLiveEntryAt(ctx: RepoContext, ledgerId: UUID): Promise<IsoDateTime | null> {
+  const first = await ctx.db.entries
+    .where('[ledgerId+occurredAt]')
+    .between([ledgerId, ''], [ledgerId, '\uffff'], true, true)
+    .filter(isLive)
+    .first();
+  return first?.occurredAt ?? null;
 }
 
 /** Every live entry the device can see, across ledgers (account balances need all of them). */

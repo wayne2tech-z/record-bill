@@ -28,8 +28,6 @@
   --app-seg-on: #ffffff;
   --app-rail: #c3ccd9;
   --app-hair: rgba(15, 26, 44, 0.1);
-  /* Last month in the spending line: needs to be seen, so stronger than rail. */
-  --app-line-last: #94a1b5;
   --app-text: #0f1a2c;
   --app-muted: #566377;
   --app-orange: #e0640a;
@@ -58,7 +56,6 @@
     --app-seg-on: #34476b;
     --app-rail: #2e3e5a;
     --app-hair: rgba(255, 255, 255, 0.08);
-    --app-line-last: #64748f;
     --app-text: #eceff5;
     --app-muted: #9aa6bb;
     --app-orange: #ff9f45;

@@ -6,7 +6,7 @@ import { addAccount, setAccountArchived, updateAccount } from '../../../src/pers
 import { RepoError } from '../../../src/persistence/context';
 import {
   addEntry,
-  hasLiveEntries,
+  firstLiveEntryAt,
   listAllLiveEntries,
   listLiveEntries,
   purgeDeletedEntries,
@@ -253,11 +253,12 @@ describe('listing', () => {
     expect(await listLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID, null)).toHaveLength(4);
   });
 
-  it('tells whether a ledger has any live entry', async () => {
-    expect(await hasLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID)).toBe(false);
-    const entry = await addEntry(ctx, lunch());
-    expect(await hasLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID)).toBe(true);
-    await softDeleteEntry(ctx, entry.id);
-    expect(await hasLiveEntries(ctx, SEED_PERSONAL_LEDGER_ID)).toBe(false);
+  it('finds the oldest live entry, and none in an empty ledger', async () => {
+    expect(await firstLiveEntryAt(ctx, SEED_PERSONAL_LEDGER_ID)).toBeNull();
+    await addEntry(ctx, lunch({ occurredAt: '2026-12-10T04:00:00.000Z' }));
+    const oldest = await addEntry(ctx, lunch({ occurredAt: '2026-11-02T04:00:00.000Z' }));
+    expect(await firstLiveEntryAt(ctx, SEED_PERSONAL_LEDGER_ID)).toBe('2026-11-02T04:00:00.000Z');
+    await softDeleteEntry(ctx, oldest.id);
+    expect(await firstLiveEntryAt(ctx, SEED_PERSONAL_LEDGER_ID)).toBe('2026-12-10T04:00:00.000Z');
   });
 });

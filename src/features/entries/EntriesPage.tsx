@@ -3,13 +3,14 @@ import { add, chevronBack, chevronForward, closeOutline, funnelOutline, receiptO
 import { useState } from 'react';
 import { useServices } from '../../app/services';
 import { budgetPace, budgetsForMonth } from '../../domain/budgets';
+import { calendarFacts } from '../../domain/calendar';
 import { filterEntries, isFilterEmpty, type EntryFilter } from '../../domain/filter';
 import { currencyDigits, formatMinor, formatMinorParts, sumMinor, type Minor } from '../../domain/money';
 import { indexById } from '../../domain/names';
-import { cumulativeSpend, entriesInMonth, groupByDay, monthTotals, type DayGroup } from '../../domain/stats';
+import { entriesInMonth, groupByDay, monthTotals, type DayGroup } from '../../domain/stats';
 import { APP_TIME_ZONE, daysInMonth, localDateKey, localMonthKey, monthStartIso, shiftMonth, type DateKey, type MonthKey } from '../../domain/time';
 import type { Category, Entry, UUID } from '../../domain/types';
-import { useAccounts, useBudgets, useCategories, useHasLiveEntries, useLedgerEntriesSince } from '../../shared/data';
+import { useAccounts, useBudgets, useCategories, useFirstEntryAt, useLedgerEntriesSince } from '../../shared/data';
 import { EmptyState } from '../../shared/EmptyState';
 import { dateLabel, formatRoughly, monthLabel, weekdayLabel } from '../../shared/format';
 import { t } from '../../shared/i18n';
@@ -17,6 +18,7 @@ import { fitFigure } from '../../shared/fit';
 import { useWide } from '../../shared/useWide';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { BudgetBar } from '../budgets/BudgetBar';
+import { BudgetRing } from '../budgets/BudgetRing';
 import '../budgets/budgets.css';
 import { DueCard, presetFor, useDueBills } from '../recurring/DueCard';
 import { BackupReminder, BrowserBanner } from './Banners';
@@ -24,7 +26,6 @@ import { FilterSheet } from './FilterSheet';
 import { EntryList } from './EntryList';
 import { MonthCalendar } from './MonthCalendar';
 import { useNewEntry } from './NewEntry';
-import { SpendLine } from './SpendLine';
 import { useEntryActions } from './useEntryActions';
 import './entries.css';
 
@@ -74,7 +75,8 @@ export function EntriesPage() {
   const [shownMonth, setShownMonth] = useState(month);
   if (ready && shownMonth !== month) setShownMonth(month);
   const all = loaded?.entries ?? [];
-  const hasEntries = useHasLiveEntries(ctx, ledger.id) ?? false;
+  const firstEntryAt = useFirstEntryAt(ctx, ledger.id) ?? null;
+  const hasEntries = firstEntryAt !== null;
   const shown = searching
     ? ready ? filterEntries(all, filter) : []
     : entriesInMonth(all, shownMonth, APP_TIME_ZONE);
@@ -355,7 +357,20 @@ export function EntriesPage() {
                 </div>
               </div>
 
-              {searching ? searchSummary : <MonthSummary entries={all} month={shownMonth} today={today} currency={currency} budget={budget} onBudget={openBudget} />}
+              {searching ? (
+                searchSummary
+              ) : (
+                <MonthSummary
+                  entries={all}
+                  month={shownMonth}
+                  today={today}
+                  currency={currency}
+                  budget={budget}
+                  // Worked out as on the 日历 page, so both show the same average.
+                  perDay={calendarFacts(days, shownMonth, today, firstEntryAt === null ? null : localDateKey(firstEntryAt, APP_TIME_ZONE)).perDay ?? 0}
+                  onBudget={openBudget}
+                />
+              )}
             </header>
             {dueCard}
             {banners}
@@ -451,12 +466,14 @@ function BudgetLink({ has, onClick }: { has: boolean; onClick: () => void }) {
   );
 }
 
+/** The phone's summary: what was spent with the budget ring beside it, then three figures in a row. */
 function MonthSummary({
   entries,
   month,
   today,
   currency,
   budget,
+  perDay,
   onBudget,
 }: {
   entries: Entry[];
@@ -464,73 +481,68 @@ function MonthSummary({
   today: string;
   currency: string;
   budget: Minor | null;
+  perDay: Minor;
   onBudget: () => void;
 }) {
-  const { totals, lastTotals, pace, isCurrent, monthDays, dayOfMonth, lastMonthNumber } = spendingFacts(entries, month, today, budget);
+  const { totals, lastTotals, pace, isCurrent, lastMonthNumber } = spendingFacts(entries, month, today, budget);
   const big = formatMinorParts(totals.expense, currency);
-  const lastMonth = shiftMonth(month, -1);
-  const last = lastTotals.expense > 0 ? cumulativeSpend(entries, lastMonth, daysInMonth(lastMonth), APP_TIME_ZONE) : [];
-  // This month so far is compared with the same days of last month; a finished month with all of it.
-  const lastSoFar = isCurrent ? (last[Math.min(dayOfMonth, last.length) - 1] ?? 0) : lastTotals.expense;
-  const more = totals.expense - lastSoFar;
+  const over = pace !== null && pace.left < 0;
+  const under = pace
+    ? over
+      ? t.budget.overBy(formatMinor(-pace.left, currency))
+      : pace.left === 0
+        ? t.budget.exact
+        : isCurrent
+          ? t.budget.canSpend(formatMinor(pace.left, currency))
+          : t.budget.leftAtEnd(formatMinor(pace.left, currency))
+    : lastTotals.expense > 0
+      ? `${t.entries.lastMonthTotal(lastMonthNumber)} ${formatMinor(lastTotals.expense, currency)}`
+      : t.entries.noLastMonth;
 
   return (
-    <>
-      <div className="bill-labelrow">
-        <div className="bill-biglabel">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
-        <BudgetLink has={budget !== null} onClick={onBudget} />
-      </div>
-      <div className="bill-bigline" data-testid="month-spent" aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}>
-        <span className="bill-bigrm">{big.symbol}</span>
-        <span className="bill-big num" style={fitFigure(big.number, 'min(calc(56 * var(--u)), 68px)', '100vw - 110px')}>
-          {big.number}
-        </span>
-      </div>
-      <div className="bill-vs" data-testid="month-compare">
-        {last.length === 0 ? (
-          <span>{t.entries.noLastMonth}</span>
+    <div className="bill-card">
+      <div className="bill-cardtop">
+        <div className="bill-cardmain">
+          <div className="bill-biglabel">{isCurrent ? t.entries.spentThisMonth : `${String(Number(month.slice(5, 7)))} 月花了`}</div>
+          <div className="bill-bigline" data-testid="month-spent" aria-label={`${t.entries.spentThisMonth} ${formatMinor(totals.expense, currency)}`}>
+            <span className="bill-bigrm">{big.symbol}</span>
+            {/* Beside the ring: the page and card edges, the ring, the gap and 「RM」 take about 200px. */}
+            <span className="bill-big num" style={fitFigure(big.number, 'min(calc(46 * var(--u)), 56px)', '100vw - 200px')}>
+              {big.number}
+            </span>
+          </div>
+          <div className={`bill-under num${over ? ' bud-over' : ''}`} data-testid={pace ? 'budget-line' : undefined}>
+            {under}
+          </div>
+        </div>
+        {pace ? (
+          <button type="button" className="bill-ringbtn" aria-label={t.budget.open(pace.percent)} onClick={onBudget}>
+            <BudgetRing percent={pace.percent} tick={null} />
+          </button>
         ) : (
-          <>
-            <span>
-              {t.entries.versus(lastMonthNumber, isCurrent, Math.sign(more))}
-              {more !== 0 && <b className="num">{formatMinor(Math.abs(more), currency)}</b>}
-            </span>
-            <span className="bill-vskey" aria-hidden="true">
-              <i />
-              {t.entries.monthName(lastMonthNumber)}
-            </span>
-          </>
+          <button type="button" className="bill-setbudget" onClick={onBudget}>
+            {t.budget.linkNone}
+          </button>
         )}
       </div>
-      <SpendLine
-        spent={cumulativeSpend(entries, month, dayOfMonth, APP_TIME_ZONE)}
-        last={last}
-        monthDays={monthDays}
-        isCurrent={isCurrent}
-        budget={budget}
-        budgetText={budget !== null ? `${t.budget.of} ${formatRoughly(budget, currency)}` : ''}
-      />
       <div className="bill-facts">
         <Fact label={t.entries.income} value={formatMinor(totals.income, currency, { sign: 'always' })} tone="mint" />
         <Fact label={t.entries.net} value={formatMinor(totals.net, currency)} />
-        {pace ? (
-          <Fact
-            label={pace.left < 0 ? t.budget.overLabel : isCurrent ? t.budget.leftLabel : t.budget.leftPast}
-            value={formatMinor(Math.abs(pace.left), currency)}
-            tone={pace.left < 0 ? 'bud-over' : undefined}
-            testId="budget-line"
-          />
+        {pace && pace.perDay !== null ? (
+          <Fact label={t.budget.perDayLabel} value={t.entries.roughly(formatRoughly(pace.perDay, currency))} />
+        ) : budget !== null ? (
+          <Fact label={t.budget.of} value={formatMinor(budget, currency)} />
         ) : (
-          last.length > 0 && <Fact label={t.entries.lastMonthTotal(lastMonthNumber)} value={formatMinor(lastTotals.expense, currency)} />
+          <Fact label={t.entries.perDay} value={perDay > 0 ? t.entries.roughly(formatRoughly(perDay, currency)) : formatMinor(0, currency)} />
         )}
       </div>
-    </>
+    </div>
   );
 }
 
-function Fact({ label, value, tone, testId }: { label: string; value: string; tone?: string | undefined; testId?: string }) {
+function Fact({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
-    <div data-testid={testId}>
+    <div>
       <span className="bill-lab">{label}</span>
       <span className={`bill-v num${tone ? ` ${tone}` : ''}`}>{value}</span>
     </div>

@@ -139,16 +139,3 @@ export function categoriesByRecentUse(
       return a.sortOrder - b.sortOrder;
     });
 }
-
-/** Spending added up day by day: item 0 is the 1st of the month, for the first `days` days. */
-export function cumulativeSpend(entries: Iterable<Entry>, month: MonthKey, days: number, timeZone: string): Minor[] {
-  const perDay = Array.from({ length: days }, () => 0);
-  for (const entry of entriesInMonth(entries, month, timeZone)) {
-    if (entry.type !== 'expense') continue;
-    const index = Number(localDateKey(entry.occurredAt, timeZone).slice(8, 10)) - 1;
-    const sum = perDay[index];
-    if (sum !== undefined) perDay[index] = addMinor(sum, entry.amountMinor);
-  }
-  let total = 0;
-  return perDay.map((spent) => (total = addMinor(total, spent)));
-}

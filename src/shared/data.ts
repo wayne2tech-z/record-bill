@@ -6,7 +6,7 @@ import { listRecurring } from '../persistence/recurringRepository';
 import { listAccounts } from '../persistence/accountRepository';
 import { listCategories } from '../persistence/categoryRepository';
 import type { RepoContext } from '../persistence/context';
-import { hasLiveEntries, listAllLiveEntries, listLiveEntries } from '../persistence/entryRepository';
+import { firstLiveEntryAt, listAllLiveEntries, listLiveEntries } from '../persistence/entryRepository';
 import type { Preferences, PreferenceStore } from '../persistence/preferences';
 
 /**
@@ -41,9 +41,9 @@ export function useLedgerEntriesSince(ctx: RepoContext, ledgerId: UUID, since: I
   return result ?? kept;
 }
 
-/** Whether the ledger has any live entry (cheap: stops at the first). */
-export function useHasLiveEntries(ctx: RepoContext, ledgerId: UUID): boolean | undefined {
-  return useLiveQuery(() => hasLiveEntries(ctx, ledgerId), [ctx, ledgerId]);
+/** When bookkeeping began: the oldest live entry, or null without entries (cheap: reads only that one). */
+export function useFirstEntryAt(ctx: RepoContext, ledgerId: UUID): IsoDateTime | null | undefined {
+  return useLiveQuery(() => firstLiveEntryAt(ctx, ledgerId), [ctx, ledgerId]);
 }
 
 /** Every live entry across ledgers; account balances need all of them. */
