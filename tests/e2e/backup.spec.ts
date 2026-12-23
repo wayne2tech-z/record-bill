@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
-import { appDate, at, openApp, rows, SEED, seed } from './helpers';
+import { appDate, at, openAccounts, openApp, rows, SEED, seed } from './helpers';
 
 const today = appDate(0);
 const TNG = 'e2e-acc-tng';
@@ -53,11 +53,12 @@ async function restoreFrom(page: Page, path: string) {
 }
 
 async function readState(page: Page) {
-  await page.getByRole('tab', { name: '账户' }).click();
+  await openAccounts(page);
   // Wait for the lists to render before reading them (allInnerTexts does not wait).
   await expect(page.getByTestId('account-row').filter({ visible: true }).first()).toBeVisible();
   const netWorth = await page.getByTestId('net-worth').innerText();
   const balances = await page.getByTestId('account-row').filter({ visible: true }).allInnerTexts();
+  await page.getByRole('button', { name: '返回设置' }).click();
   await page.getByRole('tab', { name: '账单' }).click();
   await expect(rows(page).first()).toBeVisible();
   const spent = await page.getByTestId('month-spent').innerText();

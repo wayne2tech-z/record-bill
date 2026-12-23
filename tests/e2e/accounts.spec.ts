@@ -1,12 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { appDate, at, composer, openApp, SEED, seed, typeAmount } from './helpers';
+import { appDate, at, composer, openAccounts, openApp, SEED, seed, typeAmount } from './helpers';
 
 const today = appDate(0);
-
-async function gotoAccounts(page: Page) {
-  await page.getByRole('tab', { name: '账户' }).click();
-  await expect(page.getByTestId('net-worth')).toBeVisible();
-}
 
 function row(page: Page, name: string) {
   return page.getByTestId('account-row').filter({ hasText: name });
@@ -24,7 +19,7 @@ async function addAccount(page: Page, name: string, type: '现金' | '借记卡'
 
 test.beforeEach(async ({ page }) => {
   await openApp(page);
-  await gotoAccounts(page);
+  await openAccounts(page);
 });
 
 test('starts with the cash account and a zero net worth', async ({ page }) => {
@@ -53,7 +48,7 @@ test('balances update the moment an entry is recorded', async ({ page }) => {
   await page.locator('ion-action-sheet').getByRole('button', { name: 'Maybank 信用卡' }).click();
   await composer(page).getByRole('button', { name: /^记下 RM/ }).click();
 
-  await gotoAccounts(page);
+  await openAccounts(page);
   await expect(row(page, 'Maybank 信用卡').getByTestId('account-balance')).toHaveText('−RM\u00a0250.00');
 });
 
@@ -80,7 +75,7 @@ test('转账 from the accounts page moves money without counting as spending', a
 
 test('editing the balance sets what is in the account now and leaves entries alone', async ({ page }) => {
   await seed(page, { entries: [{ amountMinor: 3000, occurredAt: at(today, '12:00'), note: '午餐' }] });
-  await gotoAccounts(page);
+  await openAccounts(page);
   await expect(row(page, '现金').getByTestId('account-balance')).toHaveText('−RM\u00a030.00');
 
   await row(page, '现金').click();
@@ -104,7 +99,7 @@ test('the account page lists only that account’s entries, including transfers 
       { type: 'transfer', amountMinor: 5000, toAccountId: tng, toAccountName: "Touch 'n Go", occurredAt: at(today, '07:00'), note: '充值' },
     ],
   });
-  await gotoAccounts(page);
+  await openAccounts(page);
   await row(page, "Touch 'n Go").click();
   const rows = page.getByTestId('entry-row').filter({ visible: true });
   await expect(rows).toHaveCount(2);
@@ -117,9 +112,9 @@ test('archiving hides an account from net worth and from the composer, and can b
   await addAccount(page, "Touch 'n Go", '电子钱包', '20');
   await row(page, "Touch 'n Go").click();
   await page.getByRole('button', { name: '归档' }).click();
-  await expect(page.locator('ion-alert')).toContainText('还有 RM\u00a020.00');
-  await page.locator('ion-alert').getByRole('button', { name: '归档' }).click();
-  await page.getByRole('button', { name: '账户' }).first().click(); // back
+  await expect(page.locator('ion-alert').filter({ visible: true })).toContainText('还有 RM\u00a020.00');
+  await page.locator('ion-alert').filter({ visible: true }).getByRole('button', { name: '归档' }).click();
+  await page.getByRole('button', { name: '返回账户' }).click();
 
   await expect(page.getByTestId('account-list').getByTestId('account-row')).toHaveCount(1);
   await expect(page.getByTestId('net-worth')).toContainText('0.00');

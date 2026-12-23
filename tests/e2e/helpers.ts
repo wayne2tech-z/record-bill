@@ -115,6 +115,16 @@ export async function openApp(page: Page) {
   await expect(page.getByTestId('month-spent')).toBeVisible();
 }
 
+/** 设置 › 账户. The 设置 tab reopens on 账户 itself if that is where it was left. */
+export async function openAccounts(page: Page) {
+  await page.getByRole('tab', { name: '设置' }).click();
+  const link = page.getByTestId('settings-accounts').filter({ visible: true });
+  const worth = page.getByTestId('net-worth').filter({ visible: true });
+  await expect(link.or(worth).first()).toBeVisible();
+  if (await link.isVisible()) await link.click();
+  await expect(worth).toBeVisible();
+}
+
 /** The open 记一笔 sheet. Every page that lists entries keeps its own (hidden) one in the DOM. */
 export function composer(page: Page) {
   return page.locator('ion-modal.cmp-modal').filter({ visible: true });

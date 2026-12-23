@@ -2,7 +2,7 @@
    (small balances shrank them to a dot that looked like a glitch). */
 
 .acc-top {
-  padding: calc(env(safe-area-inset-top) + 6px) 20px 8px;
+  padding: 0 20px 8px;
   color: var(--app-text);
 }
 .acc-topbar {

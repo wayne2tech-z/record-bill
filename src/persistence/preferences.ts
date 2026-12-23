@@ -20,7 +20,7 @@ export interface Preferences {
   /** Ids of records created by "加载示例数据", so they can be removed exactly. */
   sampleDataIds: UUID[];
   /**
-   * 「使用多个账户」: show the 账户 tab, the account picker and 转账. null = automatic: on
+   * 「使用多个账户」: show 账户 in 设置, the account picker and 转账. null = automatic: on
    * once the ledger has more than one active account (sample data, a restored backup).
    */
   multiAccount: boolean | null;

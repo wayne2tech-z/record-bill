@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { appDate, at, composer, openApp, rows, SEED, seed, typeAmount } from './helpers';
+import { appDate, at, composer, openAccounts, openApp, rows, SEED, seed, typeAmount } from './helpers';
 
 const PREFS_KEY = 'record-bill.preferences.v1';
 
@@ -105,8 +105,9 @@ test.describe('sample data and name', () => {
     await page.getByRole('tab', { name: '设置' }).click();
     await page.getByTestId('load-sample').click();
     await expect(page.locator('ion-toast[message*="示例账单"]')).toHaveCount(1);
-    await page.getByRole('tab', { name: '账户' }).click();
+    await openAccounts(page);
     await expect(page.getByTestId('account-row').filter({ hasText: '（示例）' })).toHaveCount(3);
+    await page.getByRole('button', { name: '返回设置' }).click();
     await page.getByRole('tab', { name: '账单' }).click();
     await expect(rows(page).nth(5)).toBeVisible();
 
@@ -116,7 +117,7 @@ test.describe('sample data and name', () => {
     // Deleting ~140 records one IndexedDB request at a time is slow in test WebKit (fast on iPhone).
     await expect(page.getByTestId('load-sample')).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole('tab', { name: '账户' }).click();
+    await openAccounts(page);
     await expect(page.getByTestId('account-row').filter({ hasText: '（示例）' })).toHaveCount(0);
     await page.getByRole('tab', { name: '账单' }).click();
     await expect(rows(page)).toHaveCount(1);

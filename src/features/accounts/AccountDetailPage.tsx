@@ -186,7 +186,7 @@ function DetailHeader() {
     <IonHeader className="ion-no-border">
       <IonToolbar className="accd-toolbar">
         <IonButtons slot="start">
-          <IonBackButton defaultHref="/accounts" text={t.accounts.detail.back} aria-label={`返回${t.accounts.detail.back}`} />
+          <IonBackButton defaultHref="/settings/accounts" text={t.accounts.detail.back} aria-label={`返回${t.accounts.detail.back}`} />
         </IonButtons>
       </IonToolbar>
     </IonHeader>

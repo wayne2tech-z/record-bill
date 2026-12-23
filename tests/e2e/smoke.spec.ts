@@ -6,7 +6,7 @@ test('opens on the entries tab and switches between all four tabs', async ({ pag
 
   for (const [tab, heading, level] of [
     ['统计', '这个月还没有支出', 2],
-    ['账户', '账户', 1],
+    ['日历', /^\d+年\d+月$/, 1],
     ['设置', '设置', 1],
     ['账单', '这个月还没记账', 2],
   ] as const) {

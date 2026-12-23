@@ -107,10 +107,10 @@ export function EntriesPage() {
   });
   // Added with the plus in the tab bar, here or on another tab.
   const { lastAdded } = useNewEntry();
-  const [seenAdded, setSeenAdded] = useState<Entry | null>(null);
+  const [seenAdded, setSeenAdded] = useState<typeof lastAdded>(null);
   if (lastAdded && lastAdded !== seenAdded) {
     setSeenAdded(lastAdded);
-    showSaved(lastAdded, true);
+    showSaved(lastAdded.entry, true);
   }
 
   const searchbar = (

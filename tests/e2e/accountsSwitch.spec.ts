@@ -18,7 +18,12 @@ test.beforeEach(async ({ page }) => {
   await openApp(page);
 });
 
-const tabs = (page: Page) => page.locator('ion-tab-bar ion-tab-button');
+/** 设置 lists 账户 only while accounts are on. Leaves the page on 设置. */
+async function expectAccountsListed(page: Page, listed: boolean) {
+  await page.getByRole('tab', { name: '设置' }).click();
+  await expect(page.getByRole('switch', { name: '使用多个账户' })).toBeChecked({ checked: listed });
+  await expect(page.getByTestId('settings-accounts')).toHaveCount(listed ? 1 : 0);
+}
 
 async function recordLunch(page: Page) {
   await page.getByRole('button', { name: '记一笔' }).click();
@@ -30,8 +35,8 @@ async function recordLunch(page: Page) {
 }
 
 test('with only the cash account, accounts stay out of the way', async ({ page }) => {
-  await expect(tabs(page)).toHaveCount(3);
-  await expect(page.getByRole('tab', { name: '账户' })).toHaveCount(0);
+  await expectAccountsListed(page, false);
+  await page.getByRole('tab', { name: '账单' }).click();
 
   await page.getByRole('button', { name: '记一笔' }).click();
   const sheet = composer(page);
@@ -59,21 +64,22 @@ test('the switch in 设置 brings accounts back and hides them again', async ({ 
 
   await toggle.click();
   await expect(toggle).toBeChecked();
-  await expect(tabs(page)).toHaveCount(4);
+  await expectAccountsListed(page, true);
   await page.getByRole('tab', { name: '账单' }).click();
   await expect(rows(page).first()).toContainText('现金');
 
   await page.getByRole('tab', { name: '设置' }).click();
   await toggle.click();
-  await expect(tabs(page)).toHaveCount(3);
+  await expectAccountsListed(page, false);
   // The choice is remembered.
   await page.reload();
-  await expect(tabs(page)).toHaveCount(3);
+  await expectAccountsListed(page, false);
 });
 
 test('with more than one account, accounts show up on their own', async ({ page }) => {
   await seed(page, { accounts: [{ id: 'card', name: 'Maybank', type: 'debit' }] });
-  await expect(tabs(page)).toHaveCount(4);
+  await expectAccountsListed(page, true);
+  await page.getByRole('tab', { name: '账单' }).click();
   await page.getByRole('button', { name: '记一笔' }).click();
   await expect(composer(page).locator('ion-segment-button')).toHaveText(['支出', '收入', '转账']);
 });
@@ -87,7 +93,8 @@ test('switched off, new entries go on cash even if another account was used last
     localStorage.setItem(key, JSON.stringify({ ...prefs, lastAccountId: 'card', multiAccount: false }));
   });
   await page.reload();
-  await expect(tabs(page)).toHaveCount(3);
+  await expectAccountsListed(page, false);
+  await page.getByRole('tab', { name: '账单' }).click();
   await recordLunch(page);
 
   await page.getByRole('tab', { name: '设置' }).click();

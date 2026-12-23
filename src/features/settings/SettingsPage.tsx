@@ -1,7 +1,7 @@
 import { IonContent, IonIcon, IonItem, IonPage, IonToggle } from '@ionic/react';
 import { chevronForward, pricetagsOutline, repeatOutline, walletOutline } from 'ionicons/icons';
 import { useServices } from '../../app/services';
-import { useCategories, useRecurring } from '../../shared/data';
+import { useAccounts, useCategories, useRecurring } from '../../shared/data';
 import { useAccountsEnabled } from '../accounts/accountsEnabled';
 import { t } from '../../shared/i18n';
 import { DataSection } from './DataSection';
@@ -15,6 +15,7 @@ export function SettingsPage() {
   const categories = useCategories(ctx, ledger.id) ?? [];
   const expense = categories.filter((c) => c.kind === 'expense').length;
   const income = categories.filter((c) => c.kind === 'income').length;
+  const accounts = (useAccounts(ctx, ledger.id) ?? []).filter((a) => !a.isArchived).length;
   const recurring = useRecurring(ctx, ledger.id)?.length ?? 0;
 
   return (
@@ -58,6 +59,16 @@ export function SettingsPage() {
               </IonToggle>
             </div>
           </IonItem>
+          {accountsOn && (
+            <IonItem routerLink="/settings/accounts" detail={false} lines="none" className="set-item" data-testid="settings-accounts">
+              <div className="set-row">
+                <IonIcon icon={walletOutline} className="set-icon" aria-hidden="true" />
+                <span className="set-label">{t.accounts.title}</span>
+                <span className="set-value">{t.settings.accountsHint(accounts)}</span>
+                <IonIcon icon={chevronForward} className="set-chev" aria-hidden="true" />
+              </div>
+            </IonItem>
+          )}
         </div>
         <p className="set-foot">{t.settings.multiAccountHint}</p>
 

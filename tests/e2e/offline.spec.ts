@@ -33,12 +33,13 @@ test("works offline after the first visit, and keeps what was recorded", async (
   await page.reload();
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toContainText("RM 8.50");
-  for (const tab of ["统计", "账户", "设置"]) {
+  for (const tab of ["统计", "设置", "日历"]) {
     await page.getByRole("tab", { name: tab }).click();
     await expect(page.getByRole("tab", { name: tab })).toHaveAttribute(
       "aria-selected",
       "true",
     );
   }
+  await expect(page.getByTestId("calendar-list")).toContainText("RM 8.50");
   await context.setOffline(false);
 });

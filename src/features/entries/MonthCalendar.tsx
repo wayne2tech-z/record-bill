@@ -1,8 +1,9 @@
-import { currencyDigits, formatMinor, type Minor } from '../../domain/money';
+import { monthCells } from '../../domain/calendar';
+import { currencyDigits } from '../../domain/money';
 import type { DayGroup } from '../../domain/stats';
-import { addDays, daysInMonth, type DateKey, type MonthKey } from '../../domain/time';
-import { dateLabel, weekdayLabel } from '../../shared/format';
+import type { DateKey, MonthKey } from '../../domain/time';
 import { t } from '../../shared/i18n';
+import { compactAmount, dayCellLabel, WEEK } from './calendarText';
 
 interface MonthCalendarProps {
   month: MonthKey;
@@ -12,14 +13,6 @@ interface MonthCalendarProps {
   currency: string;
   selected: DateKey | null;
   onSelect: (date: DateKey | null) => void;
-}
-
-const WEEK = ['一', '二', '三', '四', '五', '六', '日'];
-
-/** "−1,500" in a day cell: whole units, so five figures still fit; the cell's label has the exact sum. */
-function compact(minor: Minor, digits: number, sign: '−' | '+'): string {
-  const whole = Math.max(1, Math.round(minor / 10 ** digits));
-  return `${sign}${String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 }
 
 /**
@@ -36,12 +29,6 @@ export function MonthCalendar({ month, today, days, currency, selected, onSelect
   const isCurrent = today.startsWith(month);
   const spentDays = days.filter((d) => d.expense > 0).length;
 
-  const first: DateKey = `${month}-01`;
-  const [y = 0, m = 1] = month.split('-').map(Number);
-  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-  const count = daysInMonth(month);
-  const cells = Math.ceil((lead + count) / 7) * 7;
-
   return (
     <section className="cal" aria-label={t.entries.calTitle(monthNo)}>
       <header className="cal-h">
@@ -54,8 +41,7 @@ export function MonthCalendar({ month, today, days, currency, selected, onSelect
         ))}
       </div>
       <div className="cal-grid">
-        {Array.from({ length: cells }, (_, i) => {
-          const date = addDays(first, i - lead);
+        {monthCells(month).map((date) => {
           const dayNo = Number(date.slice(8, 10));
           if (!date.startsWith(month)) {
             return (
@@ -76,28 +62,21 @@ export function MonthCalendar({ month, today, days, currency, selected, onSelect
           const earned = day?.income ?? 0;
           const ratio = spent > 0 && scale > 0 ? Math.log10(1 + spent / 10 ** digits) / scale : 0;
           const on = selected === date;
-          const label = [
-            `${dateLabel(date, today)} ${weekdayLabel(date)}`,
-            spent > 0 ? `${t.entries.daySpent} ${formatMinor(spent, currency)}` : '',
-            earned > 0 ? `${t.entries.dayIncome} ${formatMinor(earned, currency)}` : '',
-          ]
-            .filter(Boolean)
-            .join('，');
           return (
             <button
               key={date}
               type="button"
               className={`cal-d${on ? ' sel' : ''}${date === today ? ' today' : ''}`}
               aria-pressed={on}
-              aria-label={label}
+              aria-label={dayCellLabel(date, today, day, currency)}
               data-testid="cal-day"
               onClick={() => {
                 onSelect(on ? null : date);
               }}
             >
               <span className="cal-dn">{date === today ? t.entries.today : dayNo}</span>
-              {spent > 0 && <span className="cal-out num">{compact(spent, digits, '−')}</span>}
-              {earned > 0 && <span className="cal-in num">{compact(earned, digits, '+')}</span>}
+              {spent > 0 && <span className="cal-out num">{`−${compactAmount(spent, currency)}`}</span>}
+              {earned > 0 && <span className="cal-in num">{`+${compactAmount(earned, currency)}`}</span>}
               {ratio > 0 && <span className="cal-bar" style={{ width: `calc((100% - 16px) * ${ratio.toFixed(3)})` }} />}
             </button>
           );

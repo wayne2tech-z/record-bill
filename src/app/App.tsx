@@ -8,12 +8,12 @@ import {
   IonTabs,
 } from '@ionic/react';
 import { IonReactHashRouter, IonReactMemoryRouter } from '@ionic/react-router';
-import { pieChart, pieChartOutline, receipt, receiptOutline, settings, settingsOutline, wallet, walletOutline } from 'ionicons/icons';
+import { calendar, calendarOutline, pieChart, pieChartOutline, receipt, receiptOutline, settings, settingsOutline } from 'ionicons/icons';
 import type { ReactNode } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { AccountDetailPage } from '../features/accounts/AccountDetailPage';
 import { AccountsPage } from '../features/accounts/AccountsPage';
-import { useAccountsEnabled } from '../features/accounts/accountsEnabled';
+import { CalendarPage } from '../features/calendar/CalendarPage';
 import { CategoriesPage } from '../features/categories/CategoriesPage';
 import { RecurringPage } from '../features/recurring/RecurringPage';
 import { BudgetPage } from '../features/budgets/BudgetPage';
@@ -66,7 +66,6 @@ export function App() {
 }
 
 function AppRoutes() {
-  const accountsOn = useAccountsEnabled();
   const wide = useWide();
   return (
       <Router>
@@ -77,11 +76,12 @@ function AppRoutes() {
               <Route path="/entries/budget/:month" element={<BudgetPage />} />
               <Route path="/stats" element={<StatsPage />} />
               <Route path="/stats/category/:categoryId/:month" element={<CategoryDrilldownPage />} />
-              <Route path="/accounts" element={<AccountsPage />} />
-              <Route path="/accounts/:accountId" element={<AccountDetailPage />} />
+              <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/settings/categories" element={<CategoriesPage />} />
               <Route path="/settings/recurring" element={<RecurringPage />} />
+              <Route path="/settings/accounts" element={<AccountsPage />} />
+              <Route path="/settings/accounts/:accountId" element={<AccountDetailPage />} />
               <Route path="/" element={<Navigate to="/entries" replace />} />
             </IonRouterOutlet>
             {/* Toasts anchor above this (positionAnchor), so they never cover the tabs.
@@ -96,13 +96,12 @@ function AppRoutes() {
                 <TabIcon on={pieChart} off={pieChartOutline} />
                 <IonLabel>{t.tabs.stats}</IonLabel>
               </IonTabButton>
-              {/* On a wide screen 账单 has its own 记一笔 button at the top. */}
+              {/* A wide screen has both on 账单: 记一笔 at the top, the month calendar beside the list. */}
               {!wide && <AddTabButton tab="add" />}
-              {/* Hidden with 「使用多个账户」 off (Settings); the pages stay reachable by link. */}
-              {accountsOn && (
-                <IonTabButton tab="accounts" href="/accounts">
-                  <TabIcon on={wallet} off={walletOutline} />
-                  <IonLabel>{t.tabs.accounts}</IonLabel>
+              {!wide && (
+                <IonTabButton tab="calendar" href="/calendar">
+                  <TabIcon on={calendar} off={calendarOutline} />
+                  <IonLabel>{t.tabs.calendar}</IonLabel>
                 </IonTabButton>
               )}
               <IonTabButton tab="settings" href="/settings">

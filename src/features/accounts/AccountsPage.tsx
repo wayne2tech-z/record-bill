@@ -1,4 +1,4 @@
-import { IonContent, IonIcon, IonItem, IonPage } from '@ionic/react';
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonPage, IonToolbar } from '@ionic/react';
 import { add, chevronDown, chevronForward, lockClosedOutline, swapHorizontal } from 'ionicons/icons';
 import { useState } from 'react';
 import { useServices } from '../../app/services';
@@ -11,8 +11,10 @@ import { fitFigure } from '../../shared/fit';
 import { accountIcon } from '../../shared/icons';
 import { useEntryActions } from '../entries/useEntryActions';
 import { AccountEditor } from './AccountEditor';
+import '../settings/settings.css';
 import './accounts.css';
 
+/** 设置 › 账户: what is in each account. Listed there while 「使用多个账户」 is on. */
 export function AccountsPage() {
   const { ctx, personalLedger: ledger } = useServices();
   const accounts = useAccounts(ctx, ledger.id);
@@ -35,7 +37,14 @@ export function AccountsPage() {
 
   return (
     <IonPage ref={setPage}>
-      <IonContent fullscreen>
+      <IonHeader className="ion-no-border">
+        <IonToolbar className="sub-toolbar">
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/settings" text={t.accounts.back} aria-label={`返回${t.accounts.back}`} />
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
         <header className="acc-top">
           <div className="acc-topbar">
             <h1 className="acc-title">{t.accounts.title}</h1>
@@ -136,7 +145,7 @@ function AccountRow({ account, balance, currency }: { account: Account; balance:
   const isDebt = account.type === 'creditCard' && balance < 0;
   return (
     <IonItem
-      routerLink={`/accounts/${account.id}`}
+      routerLink={`/settings/accounts/${account.id}`}
       detail={false}
       lines="none"
       className="acc-item"

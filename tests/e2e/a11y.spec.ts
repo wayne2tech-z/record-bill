@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { auditScreen, setTextSize, type Violation } from './audit';
-import { appDate, at, composer, openApp, SEED, seed } from './helpers';
+import { appDate, at, composer, openAccounts, openApp, SEED, seed } from './helpers';
 
 const today = appDate(0);
 const TNG = 'e2e-acc-tng';
@@ -76,7 +76,10 @@ async function auditEverything(page: Page): Promise<string[]> {
   await page.getByRole('radio', { name: '月', exact: true }).click();
   await page.getByTestId('ranking-row').first().click();
   await check('统计·下钻');
-  await page.getByRole('tab', { name: '账户' }).click();
+  await page.getByRole('tab', { name: '日历' }).click();
+  await expect(page.getByTestId('calendar-day').first()).toBeVisible();
+  await check('日历');
+  await openAccounts(page);
   await check('账户');
   await page.getByTestId('account-row').filter({ visible: true }).last().click();
   await check('账户·详情');
@@ -84,7 +87,8 @@ async function auditEverything(page: Page): Promise<string[]> {
   await check('账户·编辑');
   await page.locator('ion-modal.acc-editor-modal').filter({ visible: true }).getByRole('button', { name: '取消' }).click();
 
-  await page.getByRole('tab', { name: '设置' }).click();
+  await page.getByRole('button', { name: '返回账户' }).click();
+  await page.getByRole('button', { name: '返回设置' }).click();
   await check('设置');
   await page.getByText('固定账单', { exact: true }).click();
   await expect(page.getByRole('heading', { name: '还没有固定账单' })).toBeVisible();

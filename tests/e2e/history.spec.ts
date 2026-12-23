@@ -16,7 +16,7 @@ test.describe('on an iPhone', () => {
   test('moving around leaves nothing for the system edge swipe to step through', async ({ page }) => {
     await openApp(page);
     const before = await page.evaluate(() => history.length);
-    for (const name of ['统计', '账户', '设置', '账单', '设置']) await page.getByRole('tab', { name }).click();
+    for (const name of ['统计', '日历', '设置', '账单', '设置']) await page.getByRole('tab', { name }).click();
     await page.getByText('分类', { exact: true }).click();
     await expect(visibleTitle(page, '分类')).toBeVisible();
     expect(await page.evaluate(() => history.length)).toBe(before);

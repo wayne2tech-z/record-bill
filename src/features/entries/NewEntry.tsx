@@ -9,8 +9,8 @@ import { EntryComposer } from './EntryComposer';
 
 interface NewEntry {
   open: () => void;
-  /** The last entry added from the tab bar, for 账单 to show its month and mark it. */
-  lastAdded: Entry | null;
+  /** The last entry added from the tab bar and the page it was added on, for 账单 and 日历 to show it. */
+  lastAdded: { entry: Entry; on: string } | null;
 }
 
 const NewEntryContext = createContext<NewEntry | null>(null);
@@ -27,7 +27,7 @@ export function NewEntryProvider({ children }: { children: ReactNode }) {
   // The part above the tab bar steps back as the sheet opens over it, whichever page is showing.
   const [behind, setBehind] = useState<HTMLElement | null>(null);
   const [isOpen, setOpen] = useState(false);
-  const [lastAdded, setLastAdded] = useState<Entry | null>(null);
+  const [lastAdded, setLastAdded] = useState<NewEntry['lastAdded']>(null);
   const [confirming, setConfirming] = useState<Entry | null>(null);
 
   const value = useMemo(
@@ -52,9 +52,9 @@ export function NewEntryProvider({ children }: { children: ReactNode }) {
           setOpen(false);
         }}
         onSaved={(saved) => {
-          setLastAdded(saved);
-          // 账单 shows the new row itself; elsewhere nothing on the page may change.
-          if (pathname !== '/entries') setConfirming(saved);
+          setLastAdded({ entry: saved, on: pathname });
+          // 账单 and 日历 show the new row itself; elsewhere nothing on the page may change.
+          if (pathname !== '/entries' && pathname !== '/calendar') setConfirming(saved);
         }}
       />
       <IonToast
