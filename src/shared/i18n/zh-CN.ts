@@ -18,8 +18,14 @@ export const zhCN = {
   entries: {
     spentThisMonth: '本月已花',
     lastMonthTotal: (month: number) => `${String(month)} 月全月`,
+    monthName: (month: number) => `${String(month)}月`,
+    dayOfMonth: (day: number) => `${String(day)}日`,
+    // 「比 11 月同期多」, with the amount after it; `sign` says more, less or the same.
+    versus: (month: number, soFar: boolean, sign: number) => {
+      const other = `${String(month)} 月${soFar ? '同期' : ''}`;
+      return sign === 0 ? `和 ${other}一样` : `比 ${other}${sign > 0 ? '多' : '少'}`;
+    },
     noLastMonth: '上个月没有记录',
-    spentShare: (percent: number, month: number) => `花了 ${String(month)} 月全月的 ${String(percent)}%`,
     daysElapsed: (day: number, days: number) => `本月过了 ${String(day)} / ${String(days)} 天`,
     income: '收入',
     net: '结余',
@@ -129,13 +135,14 @@ export const zhCN = {
     over: (amount: string) => `超出预算 ${amount}`,
     exact: '预算刚好花完',
     noTotal: '这个月打算花多少？',
-    noTotalHint: '设个总数，账单页就会告诉你还能花多少、每天能花多少。',
+    noTotalHint: '设个总数，账单页就会告诉你还能花多少。',
     setTotal: '设总预算',
     editTotal: '改总预算',
     totalName: '总预算',
     spentLabel: '已花',
     leftLabel: '还能花',
     overLabel: '超出',
+    leftPast: '月底剩下',
     perDay: (days: number, amount: string) => `剩 ${String(days)} 天，每天约 ${amount}`,
     daysLeft: (days: number) => `这个月还有 ${String(days)} 天`,
     ringUsed: '已用',

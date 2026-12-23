@@ -6,7 +6,7 @@ import { budgetPace, budgetsForMonth } from '../../domain/budgets';
 import { filterEntries, isFilterEmpty, type EntryFilter } from '../../domain/filter';
 import { currencyDigits, formatMinor, formatMinorParts, sumMinor, type Minor } from '../../domain/money';
 import { indexById } from '../../domain/names';
-import { entriesInMonth, groupByDay, monthTotals, type DayGroup } from '../../domain/stats';
+import { cumulativeSpend, entriesInMonth, groupByDay, monthTotals, type DayGroup } from '../../domain/stats';
 import { APP_TIME_ZONE, daysInMonth, localDateKey, localMonthKey, monthStartIso, shiftMonth, type DateKey, type MonthKey } from '../../domain/time';
 import type { Category, Entry, UUID } from '../../domain/types';
 import { useAccounts, useBudgets, useCategories, useHasLiveEntries, useLedgerEntriesSince } from '../../shared/data';
@@ -24,6 +24,7 @@ import { FilterSheet } from './FilterSheet';
 import { EntryList } from './EntryList';
 import { MonthCalendar } from './MonthCalendar';
 import { useNewEntry } from './NewEntry';
+import { SpendLine } from './SpendLine';
 import { useEntryActions } from './useEntryActions';
 import './entries.css';
 
@@ -143,6 +144,13 @@ export function EntriesPage() {
     </h1>
   ) : (
     <div className="bill-monthnav">
+      {/* The phone names the month first: a leading 「‹」 reads as a back button. */}
+      {!wide && (
+        <h1 className="bill-month" data-testid="month-label">
+          {t.entries.monthName(monthNo)}
+          <small className="num">{shownMonth.slice(0, 4)}</small>
+        </h1>
+      )}
       <button
         type="button"
         className="bill-iconbtn"
@@ -153,9 +161,11 @@ export function EntriesPage() {
       >
         <IonIcon icon={chevronBack} aria-hidden="true" />
       </button>
-      <h1 className="bill-month" data-testid="month-label">
-        {monthLabel(shownMonth)}
-      </h1>
+      {wide && (
+        <h1 className="bill-month" data-testid="month-label">
+          {monthLabel(shownMonth)}
+        </h1>
+      )}
       <button
         type="button"
         className="bill-iconbtn"
@@ -456,9 +466,13 @@ function MonthSummary({
   budget: Minor | null;
   onBudget: () => void;
 }) {
-  const facts = spendingFacts(entries, month, today, budget);
-  const { totals, lastTotals, isCurrent, hasReference, lastMonthNumber } = facts;
+  const { totals, lastTotals, pace, isCurrent, monthDays, dayOfMonth, lastMonthNumber } = spendingFacts(entries, month, today, budget);
   const big = formatMinorParts(totals.expense, currency);
+  const lastMonth = shiftMonth(month, -1);
+  const last = lastTotals.expense > 0 ? cumulativeSpend(entries, lastMonth, daysInMonth(lastMonth), APP_TIME_ZONE) : [];
+  // This month so far is compared with the same days of last month; a finished month with all of it.
+  const lastSoFar = isCurrent ? (last[Math.min(dayOfMonth, last.length) - 1] ?? 0) : lastTotals.expense;
+  const more = totals.expense - lastSoFar;
 
   return (
     <>
@@ -471,46 +485,55 @@ function MonthSummary({
         <span className="bill-big num" style={fitFigure(big.number, 'min(calc(56 * var(--u)), 68px)', '100vw - 110px')}>
           {big.number}
         </span>
-        <span className="bill-ref">
-          {budget !== null ? (
-            <>
-              <span>/ {t.budget.of}</span>
-              <span className="num">{formatMinor(budget, currency)}</span>
-            </>
-          ) : hasReference ? (
-            <>
-              <span>/ {t.entries.lastMonthTotal(lastMonthNumber)}</span>
-              <span className="num">{formatMinor(lastTotals.expense, currency)}</span>
-            </>
-          ) : (
-            <span>{t.entries.noLastMonth}</span>
-          )}
-        </span>
       </div>
-      <Progress facts={facts} />
-      <div className="bill-proglab">
-        <span>
-          {budget !== null ? t.budget.used(facts.spentPercent) : hasReference ? t.entries.spentShare(facts.spentPercent, lastMonthNumber) : ''}
-        </span>
-        {isCurrent && (
-          <span>
-            <i className="bill-tickglyph" aria-hidden="true" />
-            {t.entries.daysElapsed(facts.dayOfMonth, facts.monthDays)}
-          </span>
+      <div className="bill-vs" data-testid="month-compare">
+        {last.length === 0 ? (
+          <span>{t.entries.noLastMonth}</span>
+        ) : (
+          <>
+            <span>
+              {t.entries.versus(lastMonthNumber, isCurrent, Math.sign(more))}
+              {more !== 0 && <b className="num">{formatMinor(Math.abs(more), currency)}</b>}
+            </span>
+            <span className="bill-vskey" aria-hidden="true">
+              <i />
+              {t.entries.monthName(lastMonthNumber)}
+            </span>
+          </>
         )}
       </div>
-      <BudgetLine facts={facts} currency={currency} />
-      <div className="bill-inout">
-        <div>
-          <span className="bill-lab">{t.entries.income}</span>
-          <span className="bill-v num mint">{formatMinor(totals.income, currency, { sign: 'always' })}</span>
-        </div>
-        <div>
-          <span className="bill-lab">{t.entries.net}</span>
-          <span className="bill-v num">{formatMinor(totals.net, currency)}</span>
-        </div>
+      <SpendLine
+        spent={cumulativeSpend(entries, month, dayOfMonth, APP_TIME_ZONE)}
+        last={last}
+        monthDays={monthDays}
+        isCurrent={isCurrent}
+        budget={budget}
+        budgetText={budget !== null ? `${t.budget.of} ${formatRoughly(budget, currency)}` : ''}
+      />
+      <div className="bill-facts">
+        <Fact label={t.entries.income} value={formatMinor(totals.income, currency, { sign: 'always' })} tone="mint" />
+        <Fact label={t.entries.net} value={formatMinor(totals.net, currency)} />
+        {pace ? (
+          <Fact
+            label={pace.left < 0 ? t.budget.overLabel : isCurrent ? t.budget.leftLabel : t.budget.leftPast}
+            value={formatMinor(Math.abs(pace.left), currency)}
+            tone={pace.left < 0 ? 'bud-over' : undefined}
+            testId="budget-line"
+          />
+        ) : (
+          last.length > 0 && <Fact label={t.entries.lastMonthTotal(lastMonthNumber)} value={formatMinor(lastTotals.expense, currency)} />
+        )}
       </div>
     </>
+  );
+}
+
+function Fact({ label, value, tone, testId }: { label: string; value: string; tone?: string | undefined; testId?: string }) {
+  return (
+    <div data-testid={testId}>
+      <span className="bill-lab">{label}</span>
+      <span className={`bill-v num${tone ? ` ${tone}` : ''}`}>{value}</span>
+    </div>
   );
 }
 

@@ -108,6 +108,32 @@ test('switches months, and cannot go past the current month', async ({ page }) =
   await expect(label).toHaveText(current);
 });
 
+test('the summary compares with the same days of last month, and a finished month with all of it', async ({ page }) => {
+  const [y, m] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))];
+  const day = (monthsBack: number, d: number) => new Date(Date.UTC(y, m - 1 - monthsBack, d)).toISOString().slice(0, 10);
+  const lastDay = new Date(Date.UTC(y, m - 1, 0)).getUTCDate();
+  const compare = page.getByTestId('month-compare');
+  await expect(compare).toHaveText('上个月没有记录');
+  await expect(page.getByTestId('spend-line')).toHaveCount(0); // nothing to draw yet
+
+  await seed(page, {
+    entries: [
+      { amountMinor: 5000, occurredAt: at(today, '00:05'), note: '今天' },
+      { amountMinor: 2000, occurredAt: at(day(1, 1), '12:00'), note: '上月 1 日' },
+      { amountMinor: 9000, occurredAt: at(day(1, lastDay), '12:00'), note: '上月最后一天' },
+      { amountMinor: 1000, occurredAt: at(day(2, 28), '12:00'), note: '上上月' },
+    ],
+  });
+  await expect(page.getByTestId('spend-line')).toBeVisible();
+  // Last month's last day only counts once this month has got that far.
+  const reached = Number(today.slice(8, 10)) >= lastDay;
+  await expect(compare).toContainText(reached ? '同期少RM\u00a060.00' : '同期多RM\u00a030.00');
+
+  await page.getByRole('button', { name: '上个月' }).click();
+  await expect(compare).toContainText('多RM\u00a0100.00');
+  await expect(compare).not.toContainText('同期');
+});
+
 test('older months load on demand without flashing an empty month', async ({ page }) => {
   // Startup reads only this month and last; two months back needs the rest of the ledger.
   const monthsAgo = (n: number) =>

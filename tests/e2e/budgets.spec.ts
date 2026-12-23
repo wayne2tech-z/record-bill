@@ -27,8 +27,19 @@ test('a total budget: set it, then the 账单 summary measures against it', asyn
   await expect(page.getByTestId('budget-total')).toContainText('12%');
 
   await page.getByRole('button', { name: '返回账单' }).click();
-  await expect(page.getByTestId('budget-line')).toContainText('还能花 RM\u00a0880.00');
-  await expect(page.locator('.bill-ref').filter({ visible: true })).toContainText('RM\u00a01,000.00');
+  await expect(page.getByTestId('budget-line')).toContainText('还能花');
+  await expect(page.getByTestId('budget-line')).toContainText('RM\u00a0880.00');
+  await expect(page.getByTestId('spend-line')).toContainText('预算 RM\u00a01,000');
+});
+
+test('账单 says so in red when the month went over its budget', async ({ page }) => {
+  await seed(page, { entries: [{ amountMinor: 12000, occurredAt: at(today, '12:15'), note: '午餐' }] });
+  await page.getByRole('button', { name: '设预算' }).click();
+  await page.getByRole('button', { name: '设总预算' }).click();
+  await typeBudget(page, '100');
+  await page.getByRole('button', { name: '返回账单' }).click();
+  await expect(page.getByTestId('budget-line')).toContainText('超出');
+  await expect(page.getByTestId('budget-line').locator('.bud-over')).toHaveText('RM\u00a020.00');
 });
 
 test('a category budget: over is red, typing replaces the old amount, 不设了 removes it', async ({ page }) => {
